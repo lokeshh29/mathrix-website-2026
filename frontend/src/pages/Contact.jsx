@@ -1,5 +1,5 @@
+import PageArt from '../components/PageArt';
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
 
 const Contact = () => {
@@ -52,25 +52,21 @@ const Contact = () => {
 
     return (
         <div className="container mx-auto px-4 py-12">
-            <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
+            <header className="route-title"><div data-reveal
                 className="text-center mb-16"
             >
                 <h1 className="text-4xl md:text-6xl font-bold mb-4">Get In Touch</h1>
                 <p className="text-gray-400 max-w-2xl mx-auto">
                     Have questions or want to collaborate? Reach out to us.
                 </p>
-            </motion.div>
+            </div><PageArt page="contact" /></header>
 
-            <div className="flex flex-col lg:flex-row gap-12 max-w-5xl mx-auto">
+            <div className="contact-layout flex flex-col lg:flex-row gap-12 mx-auto">
                 {/* Contact Info */}
-                <motion.div
-                    initial={{ opacity: 0, x: -50 }}
-                    animate={{ opacity: 1, x: 0 }}
+                <div data-reveal
                     className="lg:w-1/2 space-y-8"
                 >
-                    <div className="glass-card p-8 hover:bg-white/5 transition-colors">
+                    <div className="glass-card p-8 hover:bg-white/5">
                         <div className="flex items-start gap-4">
                             <div className="p-3 bg-purple-500/20 rounded-lg text-purple-400">
                                 <MapPin size={24} />
@@ -94,13 +90,13 @@ const Contact = () => {
                                 marginHeight="0"
                                 marginWidth="0"
                                 title="Location Map"
-                                className="grayscale hover:grayscale-0 transition-all duration-500 opacity-80 hover:opacity-100"
+                                className="grayscale hover:grayscale-0 opacity-80 hover:opacity-100"
                             >
                             </iframe>
                         </div>
                     </div>
 
-                    <div className="glass-card p-8 hover:bg-white/5 transition-colors">
+                    <div className="glass-card p-8 hover:bg-white/5">
                         <div className="flex items-start gap-4">
                             <div className="p-3 bg-rose-500/20 rounded-lg text-rose-400">
                                 <Mail size={24} />
@@ -112,7 +108,7 @@ const Contact = () => {
                         </div>
                     </div>
 
-                    <div className="glass-card p-8 hover:bg-white/5 transition-colors">
+                    <div className="glass-card p-8 hover:bg-white/5">
                         <div className="flex items-start gap-4">
                             <div className="p-3 bg-pink-400/20 rounded-lg text-pink-300">
                                 <Phone size={24} />
@@ -140,12 +136,10 @@ const Contact = () => {
                             </div>
                         </div>
                     </div>
-                </motion.div>
+                </div>
 
                 {/* Contact Form */}
-                <motion.div
-                    initial={{ opacity: 0, x: 50 }}
-                    animate={{ opacity: 1, x: 0 }}
+                <div data-reveal
                     className="lg:w-1/2"
                 >
                     <div className="glass-card p-8">
@@ -158,7 +152,7 @@ const Contact = () => {
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
-                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
+                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-purple-500"
                                     placeholder="Your Name"
                                     required
                                 />
@@ -170,7 +164,7 @@ const Contact = () => {
                                     name="email"
                                     value={formData.email}
                                     onChange={handleChange}
-                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
+                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-purple-500"
                                     placeholder="your@email.com"
                                     required
                                 />
@@ -182,7 +176,7 @@ const Contact = () => {
                                     value={formData.message}
                                     onChange={handleChange}
                                     rows="4"
-                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
+                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-purple-500"
                                     placeholder="How can we help you?"
                                     required
                                 ></textarea>
@@ -198,7 +192,7 @@ const Contact = () => {
                             </button>
                         </form>
                     </div>
-                </motion.div>
+                </div>
             </div>
         </div>
     );

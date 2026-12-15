@@ -1,5 +1,5 @@
+import PageArt from '../components/PageArt';
 import React from 'react';
-import { motion } from 'framer-motion';
 
 const sponsorCategories = [
     { title: 'TITLE SPONSOR', color: 'text-purple-400', border: 'border-purple-500/30', sponsors: [] },
@@ -24,39 +24,31 @@ const Sponsors = () => {
 
     return (
         <div className="container mx-auto px-4 py-12 text-center">
-            <motion.h1
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
+            <header className="route-title"><div><h1 data-reveal
                 className="text-4xl md:text-6xl font-bold mb-4"
             >
                 Our Sponsors
-            </motion.h1>
+            </h1>
             <p className="text-gray-400 mb-16 max-w-2xl mx-auto">
                 We are proud to be supported by industry leaders who believe in the power of mathematics and technology.
-            </p>
+            </p></div><PageArt page="sponsors" /></header>
 
             {activeCategories.length === 0 ? (
                 <div className="flex justify-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
+                    <div data-reveal
                         className="glass-card p-10 w-full max-w-md flex flex-col items-center justify-center bg-white/5 border border-pink-500/30"
                     >
                         <span className="text-2xl font-bold text-pink-300 tracking-wide mb-2">Coming Soon</span>
                         <span className="text-sm text-gray-400">
                             Sponsor details will be announced soon.
                         </span>
-                    </motion.div>
+                    </div>
                 </div>
             ) : (
                 <div className="space-y-16">
                     {activeCategories.map((category, index) => (
-                    <motion.div
+                    <div data-reveal
                         key={index}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: index * 0.05 }}
                     >
                         <h2 className={`text-2xl font-bold mb-8 uppercase tracking-widest flex items-center justify-center gap-4 ${category.color}`}>
                             <span className={`h-px w-10 bg-current opacity-50`}></span>
@@ -67,13 +59,12 @@ const Sponsors = () => {
                         <div className="flex flex-wrap justify-center gap-8">
                             {category.sponsors && category.sponsors.length > 0 ? (
                                 category.sponsors.map((sponsor, idx) => (
-                                    <motion.a
+                                    <a data-reveal
                                         key={idx}
                                         href={sponsor.link}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        whileHover={{ scale: 1.05 }}
-                                        className={`glass-card p-4 w-80 h-48 flex flex-col items-center justify-center bg-white/5 hover:bg-white/10 transition-colors border ${category.border} border-opacity-30 group`}
+                                        className={`glass-card p-4 w-80 h-48 flex flex-col items-center justify-center bg-white/5 hover:bg-white/10 border ${category.border} border-opacity-30 group`}
                                     >
                                         {sponsor.logo ? (
                                             <div className="w-full h-32 flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-white/90 p-2">
@@ -85,18 +76,17 @@ const Sponsors = () => {
                                             </div>
                                         )}
                                         <span className={`text-lg font-bold ${category.color} drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]`}>{sponsor.name}</span>
-                                    </motion.a>
+                                    </a>
                                 ))
                             ) : (
-                                <motion.div
-                                    whileHover={{ scale: 1.05 }}
-                                    className={`glass-card p-8 w-80 h-40 flex items-center justify-center bg-white/5 hover:bg-white/10 transition-colors border ${category.border} border-opacity-30`}
+                                <div data-reveal
+                                    className={`glass-card p-8 w-80 h-40 flex items-center justify-center bg-white/5 hover:bg-white/10 border ${category.border} border-opacity-30`}
                                 >
                                     <span className="text-lg font-medium text-gray-500 italic">Coming Soon</span>
-                                </motion.div>
+                                </div>
                             )}
                         </div>
-                    </motion.div>
+                    </div>
                     ))}
                 </div>
             )}
