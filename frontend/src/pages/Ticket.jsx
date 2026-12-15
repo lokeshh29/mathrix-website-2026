@@ -1,5 +1,5 @@
+import PageArt from '../components/PageArt';
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Search, Download, FileText, AlertCircle, Loader } from 'lucide-react';
 
 const Ticket = () => {
@@ -46,9 +46,7 @@ const Ticket = () => {
 
     return (
         <div className="container mx-auto px-4 py-32 min-h-screen flex flex-col items-center">
-            <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
+            <header className="route-title"><div data-reveal
                 className="text-center mb-12"
             >
                 <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">
@@ -57,14 +55,11 @@ const Ticket = () => {
                 <p className="text-gray-400 max-w-xl mx-auto">
                     Enter your Mathrix ID or registered phone number to download your admission ticket.
                 </p>
-            </motion.div>
+            </div><PageArt page="ticket" /></header>
 
-            <motion.form
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
+            <form data-reveal
                 onSubmit={handleSearch}
-                className="w-full max-w-lg mb-10"
+                className="ticket-search"
             >
                 <div className="flex gap-3">
                     <div className="relative flex-1">
@@ -72,7 +67,7 @@ const Ticket = () => {
                         <input
                             type="text"
                             placeholder="Enter Mathrix ID or Phone Number"
-                            className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white text-lg focus:outline-none focus:border-pink-500/50 transition-colors"
+                            className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white text-lg focus:outline-none focus:border-pink-500/50"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                         />
@@ -82,24 +77,22 @@ const Ticket = () => {
                         disabled={status === 'loading'}
                         className="btn btn-primary px-6 py-4 rounded-xl flex items-center gap-2 text-lg"
                     >
-                        {status === 'loading' ? <Loader className="animate-spin" size={20} /> : <Search size={20} />}
+                        {status === 'loading' ? <Loader className="loading-spin" size={20} /> : <Search size={20} />}
                         Search
                     </button>
                 </div>
-            </motion.form>
+            </form>
 
             {/* Results */}
             {status === 'loading' && (
                 <div className="text-gray-400 flex items-center gap-2">
-                    <Loader className="animate-spin" size={20} />
+                    <Loader className="loading-spin" size={20} />
                     Searching...
                 </div>
             )}
 
             {status === 'notfound' && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div data-reveal
                     className="glass-card p-8 text-center max-w-md"
                 >
                     <AlertCircle className="mx-auto text-yellow-400 mb-4" size={40} />
@@ -108,35 +101,28 @@ const Ticket = () => {
                         No registration found for "<span className="text-pink-400">{query}</span>".
                         Please check your Mathrix ID or phone number and try again.
                     </p>
-                </motion.div>
+                </div>
             )}
 
             {status === 'error' && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                <div data-reveal
                     className="glass-card p-6 text-center max-w-md border border-red-500/20"
                 >
                     <AlertCircle className="mx-auto text-red-400 mb-3" size={32} />
                     <p className="text-red-300">{errorMsg}</p>
-                </motion.div>
+                </div>
             )}
 
             {status === 'success' && results.length > 0 && (
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                <div data-reveal
                     className="w-full max-w-2xl space-y-4"
                 >
                     <p className="text-gray-400 text-sm mb-2">
                         Found {results.length} registration{results.length > 1 ? 's' : ''}
                     </p>
                     {results.map((reg, index) => (
-                        <motion.div
+                        <div data-reveal
                             key={index}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
                             className="glass-card p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-white/5"
                         >
                             <div className="flex-1">
@@ -164,9 +150,9 @@ const Ticket = () => {
                                 <FileText size={18} />
                                 Download Ticket
                             </button>
-                        </motion.div>
+                        </div>
                     ))}
-                </motion.div>
+                </div>
             )}
         </div>
     );

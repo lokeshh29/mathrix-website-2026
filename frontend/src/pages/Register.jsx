@@ -1,5 +1,5 @@
+import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, CheckCircle, AlertCircle, Loader, Download, Plus, Trash2, UserPlus, Users, FileText, Info, Zap } from 'lucide-react';
 import qrCode from '../assets/qr_code.jpeg';
 
@@ -16,36 +16,28 @@ const Register = () => {
 
     if (isRegistrationClosed) {
         return (
-            <div className="container mx-auto px-4 py-24 min-h-screen flex items-center justify-center">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
+            <div className="container closed-registration">
+                <PageArt page="register" />
+                <div data-reveal
                     className="max-w-2xl w-full glass-card p-8 md:p-12 text-center border border-white/10 shadow-2xl relative overflow-hidden"
                 >
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500"></div>
-
-                    <div className="bg-white/5 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 border border-white/10">
-                        <AlertCircle size={40} className="text-pink-400" />
-                    </div>
-
                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-tech tracking-wide">
                         Registration Closed
                     </h1>
 
                     <p className="text-lg text-gray-400 mb-8 leading-relaxed">
-                        We have reached our maximum capacity for online registrations. <br />
-                        Thank you for your incredible interest in <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 font-bold">Mathrix 2026</span>!
+                        Registration details coming soon.
                     </p>
 
                     <div className="space-y-4">
                         <div className="p-4 bg-white/5 rounded-xl border border-white/10">
                             <p className="text-sm text-gray-500 uppercase tracking-wider font-bold mb-1">For Queries</p>
-                            <a href="mailto:mathrix.ceg@gmail.com" className="text-white hover:text-pink-400 transition-colors font-mono">
+                            <a href="mailto:mathrix.ceg@gmail.com" className="text-white hover:text-pink-400 font-mono">
                                 mathrix.ceg@gmail.com
                             </a>
                         </div>
                     </div>
-                </motion.div>
+                </div>
             </div>
         );
     }
@@ -85,17 +77,17 @@ const Register = () => {
     ];
 
     const deadlines = {
-        // OPEN EVENTS (Deadline: Feb 22, 2026)
-        "SQL – Query Quest": "2026-02-22T23:59:59+05:30",
+        // OPEN EVENTS (Deadline: Feb 22, 2027)
+        "SQL – Query Quest": "2027-02-22T23:59:59+05:30",
 
         // CLOSED EVENTS (Deadline Passed)
-        "IPL Auction": "2026-02-18T09:00:00+05:30",
-        "Code Matrix": "2026-02-18T09:00:00+05:30",
-        "Math Wizz": "2026-02-18T09:00:00+05:30",
-        "Paper Presentation": "2026-02-18T09:00:00+05:30",
-        "MagicMatix": "2026-02-18T09:00:00+05:30",
-        "Treasure Hunt": "2026-02-18T09:00:00+05:30",
-        "Mathkinator": "2026-02-18T09:00:00+05:30"
+        "IPL Auction": "2027-02-18T09:00:00+05:30",
+        "Code Matrix": "2027-02-18T09:00:00+05:30",
+        "Math Wizz": "2027-02-18T09:00:00+05:30",
+        "Paper Presentation": "2027-02-18T09:00:00+05:30",
+        "MagicMatix": "2027-02-18T09:00:00+05:30",
+        "Treasure Hunt": "2027-02-18T09:00:00+05:30",
+        "Mathkinator": "2027-02-18T09:00:00+05:30"
     };
 
     // Check time-based deadline
@@ -399,9 +391,7 @@ const Register = () => {
 
     return (
         <div className="container mx-auto px-4 py-24 min-h-screen">
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+            <div data-reveal
                 className="max-w-4xl mx-auto glass-card p-6 md:p-8"
             >
                 <div className="text-center mb-8">
@@ -428,7 +418,7 @@ const Register = () => {
                                             href={`${import.meta.env.VITE_API_URL}/ticket/${id}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-xs flex items-center gap-1 text-gray-400 hover:text-white transition-colors"
+                                            className="text-xs flex items-center gap-1 text-gray-400 hover:text-white"
                                         >
                                             <FileText size={12} /> Download Ticket
                                         </a>
@@ -437,7 +427,7 @@ const Register = () => {
                             </div>
                         </div>
 
-                        <button onClick={() => window.location.reload()} className="btn bg-purple-500 hover:bg-purple-600 text-white px-8 py-3 rounded-xl font-bold transition-all">
+                        <button onClick={() => window.location.reload()} className="btn bg-purple-500 hover:bg-purple-600 text-white px-8 py-3 rounded-xl font-bold">
                             Register More
                         </button>
                     </div>
@@ -456,26 +446,22 @@ const Register = () => {
                                 <button
                                     type="button"
                                     onClick={() => setShowGoofyModal(!showGoofyModal)}
-                                    className="px-6 py-2 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-2"
+                                    className="px-6 py-2 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-lg whitespace-nowrap flex items-center gap-2"
                                 >
                                     Register for GoofyChess
-                                    <span className={`transition-transform duration-200 ${showGoofyModal ? 'rotate-180' : ''}`}>▼</span>
+                                    <span className={`${showGoofyModal ? 'rotate-180' : ''}`}>▼</span>
                                 </button>
 
                                 {/* GoofyChess Dropdown */}
-                                <AnimatePresence>
                                     {showGoofyModal && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: -10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -10 }}
+                                        <div data-reveal
                                             className="absolute right-0 top-full mt-2 w-48 bg-gray-900 border border-purple-500/30 rounded-xl shadow-xl overflow-hidden z-50 flex flex-col"
                                         >
                                             <a
                                                 href="https://docs.google.com/forms/d/e/1FAIpQLSc9wm2KH6XahNNPJDH9FvxmeyhZpUc6InLuQ0etp-MCiwIkMQ/viewform"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="px-4 py-3 hover:bg-purple-500/20 text-gray-200 hover:text-white transition-colors text-sm font-bold border-b border-white/5"
+                                                className="px-4 py-3 hover:bg-purple-500/20 text-gray-200 hover:text-white text-sm font-bold border-b border-white/5"
                                                 onClick={() => setShowGoofyModal(false)}
                                             >
                                                 CEG Student
@@ -484,14 +470,13 @@ const Register = () => {
                                                 href="https://docs.google.com/forms/d/e/1FAIpQLSdV8tGhhyyg1GVBlFpGOsaJyGK1j9SZLRJW7xaH4sxfVBHQvA/viewform"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="px-4 py-3 hover:bg-purple-500/20 text-gray-200 hover:text-white transition-colors text-sm font-bold"
+                                                className="px-4 py-3 hover:bg-purple-500/20 text-gray-200 hover:text-white text-sm font-bold"
                                                 onClick={() => setShowGoofyModal(false)}
                                             >
                                                 Other College
                                             </a>
-                                        </motion.div>
+                                        </div>
                                     )}
-                                </AnimatePresence>
                             </div>
                         </div>
 
@@ -504,12 +489,12 @@ const Register = () => {
                                 </span>
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <label className={`p-4 rounded-xl border cursor-pointer transition-all ${collegeType === 'ceg' ? 'bg-pink-500/20 border-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.2)]' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
+                                <label className={`p-4 rounded-xl border cursor-pointer ${collegeType === 'ceg' ? 'bg-pink-500/20 border-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.2)]' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
                                     <input type="radio" name="collegeType" value="ceg" checked={collegeType === 'ceg'} onChange={() => setCollegeType('ceg')} className="hidden" />
                                     <div className="text-center font-bold text-lg">CEG Student</div>
                                     <div className="text-center text-sm opacity-70 mt-1">Free</div>
                                 </label>
-                                <label className={`p-4 rounded-xl border cursor-pointer transition-all ${collegeType === 'other' ? 'bg-pink-500/20 border-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.2)]' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
+                                <label className={`p-4 rounded-xl border cursor-pointer ${collegeType === 'other' ? 'bg-pink-500/20 border-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.2)]' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
                                     <input type="radio" name="collegeType" value="other" checked={collegeType === 'other'} onChange={() => setCollegeType('other')} className="hidden" />
                                     <div className="text-center font-bold text-lg">Other College</div>
                                     <div className="text-center text-sm opacity-70 mt-1">₹100 / Person</div>
@@ -535,24 +520,24 @@ const Register = () => {
 
                             <a
                                 href={rulebookPdf}
-                                download="Mathrix_Rulebook_2026.pdf"
-                                className="inline-flex items-center gap-2 text-yellow-300 hover:text-yellow-200 underline underline-offset-4 text-sm font-medium transition-colors mb-4 ml-1"
+                                download="Mathrix_Rulebook_2027.pdf"
+                                className="inline-flex items-center gap-2 text-yellow-300 hover:text-yellow-200 underline underline-offset-4 text-sm font-medium mb-4 ml-1"
                             >
                                 <Download size={16} /> Download Official Rulebook (PDF)
                             </a>
-                            <label className="flex items-center gap-3 p-4 bg-black/20 rounded-xl cursor-pointer hover:bg-black/30 transition-colors border border-white/5 select-none text-white group">
+                            <label className="flex items-center gap-3 p-4 bg-black/20 rounded-xl cursor-pointer hover:bg-black/30 border border-white/5 select-none text-white group">
                                 <input
                                     type="checkbox"
                                     checked={rulesAccepted}
                                     onChange={(e) => setRulesAccepted(e.target.checked)}
-                                    className="form-checkbox h-5 w-5 text-pink-500 rounded border-gray-600 bg-gray-700 focus:ring-0 cursor-pointer group-hover:border-pink-500 transition-colors"
+                                    className="form-checkbox h-5 w-5 text-pink-500 rounded border-gray-600 bg-gray-700 focus:ring-0 cursor-pointer group-hover:border-pink-500"
                                 />
                                 <span className="font-medium">I have read the instructions and agree to follow the guidelines.</span>
                             </label>
                         </div>
 
                         {/* 3. Attendees List */}
-                        <div className={`space-y-6 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''} transition-all duration-300`}>
+                        <div className={`space-y-6 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
                             <div className="flex items-center justify-between">
                                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
                                     <UserPlus className="text-purple-400" />
@@ -569,13 +554,9 @@ const Register = () => {
                                 )}
                             </div>
 
-                            <AnimatePresence>
                                 {attendees.map((attendee, index) => (
-                                    <motion.div
+                                    <div data-reveal
                                         key={attendee.id}
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: 'auto' }}
-                                        exit={{ opacity: 0, height: 0 }}
                                         className="glass-card p-6 rounded-2xl border border-white/10 relative overflow-hidden"
                                     >
                                         <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-pink-500 to-purple-600" />
@@ -586,7 +567,7 @@ const Register = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => removeAttendee(attendee.id)}
-                                                    className="text-red-400 hover:text-red-300 p-2 hover:bg-red-400/10 rounded-lg transition-colors"
+                                                    className="text-red-400 hover:text-red-300 p-2 hover:bg-red-400/10 rounded-lg"
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>
@@ -596,19 +577,19 @@ const Register = () => {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                                             <div className="space-y-1">
                                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Full Name</label>
-                                                <input required type="text" value={attendee.fullName} onChange={(e) => handleAttendeeChange(attendee.id, 'fullName', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all" placeholder="John Doe" />
+                                                <input required type="text" value={attendee.fullName} onChange={(e) => handleAttendeeChange(attendee.id, 'fullName', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="John Doe" />
                                             </div>
                                             <div className="space-y-1">
                                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Email</label>
-                                                <input required type="email" value={attendee.email} onChange={(e) => handleAttendeeChange(attendee.id, 'email', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all" placeholder="john@example.com" />
+                                                <input required type="email" value={attendee.email} onChange={(e) => handleAttendeeChange(attendee.id, 'email', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="john@example.com" />
                                             </div>
                                             <div className="space-y-1">
                                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Phone</label>
-                                                <input required type="tel" value={attendee.phone} onChange={(e) => handleAttendeeChange(attendee.id, 'phone', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all" placeholder="+91 98765 43210" />
+                                                <input required type="tel" value={attendee.phone} onChange={(e) => handleAttendeeChange(attendee.id, 'phone', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="+91 98765 43210" />
                                             </div>
                                             <div className="space-y-1">
                                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Year</label>
-                                                <select required value={attendee.year} onChange={(e) => handleAttendeeChange(attendee.id, 'year', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all [&>option]:text-black">
+                                                <select required value={attendee.year} onChange={(e) => handleAttendeeChange(attendee.id, 'year', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 [&>option]:text-black">
                                                     <option value="" disabled>Select Year</option>
                                                     <option value="1">1st Year</option>
                                                     <option value="2">2nd Year</option>
@@ -619,11 +600,11 @@ const Register = () => {
                                             </div>
                                             <div className="space-y-1">
                                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Course</label>
-                                                <input required type="text" value={attendee.course} onChange={(e) => handleAttendeeChange(attendee.id, 'course', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all" placeholder="B.E. / B.Tech" />
+                                                <input required type="text" value={attendee.course} onChange={(e) => handleAttendeeChange(attendee.id, 'course', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="B.E. / B.Tech" />
                                             </div>
                                             <div className="space-y-1">
                                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Specialization</label>
-                                                <input required type="text" value={attendee.specialization} onChange={(e) => handleAttendeeChange(attendee.id, 'specialization', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all" placeholder="CSE" />
+                                                <input required type="text" value={attendee.specialization} onChange={(e) => handleAttendeeChange(attendee.id, 'specialization', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="CSE" />
                                             </div>
                                             {collegeType === 'other' && (
                                                 <div className="space-y-1 md:col-span-2 relative">
@@ -634,7 +615,7 @@ const Register = () => {
                                                         value={attendee.college}
                                                         onChange={(e) => handleCollegeInput(attendee.id, e.target.value)}
                                                         onFocus={() => handleCollegeInput(attendee.id, attendee.college)}
-                                                        className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 transition-all"
+                                                        className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50"
                                                         placeholder="College Name"
                                                     />
                                                     {collegeSuggestions[attendee.id] && collegeSuggestions[attendee.id].length > 0 && (
@@ -642,7 +623,7 @@ const Register = () => {
                                                             {collegeSuggestions[attendee.id].map((college, i) => (
                                                                 <div
                                                                     key={i}
-                                                                    className="px-4 py-2 text-sm text-gray-300 hover:bg-white/10 hover:text-white cursor-pointer transition-colors"
+                                                                    className="px-4 py-2 text-sm text-gray-300 hover:bg-white/10 hover:text-white cursor-pointer"
                                                                     onClick={() => selectCollege(attendee.id, college)}
                                                                 >
                                                                     {college}
@@ -679,7 +660,7 @@ const Register = () => {
                                                     const isDisabled = (isMaxReached && !isSelected) || isEventClosed;
 
                                                     return (
-                                                        <label key={event} className={`flex items-center space-x-2 p-2 rounded-lg border text-sm cursor-pointer transition-all ${isSelected ? 'bg-pink-500/20 border-pink-500/50 text-white' : 'border-white/5 text-gray-400 hover:bg-white/5'} ${isDisabled ? 'opacity-50 cursor-not-allowed bg-black/20' : ''}`}>
+                                                        <label key={event} className={`flex items-center space-x-2 p-2 rounded-lg border text-sm cursor-pointer ${isSelected ? 'bg-pink-500/20 border-pink-500/50 text-white' : 'border-white/5 text-gray-400 hover:bg-white/5'} ${isDisabled ? 'opacity-50 cursor-not-allowed bg-black/20' : ''}`}>
                                                             <input
                                                                 type="checkbox"
                                                                 value={event}
@@ -701,14 +682,13 @@ const Register = () => {
                                                 })}
                                             </div>
                                         </div>
-                                    </motion.div>
+                                    </div>
                                 ))}
-                            </AnimatePresence>
                         </div>
 
                         {/* 4. Payment Section - Only for Non-CEG */}
                         {collegeType !== 'ceg' && (
-                            <div className={`bg-white/5 p-8 rounded-2xl border border-white/10 space-y-8 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''} transition-all duration-300`}>
+                            <div className={`bg-white/5 p-8 rounded-2xl border border-white/10 space-y-8 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
                                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
                                     <span className="w-1 h-6 bg-pink-500 rounded-full"></span>
                                     Step 3: Payment
@@ -740,13 +720,13 @@ const Register = () => {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
                                         <label className="text-gray-300 text-sm font-medium ml-1">Transaction ID</label>
-                                        <input required type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500/50 transition-all font-mono" placeholder="txn_1234567890" />
+                                        <input required type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500/50 font-mono" placeholder="txn_1234567890" />
                                     </div>
                                     <div className="space-y-2">
                                         <label className="text-gray-300 text-sm font-medium ml-1">Payment Screenshot</label>
                                         <div className="relative">
                                             <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" id="file-upload" />
-                                            <label htmlFor="file-upload" className={`w-full flex items-center justify-center gap-2 bg-white/5 border border-dashed ${file ? 'border-green-500 text-green-400' : 'border-white/20 text-gray-400'} rounded-xl px-4 py-3 cursor-pointer hover:bg-white/10 transition-all h-[50px]`}>
+                                            <label htmlFor="file-upload" className={`w-full flex items-center justify-center gap-2 bg-white/5 border border-dashed ${file ? 'border-green-500 text-green-400' : 'border-white/20 text-gray-400'} rounded-xl px-4 py-3 cursor-pointer hover:bg-white/10 h-[50px]`}>
                                                 <Upload size={20} />
                                                 <span className="truncate max-w-[200px]">{file ? file.name : "Upload Screenshot (Required)"}</span>
                                             </label>
@@ -766,11 +746,11 @@ const Register = () => {
                         <button
                             disabled={status === 'uploading' || status === 'submitting' || !rulesAccepted}
                             type="submit"
-                            className="w-full btn btn-primary py-4 text-xl font-bold shadow-[0_0_30px_rgba(236,72,153,0.3)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:scale-[1.01] active:scale-[0.99] transition-all"
+                            className="w-full btn btn-primary py-4 text-xl font-bold shadow-[0_0_30px_rgba(236,72,153,0.3)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:scale-[1.01] active:scale-[0.99]"
                         >
                             {status === 'uploading' ? (
                                 <span className="flex items-center justify-center gap-2">
-                                    <Loader className="animate-spin" /> Processing Payment...
+                                    <Loader className="loading-spin" /> Processing Payment...
                                 </span>
                             ) : (
                                 collegeType === 'ceg' ? 'Register for Free' : `Pay ₹${calculateFee()} & Register`
@@ -778,7 +758,7 @@ const Register = () => {
                         </button>
                     </form>
                 )}
-            </motion.div>
+            </div>
         </div>
     );
 };

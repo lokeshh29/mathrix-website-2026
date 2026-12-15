@@ -1,6 +1,6 @@
+import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Lock, Search, Download, Filter, RefreshCw, Trash2, ChevronDown } from 'lucide-react';
+import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -200,14 +200,10 @@ const Admin = () => {
     if (!isAuthenticated) {
         return (
             <div className="container mx-auto px-4 py-32 min-h-screen flex justify-center items-center">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                <div data-reveal
                     className="glass-card p-10 max-w-md w-full text-center"
                 >
-                    <div className="mx-auto w-16 h-16 bg-pink-500/20 rounded-full flex items-center justify-center mb-6">
-                        <Lock className="text-pink-500" size={32} />
-                    </div>
+                    <PageArt page="admin" />
                     <h2 className="text-2xl font-bold text-white mb-6">Admin Access</h2>
                     <form onSubmit={handleLogin} className="space-y-4">
                         <input
@@ -221,11 +217,11 @@ const Admin = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full btn btn-primary py-3 flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                            className="w-full btn btn-primary py-3 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                         >
                             {loading ? (
                                 <>
-                                    <RefreshCw className="animate-spin" size={20} />
+                                    <RefreshCw className="loading-spin" size={20} />
                                     <span>Verifying...</span>
                                 </>
                             ) : (
@@ -233,7 +229,7 @@ const Admin = () => {
                             )}
                         </button>
                     </form>
-                </motion.div>
+                </div>
             </div>
         );
     }
@@ -246,7 +242,7 @@ const Admin = () => {
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
                     <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
                         <button
-                            className="absolute -top-12 right-0 text-white hover:text-pink-500 transition-colors p-2"
+                            className="absolute -top-12 right-0 text-white hover:text-pink-500 p-2"
                             onClick={() => setSelectedImage(null)}
                         >
                             <Trash2 className="rotate-45" size={32} /> {/* Using Trash2 rotated as close icon or import X */}
@@ -262,7 +258,7 @@ const Admin = () => {
                             download
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-4 flex items-center gap-2 bg-white/10 hover:bg-white/20 px-6 py-2 rounded-full text-white transition-colors"
+                            className="mt-4 flex items-center gap-2 bg-white/10 hover:bg-white/20 px-6 py-2 rounded-full text-white"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <Download size={20} /> Download Original
@@ -291,13 +287,13 @@ const Admin = () => {
                         <div className="flex gap-4">
                             <button
                                 onClick={() => setDeleteId(null)}
-                                className="flex-1 py-3 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 transition-colors font-medium"
+                                className="flex-1 py-3 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 font-medium"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={confirmDelete}
-                                className="flex-1 py-3 rounded-xl bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 transition-colors font-bold"
+                                className="flex-1 py-3 rounded-xl bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 font-bold"
                             >
                                 Delete
                             </button>
@@ -309,8 +305,8 @@ const Admin = () => {
             <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                 <h1 className="text-3xl font-bold text-white">Registrations <span className="text-pink-500 text-lg">({registrations.length})</span></h1>
                 <div className="flex gap-4">
-                    <button onClick={fetchRegistrations} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl transition-colors text-white" title="Refresh">
-                        <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
+                    <button onClick={fetchRegistrations} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh">
+                        <RefreshCw size={20} className={loading ? "loading-spin" : ""} />
                     </button>
                     <div className="relative ml-2">
                         <button
@@ -334,7 +330,7 @@ const Admin = () => {
                                             <button
                                                 key={i}
                                                 onClick={() => handleExportCSV(i, end)}
-                                                className="w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+                                                className="w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-white"
                                             >
                                                 Rows {i + 1} - {end}
                                             </button>
@@ -357,7 +353,7 @@ const Admin = () => {
                             <div className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
                                 <button
                                     onClick={() => handleExport('current')}
-                                    className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                                    className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                                 >
                                     Current View
                                 </button>
@@ -367,7 +363,7 @@ const Admin = () => {
                                         <button
                                             key={index}
                                             onClick={() => handleExport(event)}
-                                            className="w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+                                            className="w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-white/5 hover:text-white"
                                         >
                                             {event}
                                         </button>
@@ -463,14 +459,14 @@ const Admin = () => {
                                             {reg.screenshotUrl && (
                                                 <button
                                                     onClick={() => setSelectedImage(reg.screenshotUrl)}
-                                                    className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors"
+                                                    className="text-blue-400 hover:text-blue-300 text-sm font-medium"
                                                 >
                                                     View
                                                 </button>
                                             )}
                                             <button
                                                 onClick={() => initiateDelete(reg.transactionId)}
-                                                className="text-red-400 hover:text-red-300 transition-colors p-1"
+                                                className="text-red-400 hover:text-red-300 p-1"
                                                 title="Delete Registration"
                                             >
                                                 <Trash2 size={18} />

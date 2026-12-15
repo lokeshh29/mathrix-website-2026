@@ -15,7 +15,6 @@ def draw_receipt_panel(c, x, y, width, height, data, copy_type):
     
     # --- Layout Constants ---
     MARGIN = 0.2 * inch
-    inner_width = width - 2 * MARGIN
     
     # --- Logos ---
     # Left: Colloquium
