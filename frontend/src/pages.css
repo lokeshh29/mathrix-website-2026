@@ -1,26 +1,26 @@
 [data-home=false] {
   --paper: var(--ink);
-  --type: #f4efe6;
-  --secondary: #bdb5a6;
+  --type: #f2efe7;
+  --secondary: #b2bfb5;
   --rule: var(--line);
-  --berry: var(--pink);
+  --berry: var(--gold);
   --purple: var(--lavender);
   color: var(--type);
   background: var(--paper);
 }
 [data-home=false] main {
   background:
-    linear-gradient(#f4efe607 1px,transparent 1px) center top / 56px 56px,
-    linear-gradient(90deg,#f4efe607 1px,transparent 1px) center top / 56px 56px,
+    linear-gradient(#9db8a60a 1px,transparent 1px) center top / 56px 56px,
+    linear-gradient(90deg,#9db8a60a 1px,transparent 1px) center top / 56px 56px,
     var(--paper);
 }
 [data-home=false] nav {
-  background: #111110f5;
+  background: #0d1512f2;
   border-bottom: 1px solid var(--rule);
   color: var(--type);
 }
-[data-home=false] .announcement { color: #f4efe6 }
-[data-home=false] footer.glass { background: var(--ink); color: #f4efe6 }
+[data-home=false] .announcement { color: #c9a24b }
+[data-home=false] footer.glass { background: #0f1814; color: #f2efe7 }
 [data-home=false] main > :is(.container,.min-h-screen) { padding-block:clamp(36px,4vw,72px) clamp(64px,8vw,140px) }
 [data-home=false] .route-title {
   width:100%;
@@ -53,9 +53,9 @@
 [data-home=false] :is(h2,h3,h4) { font-weight:550; letter-spacing:-.035em }
 [data-home=false] .glass-card { box-shadow:none }
 [data-home=false] .btn { border-radius:60px }
-[data-home=false] .btn-primary { background: var(--pink); color: var(--ink) }
-[data-home=false] .btn-primary:hover { background: var(--lavender); color: var(--ink) }
-[data-home=false] :focus-visible { outline:3px solid #e5a93c }
+[data-home=false] .btn-primary { background: var(--pink); color: #0d1512 }
+[data-home=false] .btn-primary:hover { background: var(--lavender); color: #0d1512 }
+[data-home=false] :focus-visible { outline:3px solid var(--gold) }
 
 /* The event directory keeps descriptions and times aligned in separate columns. */
 [data-home=false] .events { gap:0 }
@@ -80,7 +80,7 @@
 .event-meta { grid-column:2; grid-row:1/3; color:var(--secondary); font:13px/1.7 var(--mono); display:grid; gap:6px }
 .event-meta svg { flex-shrink:0 }
 .events .event-info .btn { grid-column:3; grid-row:1/3; margin:0; padding:14px 18px; font-size:13px }
-.event-overlay { color:#fff }
+.event-overlay { color: #f2efe7 }
 
 /* The timeline uses the time axis as the focal point. */
 .day-heading { display:flex; align-items:center; justify-content:center; text-align:center; gap:16px; margin:0 auto 55px }
@@ -95,8 +95,8 @@
 .agenda :is(.text-gray-400,.text-gray-500,.text-gray-600) { color:var(--secondary) }
 .agenda .text-orange-400 { color:var(--berry) }
 .agenda .text-xs .flex.gap-4 { flex-wrap:wrap; gap:6px }
-.agenda .absolute.w-4 { background:#e5a93c; border-color:#1a1917; box-shadow:0 0 0 1px #e5a93c44 }
-.agenda .w-px { background:linear-gradient(#e5a93c,#d8c8ab55) }
+.agenda .absolute.w-4 { background:var(--gold); border-color:var(--panel); box-shadow:0 0 0 1px #c9a24b55 }
+.agenda .w-px { background:linear-gradient(var(--gold),var(--lavender)) }
 
 /* Role headings stay beside their team as the names move past. */
 .directory { display:grid; gap:clamp(36px,6vw,96px) }
@@ -119,11 +119,11 @@
 .contact-layout > div:first-child svg { color:var(--purple) }
 .contact-layout > div:first-child a:hover { text-decoration:underline; color:var(--berry) }
 .contact-layout h3 { font-size:26px }
-.contact-layout > div:last-child .glass-card { background:var(--panel); color:white; border:1px solid var(--rule); border-radius:28px; padding:clamp(22px,3vw,46px) }
+.contact-layout > div:last-child .glass-card { background:var(--panel); color:var(--type); border:1px solid var(--rule); border-radius:28px; padding:clamp(22px,3vw,46px) }
 .contact-layout h2 { font-size:clamp(30px,3vw,50px) }
-.contact-layout form :is(input,textarea) { background:#ffffff0b; border-color:#ffffff30 }
+.contact-layout form :is(input,textarea) { background:#0d1512; border-color:#9db8a633; color:#f2efe7 }
 
-[data-home=false] main :is(input,textarea)::placeholder { color:#9d968a }
+[data-home=false] main :is(input,textarea)::placeholder { color:#93a397 }
 [data-home=false] main :is(input,textarea):focus { border-color:var(--pink) }
 
 [data-page=sponsors] main .glass-card { background:transparent; border:none; padding:16px 0; text-align:center }
@@ -131,11 +131,11 @@
 [data-page=sponsors] main .glass-card span.text-gray-400 { color:var(--secondary); font-size:16px }
 [data-page=workshops] .route-title { min-height:52svh; border:none; grid-template-columns:1.1fr 1fr }
 [data-page=workshops] .route-title p { max-width:24em }
-[data-page=admin] main .glass-card { color:white }
+[data-page=admin] main .glass-card { color:var(--type) }
 [data-page=admin] main .glass-card.text-center { border-radius:32px; background:var(--panel) }
 [data-page=admin] .page-art { width:164px; margin:0 auto 24px }
 [data-page=admin] main h2 { font-size:36px }
-[data-page=admin] main > div:has(table) { background:var(--panel); color:white; padding-inline:24px }
+[data-page=admin] main > div:has(table) { background:var(--panel); color:var(--type); padding-inline:24px }
 .closed-registration { display:flex; align-items:center; justify-content:center; gap:5%; min-height:55svh }
 .closed-registration .page-art { width:32% }
 .closed-registration .glass-card { background:none; border:0; text-align:left; padding:0; border-radius:0 }
@@ -196,9 +196,9 @@
 [data-page=events] main .route-title { padding-bottom:0; border-bottom:none }
 [data-page=events] .route-title .page-art { justify-self:end; width:84% }
 [data-page=admin] main .glass-card h2 { font-size:clamp(27px,3vw,42px) }
-[data-page=admin] main .glass-card input::placeholder { color:#9d968a }
+[data-page=admin] main .glass-card input::placeholder { color:#93a397 }
 [data-page=admin] main .glass-card input { font-size:16px }
-[data-page=register] main > div:not(.closed-registration) { color:white }
+[data-page=register] main > div:not(.closed-registration) { color:var(--type) }
 @media(max-width:767px) {
   [data-page=schedule] .route-title { grid-template-columns:23% 1fr; gap:6% }
   [data-page=contact] .route-title { margin-bottom:20px }

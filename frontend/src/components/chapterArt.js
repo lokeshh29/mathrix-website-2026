@@ -69,7 +69,7 @@ function binary(ctx,w,h,depth){
       const y=h*(.5+sin(a)*radius)
       if(x<0||x>w||y<h*.1||y>h*.83)continue
       const alpha=fade(z*5)*fade((1-z)*8)*.88
-      ctx.fillStyle='rgba('+(j%3?'216,200,171':'229,169,60')+','+alpha+')'
+      ctx.fillStyle='rgba('+(j%3?'157,184,166':'201,162,75')+','+alpha+')'
       ctx.fillText(sin(27*i+19*j)>.03?'1':'0',x,y)
     }
   }
@@ -78,9 +78,9 @@ function binary(ctx,w,h,depth){
 function waveform(ctx,w,h,t) {
   const n=w<720?27:52
   const gradient=ctx.createLinearGradient(0,0,w,0)
-  gradient.addColorStop(0,'#e5a93c')
-  gradient.addColorStop(.54,'#d8c8ab')
-  gradient.addColorStop(1,'#a8926b')
+  gradient.addColorStop(0,'#c9a24b')
+  gradient.addColorStop(.54,'#9db8a6')
+  gradient.addColorStop(1,'#4b6355')
   ctx.strokeStyle=gradient
   for(let j=0;j<n;j++){
     const z=j/n

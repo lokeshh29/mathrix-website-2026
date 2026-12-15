@@ -1,9 +1,9 @@
 nav {
-  --surface: #1a1917eb;
-  --edge: #f4efe624;
-  --accent: #e5a93c;
-  --contrast: #111110;
-  --action: #f4efe6;
+  --surface: #14211ceb;
+  --edge: #9db8a629;
+  --accent: #c9a24b;
+  --contrast: #0d1512;
+  --action: #f2efe7;
 }
 .nav-row {
   width:min(93%,1640px);
@@ -31,7 +31,7 @@ nav {
   font:650 15px 'DM Sans',sans-serif;
   transition:background-color 180ms ease, color 180ms ease;
 }
-.register-direct:is(:hover,[aria-current]) { background:var(--pink); color:var(--ink) }
+.register-direct:is(:hover,[aria-current]) { background:var(--pink); color:#0d1512 }
 .page-links {
   position:relative;
   background:var(--surface);
