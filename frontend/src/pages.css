@@ -22,7 +22,7 @@
   color: var(--type);
 }
 [data-home=false] .announcement { color: #7d93ab }
-[data-home=false] footer.glass { background: #7d93ab; color: #10151c }
+[data-home=false] footer.glass { background: #0d1117; color: #f2f4f7 }
 [data-home=false] main > :is(.container,.min-h-screen) { padding-block:clamp(36px,4vw,72px) clamp(64px,8vw,140px) }
 [data-home=false] .route-title {
   width: 100%;
