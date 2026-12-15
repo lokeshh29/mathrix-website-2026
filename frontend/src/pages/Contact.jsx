@@ -9,6 +9,12 @@ const Contact = () => {
         message: ''
     });
 
+    const phoneContacts = [
+        { name: "Lokesh Kumar R", phone: "+91 63825 10480" },
+        { name: "Edwin Joyel J S", phone: "+91 91764 11211" },
+        { name: "Yogasri R", phone: "+91 80723 63412" },
+    ];
+
     const [status, setStatus] = useState("idle"); // idle, loading, success, error
 
     const handleChange = (e) => {
@@ -111,10 +117,26 @@ const Contact = () => {
                             <div className="p-3 bg-pink-400/20 rounded-lg text-pink-300">
                                 <Phone size={24} />
                             </div>
-                            <div>
-                                <h3 className="text-xl font-bold mb-2">Call Us</h3>
-                                <p className="text-gray-400">+91 63825 10480</p>
-                                <p className="text-gray-400">+91 93612 69964</p>
+                            <div className="flex-1">
+                                <h3 className="text-xl font-bold mb-3">Call Us</h3>
+                                <div className="space-y-2">
+                                    {phoneContacts.map((contact, index) => (
+                                        <div
+                                            key={index}
+                                            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-gray-400"
+                                        >
+                                            {contact.name && (
+                                                <span className="text-white/90 font-medium">{contact.name}</span>
+                                            )}
+                                            <a
+                                                href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                                                className="hover:text-pink-300"
+                                            >
+                                                {contact.phone}
+                                            </a>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>
