@@ -1,27 +1,26 @@
 [data-home=false] {
-  --paper:#0b0a12;
-  --type:#faf8ff;
-  --secondary:#c6bfd6;
-  --rule:#d8c8ff29;
-  --berry:#ffabd5;
-  --purple:#cbbaff;
-  color:var(--type);
-  background:var(--paper);
+  --paper: var(--ink);
+  --type: #f4efe6;
+  --secondary: #bdb5a6;
+  --rule: var(--line);
+  --berry: var(--pink);
+  --purple: var(--lavender);
+  color: var(--type);
+  background: var(--paper);
 }
 [data-home=false] main {
   background:
-    linear-gradient(#c9b6ff07 1px,transparent 1px) center top / 56px 56px,
-    linear-gradient(90deg,#c9b6ff07 1px,transparent 1px) center top / 56px 56px,
-    radial-gradient(ellipse 62vw 570px at 90% 190px,#39245c99,transparent),
-    radial-gradient(ellipse 60vw 610px at 0 300px,#64274842,transparent),var(--paper);
+    linear-gradient(#f4efe607 1px,transparent 1px) center top / 56px 56px,
+    linear-gradient(90deg,#f4efe607 1px,transparent 1px) center top / 56px 56px,
+    var(--paper);
 }
 [data-home=false] nav {
-  background:#0b0a12f7;
-  border-bottom:1px solid var(--rule);
-  color:var(--type);
+  background: #111110f5;
+  border-bottom: 1px solid var(--rule);
+  color: var(--type);
 }
-[data-home=false] .announcement { color:white }
-[data-home=false] footer.glass { background:#100e19; color:#fff }
+[data-home=false] .announcement { color: #f4efe6 }
+[data-home=false] footer.glass { background: var(--ink); color: #f4efe6 }
 [data-home=false] main > :is(.container,.min-h-screen) { padding-block:clamp(36px,4vw,72px) clamp(64px,8vw,140px) }
 [data-home=false] .route-title {
   width:100%;
@@ -47,13 +46,13 @@
 }
 .route-title h1 span { color:var(--purple) }
 .route-title p { margin:22px 0 0; color:var(--secondary); font-size:clamp(16px,1.4vw,21px); width:95%; max-width:35em; text-wrap:balance }
-.page-art { width:100%; overflow:visible; filter:drop-shadow(0 18px 20px #a779ff38) }
+.page-art { width:100%; overflow:visible; filter:drop-shadow(0 12px 18px #e5a93c22) }
 [data-home=false] :is(h2,h3,h4) { font-weight:550; letter-spacing:-.035em }
 [data-home=false] .glass-card { box-shadow:none }
 [data-home=false] .btn { border-radius:60px }
-[data-home=false] .btn-primary { background:#ffcae1; color:#180d20 }
-[data-home=false] .btn-primary:hover { background:var(--purple); color:var(--ink) }
-[data-home=false] :focus-visible { outline:3px solid #9e74de }
+[data-home=false] .btn-primary { background: var(--pink); color: var(--ink) }
+[data-home=false] .btn-primary:hover { background: var(--lavender); color: var(--ink) }
+[data-home=false] :focus-visible { outline:3px solid #e5a93c }
 
 /* The event directory keeps descriptions and times aligned in separate columns. */
 [data-home=false] .events { gap:0 }
@@ -64,12 +63,12 @@
   gap:24px;
   width:100%;
   align-items:center;
-  background:linear-gradient(115deg,#201b30ee,#14131ef5);
-  border:1px solid var(--rule);
+  background: var(--panel);
+  border: 1px solid var(--rule);
   padding:clamp(16px,2.1vw,32px);
   border-radius:24px
 }
-.events .event-directory .glass-card:hover { border-color:#b39bda; box-shadow:0 14px 42px #08041055 }
+.events .event-directory .glass-card:hover { border-color:#e5a93c88; box-shadow:0 14px 42px #00000055 }
 .event-symbol { display:grid; justify-items:center; text-align:center; gap:12px; color:var(--berry); font:11px var(--mono); text-transform:uppercase; letter-spacing:.05em }
 .event-directory > :nth-child(even) .event-symbol { color:var(--purple) }
 .event-directory .event-info { display:grid; grid-template-columns:minmax(0,1fr) minmax(170px,20%) auto; column-gap:22px; align-items:center }
@@ -87,14 +86,14 @@
 .day-heading p,.agenda .text-purple-400 { color:var(--purple) }
 .day-heading p { font:14px var(--mono); text-transform:uppercase; margin-top:10px }
 .agenda .text-4xl { font:500 clamp(28px,3.3vw,56px)/1.1 var(--display); letter-spacing:-.04em; color:var(--type); background:none }
-.agenda .glass-card { border-radius:6px 26px 26px 26px; background:#211c34; border:1px solid #cbbaff30 }
-.agenda > :nth-child(odd) .glass-card { background:#2b1b2c; border-color:#ffabd530; border-radius:26px 6px 26px 26px }
-.agenda .glass-card:hover h3 { color:var(--purple) }
+.agenda .glass-card { border-radius:6px 26px 26px 26px; background:var(--panel); border:1px solid var(--rule) }
+.agenda > :nth-child(odd) .glass-card { background:var(--panel); border-color:#e5a93c33; border-radius:26px 6px 26px 26px }
+.agenda .glass-card:hover h3 { color:var(--pink) }
 .agenda :is(.text-gray-400,.text-gray-500,.text-gray-600) { color:var(--secondary) }
 .agenda .text-orange-400 { color:var(--berry) }
 .agenda .text-xs .flex.gap-4 { flex-wrap:wrap; gap:6px }
-.agenda .absolute.w-4 { background:#cbbaff; border-color:#211736; box-shadow:0 0 0 1px #6637954d }
-.agenda .w-px { background:linear-gradient(#967abb,#f09ac6) }
+.agenda .absolute.w-4 { background:#e5a93c; border-color:#1a1917; box-shadow:0 0 0 1px #e5a93c44 }
+.agenda .w-px { background:linear-gradient(#e5a93c,#d8c8ab55) }
 
 /* Role headings stay beside their team as the names move past. */
 .directory { display:grid; gap:clamp(36px,6vw,96px) }
@@ -107,7 +106,7 @@
 .people .glass-card > div.absolute { display:none }
 .people .glass-card > div.text-center { text-align:left; margin-bottom:0 }
 .people .glass-card h3 { white-space:normal; color:var(--type); font-size:clamp(24px,2.65vw,44px) }
-.people .glass-card p { white-space:normal; text-align:left; color:var(--secondary); font:13px/1.6 var(--mono); margin-top:8px; text-transform:none }
+.people .glass-card p { white-space:normal; text-align:left; color:var(--secondary); font:clamp(15px,1.15vw,18px)/1.55 var(--mono); margin-top:10px; text-transform:none }
 .people .glass-card p span { white-space:normal }
 
 /* Contact information and a dark writing surface. */
@@ -117,21 +116,21 @@
 .contact-layout > div:first-child svg { color:var(--purple) }
 .contact-layout > div:first-child a:hover { text-decoration:underline; color:var(--berry) }
 .contact-layout h3 { font-size:26px }
-.contact-layout > div:last-child .glass-card { background:linear-gradient(135deg,#20192d,#110e19); color:white; border-radius:28px; padding:clamp(22px,3vw,46px) }
+.contact-layout > div:last-child .glass-card { background:var(--panel); color:white; border:1px solid var(--rule); border-radius:28px; padding:clamp(22px,3vw,46px) }
 .contact-layout h2 { font-size:clamp(30px,3vw,50px) }
 .contact-layout form :is(input,textarea) { background:#ffffff0b; border-color:#ffffff30 }
 
-[data-home=false] main :is(input,textarea)::placeholder { color:#bcb5ca }
-[data-home=false] main :is(input,textarea):focus { border-color:var(--purple) }
+[data-home=false] main :is(input,textarea)::placeholder { color:#9d968a }
+[data-home=false] main :is(input,textarea):focus { border-color:var(--pink) }
 
 /* The ticket seam is a dashed cut line with a notch at each end. */
 [data-page=ticket] main > div { align-items:stretch }
-.ticket-search { width:min(100%,870px); margin:0 auto 36px; background:#211b30; border:1px solid var(--rule); padding:clamp(22px,4vw,54px); border-radius:22px; color:white; position:relative }
+.ticket-search { width:min(100%,870px); margin:0 auto 36px; background:var(--panel); border:1px solid var(--rule); padding:clamp(22px,4vw,54px); border-radius:22px; color:white; position:relative }
 .ticket-search > div { gap:clamp(20px,6vw,86px) }
 .ticket-search .relative { min-width:0 }
-.ticket-search input { font-size:16px; border-radius:50px; background:#100e19; border-color:#ffffff38 }
-.ticket-search .btn-primary { background:#f4cce9; color:#17151e; min-width:140px }
-.ticket-search::after { content:''; position:absolute; top:0; bottom:0; right:calc(140px + clamp(22px,4vw,54px) + clamp(10px,3vw,43px)); width:23px; translate:50%; background:radial-gradient(circle at top,var(--paper) 10px,transparent 11px),radial-gradient(circle at bottom,var(--paper) 10px,transparent 11px),repeating-linear-gradient(#f8d5ff88 0 5px,transparent 5px 12px) center/1px 100% no-repeat }
+.ticket-search input { font-size:16px; border-radius:50px; background:var(--ink); border-color:#f4efe633 }
+.ticket-search .btn-primary { background:var(--pink); color:var(--ink); min-width:140px }
+.ticket-search::after { content:''; position:absolute; top:0; bottom:0; right:calc(140px + clamp(22px,4vw,54px) + clamp(10px,3vw,43px)); width:23px; translate:50%; background:radial-gradient(circle at top,var(--paper) 10px,transparent 11px),radial-gradient(circle at bottom,var(--paper) 10px,transparent 11px),repeating-linear-gradient(#e5a93c66 0 5px,transparent 5px 12px) center/1px 100% no-repeat }
 [data-page=ticket] main .glass-card { color:white; margin-inline:auto }
 [data-page=ticket] main > div > .text-gray-400 { color:var(--secondary) }
 
@@ -141,10 +140,10 @@
 [data-page=workshops] .route-title { min-height:52svh; border:none; grid-template-columns:1.1fr 1fr }
 [data-page=workshops] .route-title p { max-width:24em }
 [data-page=admin] main .glass-card { color:white }
-[data-page=admin] main .glass-card.text-center { border-radius:32px; background:linear-gradient(140deg,#271938,#100e1a) }
+[data-page=admin] main .glass-card.text-center { border-radius:32px; background:var(--panel) }
 [data-page=admin] .page-art { width:164px; margin:0 auto 24px }
 [data-page=admin] main h2 { font-size:36px }
-[data-page=admin] main > div:has(table) { background:#15141f; color:white; padding-inline:24px }
+[data-page=admin] main > div:has(table) { background:var(--panel); color:white; padding-inline:24px }
 .closed-registration { display:flex; align-items:center; justify-content:center; gap:5%; min-height:55svh }
 .closed-registration .page-art { width:32% }
 .closed-registration .glass-card { background:none; border:0; text-align:left; padding:0; border-radius:0 }
@@ -180,7 +179,7 @@
   .closed-registration .glass-card { text-align:center }
   .closed-registration .text-gray-400 { font-size:16px }
   .ticket-search > div { flex-direction:column; gap:40px }
-  .ticket-search::after { left:0; right:0; width:100%; height:1px; top:auto; bottom:calc(71px + clamp(22px,4vw,54px)); translate:none; border-top:1px dashed #f8d5ff88; background:none }
+  .ticket-search::after { left:0; right:0; width:100%; height:1px; top:auto; bottom:calc(71px + clamp(22px,4vw,54px)); translate:none; border-top:1px dashed #e5a93c66; background:none }
   .ticket-search input { font-size:clamp(12px,3.35vw,16px); padding-left:38px }
   .ticket-search .absolute { left:12px; width:16px }
   [data-page=workshops] .route-title { display:flex; flex-direction:column-reverse; justify-content:center; text-align:center; gap:36px }
@@ -211,7 +210,7 @@
 [data-page=events] main .route-title { padding-bottom:0; border-bottom:none }
 [data-page=events] .route-title .page-art { justify-self:end; width:84% }
 [data-page=admin] main .glass-card h2 { font-size:clamp(27px,3vw,42px) }
-[data-page=admin] main .glass-card input::placeholder { color:#c5bfd2 }
+[data-page=admin] main .glass-card input::placeholder { color:#9d968a }
 [data-page=admin] main .glass-card input { font-size:16px }
 [data-page=register] main > div:not(.closed-registration) { color:white }
 @media(max-width:767px) {

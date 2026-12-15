@@ -1,4 +1,4 @@
-﻿// Draw each projection in CSS pixels so digits always retain their upright baseline.
+// Draw each projection in CSS pixels so digits always retain their upright baseline.
 const { sin, cos, PI } = Math
 const tau = PI * 2
 const fade = t => Math.max(0,Math.min(1,t))
@@ -9,11 +9,11 @@ function windowAt(position, centre) {
 
 function node(ctx,x,y,r,rose){
   const g = ctx.createRadialGradient(x-r*.34,y-r*.45,0,x,y,r)
-  g.addColorStop(0,'#fff')
-  g.addColorStop(.3,rose?'#ffc4ec':'#dcd6ff')
-  g.addColorStop(.65,rose?'#e479b2':'#8963da')
-  g.addColorStop(.9,rose?'#973972':'#442379')
-  g.addColorStop(1,'#f7edff')
+  g.addColorStop(0,'#faf6ee')
+  g.addColorStop(.3,rose?'#f0d494':'#e6dcc8')
+  g.addColorStop(.65,rose?'#e5a93c':'#9e8860')
+  g.addColorStop(.9,rose?'#7c581d':'#473c29')
+  g.addColorStop(1,'#f4efe6')
   ctx.fillStyle=g
   ctx.beginPath()
   ctx.arc(x,y,r,0,tau)
@@ -28,8 +28,8 @@ function logic(ctx,t,angle){
     return {x:(i-2)*88+z*angle*42,y:u*75+cos(i+j+t*.55)*9,z}
   }))
   const edge=ctx.createLinearGradient(-192,0,192,0)
-  edge.addColorStop(0,'#a33a88aa')
-  edge.addColorStop(1,'#5933a6aa')
+  edge.addColorStop(0,'#e5a93caa')
+  edge.addColorStop(1,'#a8926baa')
   layers.forEach((layer,i)=>{
     if(!i)return
     layers[i-1].forEach((a,k)=>layer.forEach((b,j)=>{
@@ -43,7 +43,7 @@ function logic(ctx,t,angle){
         const s=(t*.43+10+i*.31+k*.73+j*.14)%1
         ctx.beginPath()
         ctx.arc(a.x+(b.x-a.x)*s,a.y+(b.y-a.y)*s,2.8,0,tau)
-        ctx.fillStyle='#5225ab'
+        ctx.fillStyle='#c99330'
         ctx.fill()
       }
     }))
@@ -69,7 +69,7 @@ function binary(ctx,w,h,depth){
       const y=h*(.5+sin(a)*radius)
       if(x<0||x>w||y<h*.1||y>h*.83)continue
       const alpha=fade(z*5)*fade((1-z)*8)*.88
-      ctx.fillStyle='rgba('+(j%3?'224,201,255':'255,182,224')+','+alpha+')'
+      ctx.fillStyle='rgba('+(j%3?'216,200,171':'229,169,60')+','+alpha+')'
       ctx.fillText(sin(27*i+19*j)>.03?'1':'0',x,y)
     }
   }
@@ -78,9 +78,9 @@ function binary(ctx,w,h,depth){
 function waveform(ctx,w,h,t) {
   const n=w<720?27:52
   const gradient=ctx.createLinearGradient(0,0,w,0)
-  gradient.addColorStop(0,'#ff82c8')
-  gradient.addColorStop(.54,'#c674f8')
-  gradient.addColorStop(1,'#a69bff')
+  gradient.addColorStop(0,'#e5a93c')
+  gradient.addColorStop(.54,'#d8c8ab')
+  gradient.addColorStop(1,'#a8926b')
   ctx.strokeStyle=gradient
   for(let j=0;j<n;j++){
     const z=j/n
@@ -113,16 +113,16 @@ function chip(ctx,t,tilt){
       const y=i*11, l=124+(9-Math.abs(i))*6
       const end=208+23*cos(i*9+side)
       ctx.lineWidth=1.2
-      ctx.strokeStyle=i%3?'#af90ffae':'#ff94db'
+      ctx.strokeStyle=i%3?'#d8c8abae':'#e5a93c'
       ctx.beginPath()
       ctx.moveTo(98,y)
       ctx.lineTo(l,y)
       ctx.lineTo(l+Math.abs(y)*.76,y*1.76)
       ctx.lineTo(end,y*1.76)
       ctx.stroke()
-      ctx.fillStyle='#efcaff'
+      ctx.fillStyle='#ebe1cf'
       ctx.fillRect(end-2,y*1.76-2,4,4)
-      ctx.fillStyle='#c496fc'
+      ctx.fillStyle='#c99330'
       ctx.fillRect(98,y-3,19,6)
       if(i%2===0){
         const x=110+((t*.44+side+i*.54+40)%1)*(l-110)
@@ -131,16 +131,16 @@ function chip(ctx,t,tilt){
       }
     }
   }
-  polygon(ctx,[[-109,-96],[-96,-111],[111,-111],[111,99],[96,114],[-109,114]],'#7450a2')
+  polygon(ctx,[[-109,-96],[-96,-111],[111,-111],[111,99],[96,114],[-109,114]],'#6e5832')
   const metal=ctx.createLinearGradient(-108,-108,108,108)
-  ;['#fff','#b099ff','#6639a4','#ffbdea','#fff'].forEach((c,i)=>metal.addColorStop(i/4,c))
+  ;['#f4efe6','#d8b56c','#7c5a22','#e8dcc4','#f4efe6'].forEach((c,i)=>metal.addColorStop(i/4,c))
   ctx.fillStyle=metal
   ctx.fillRect(-104,-113,216,216)
-  ctx.fillStyle='#1b1135'
+  ctx.fillStyle='#1a1917'
   ctx.fillRect(-98,-107,204,204)
-  ctx.strokeStyle='#c09afa'
+  ctx.strokeStyle='#e5a93c'
   ctx.strokeRect(-86,-95,180,180)
-  ctx.fillStyle='#fadaff'
+  ctx.fillStyle='#f4efe6'
   ctx.font='600 64px Consolas, monospace'
   ctx.textAlign='center'
   ctx.fillText('</>',4,14)
@@ -160,24 +160,23 @@ export function createProjection(canvas){
   resize()
   return {resize,draw(p,time,x,y,fallback){
     const portrait=w/h<.94
-    const now=(p>.26&&p<2.74)||(p>3.26&&p<5.74)||fallback
+    const now=(p>.26&&p<2.74)||(p>3.26&&p<4.74)||fallback
     if(!active&&!now)return
     active=now
     ctx.clearRect(0,0,w,h)
     if(!active)return
-    if(fallback&&(p>5.3 || Math.abs(p-3)<.7)){
-      const queen=p>5.3
+    if(fallback && Math.abs(p-3)<.7){
       ctx.save()
-      ctx.globalAlpha=windowAt(p,queen?6:3)
+      ctx.globalAlpha=windowAt(p,3)
       ctx.translate(portrait?w/2:w*.26,h*(portrait ? .32 : .48))
       ctx.textAlign="center"
       ctx.textBaseline="middle"
-      ctx.fillStyle=queen?'#7543aa':'#ffc5f3'
+      ctx.fillStyle='#e5c785'
       ctx.font=Math.min(w*.42,h*.53)+'px serif'
-      ctx.fillText(queen?'\u265b':'\u2756',0,0)
+      ctx.fillText('\u2756',0,0)
       ctx.restore()
     }
-    for(const i of [1,2,4,5]){
+    for(const i of [1,2,4]){
       const a=windowAt(p,i)
       if(!a)continue
       ctx.save()

@@ -1,6 +1,5 @@
 import PageArt from '../components/PageArt';
 import React from 'react';
-import { Mail, Github, Linkedin, Send } from 'lucide-react';
 
 const Members = () => {
     const team = [

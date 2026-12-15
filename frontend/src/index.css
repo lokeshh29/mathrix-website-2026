@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-pink-300: #ffaccf;
-  --color-pink-400: #ff85b9;
-  --color-pink-500: #fa65a7;
-  --color-purple-300: #ddceff;
-  --color-purple-400: #c6afff;
-  --color-purple-500: #af95ed;
-  --color-gray-400: #b1adbf;
-  --color-gray-500: #a19aaa;
-  --color-gray-600: #948fa2;
+  --color-pink-300: #f0cf88;
+  --color-pink-400: #e5a93c;
+  --color-pink-500: #c98f28;
+  --color-purple-300: #ebe1cf;
+  --color-purple-400: #d8c8ab;
+  --color-purple-500: #b8a382;
+  --color-gray-400: #b6afa3;
+  --color-gray-500: #9d968a;
+  --color-gray-600: #878075;
 }
 @font-face { font-family: 'Outfit'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2') }
 @font-face { font-family: 'DM Sans'; font-weight: 100 1000; font-display: swap; src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2') }
 :root {
-  --ink: #090a10;
-  --panel: #15141f;
-  --line: #ffffff1c;
-  --pink: #ff94c8;
-  --lavender: #c9b6ff;
+  --ink: #111110;
+  --panel: #1a1917;
+  --line: #f4efe622;
+  --pink: #e5a93c;
+  --lavender: #d8c8ab;
   --display: 'Outfit', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
-  --nav: 90px;
+  --nav: 104px;
   --bar: 36px;
   color-scheme: dark;
   scrollbar-width: none;
@@ -29,13 +29,13 @@
 :root::-webkit-scrollbar { width: 0 }
 body {
   font: 400 16px/1.6 'DM Sans', Arial, sans-serif;
-  color: #faf9ff;
+  color: #f4efe6;
   background: var(--ink);
   overflow-wrap: anywhere;
 }
 main {
   padding-top: var(--nav);
-  background-image: linear-gradient(#c9b6ff08 1px,transparent 1px),linear-gradient(90deg,#c9b6ff08 1px,transparent 1px);
+  background-image: linear-gradient(#f4efe607 1px,transparent 1px),linear-gradient(90deg,#f4efe607 1px,transparent 1px);
   background-size: 56px 56px;
   background-position: center top;
 }
@@ -45,7 +45,7 @@ main > :is(.container,.min-h-screen) {
 }
 .container { width: min(91%, 1296px); margin: auto; padding-inline: 0 }
 h1,h2,h3,h4,.brand,.font-tech { font-family: var(--display); letter-spacing: -.04em; font-weight: 700 }
-h1 { font-size: clamp(2.4rem,5vw,4.6rem); line-height: 1.07; background: none; color: #faf9ff }
+h1 { font-size: clamp(2.4rem,5vw,4.6rem); line-height: 1.07; background: none; color: #f4efe6 }
 h2 { line-height: 1.15 }
 h3 { line-height: 1.25 }
 ::selection { background: var(--lavender); color: var(--ink) }
@@ -58,8 +58,9 @@ input:focus,textarea:focus,select:focus { border-color: var(--lavender) }
   position: relative;
   border-radius: 20px;
   box-shadow: 0 12px 36px #0001;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
-.glass-card.group:hover { border-color: #c9b6ff88 }
+.glass-card.group:hover { border-color: #e5a93c66 }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -70,28 +71,29 @@ input:focus,textarea:focus,select:focus { border-color: var(--lavender) }
   gap: 11px;
   font-size: 15px;
   line-height: 1.4;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 .btn-primary { background: var(--pink); color: var(--ink); box-shadow: none }
-.btn-primary:hover { background: #ffacd1 }
-.btn-outline { background: #15141d; color: white; border: 1px solid #ffffff40 }
-.btn-outline:hover { border-color: var(--lavender); color: var(--lavender) }
+.btn-primary:hover { background: var(--lavender); color: var(--ink) }
+.btn-outline { background: var(--panel); color: #f4efe6; border: 1px solid #f4efe638 }
+.btn-outline:hover { border-color: var(--pink); color: var(--pink) }
 nav,.announcement { position: fixed; inset: 0 0 auto; z-index: 50 }
-nav { background: #0e0d15fa; height: var(--nav) }
-.brand { font-size: 26px; letter-spacing: -.055em }
-.brand-icon { height: 36px; width: 39px; overflow: hidden }
-.brand-icon img { width: 100%; height: 46px }
+nav { background: #111110f5; height: var(--nav) }
+.brand { font-family: 'Cinzel', Georgia, serif; font-size: 34px; font-weight: 700; letter-spacing: .04em }
+.brand-icon { height: 50px; width: 54px; overflow: hidden }
+.brand-icon img { width: 100%; height: 62px }
 .announcement {
   top: var(--nav);
   z-index: 40;
-  background: #241722;
-  border-block: 1px solid #ff83b71c;
+  background: #1a1917;
+  border-block: 1px solid var(--line);
   height: var(--bar);
   display: flex;
   overflow: hidden;
 }
-.notice-icon { display: grid; place-items: center; padding-inline: 18px; border-right: 1px solid #ff83b730 }
+.notice-icon { display: grid; place-items: center; padding-inline: 18px; border-right: 1px solid var(--line) }
 .ticker,.ticker > div { display: flex; align-items: center; white-space: nowrap; flex: none }
-.ticker > div { gap: 36px; padding-right: 36px; font-size: 13px; font-weight: 500; color: #f2dce8 }
+.ticker > div { gap: 36px; padding-right: 36px; font-size: 13px; font-weight: 500; color: #e8e0d0 }
 @media (prefers-reduced-motion: reduce) {
   .announcement .overflow-hidden { overflow-x: auto }
   .ticker > div[aria-hidden=true] { display: none }
@@ -102,15 +104,15 @@ nav { background: #0e0d15fa; height: var(--nav) }
 .about h2 { margin-bottom: 24px }
 .about .grid > div { padding: 12px 4px }
 .about .grid .text-xs { font: 11px/1.5 var(--mono); letter-spacing: 0 }
-.about .glass-card .glass-card { background: #0c0b12; overflow: hidden }
+.about .glass-card .glass-card { background: #141311; overflow: hidden }
 .events .glass-card { display: flex; flex-direction: column; overflow: hidden }
 .events .glass-card .text-green-400 { color: var(--pink) }
 .events .glass-card .btn { padding-inline: 10px; font-size: 14px }
-.events .glass-card h3 { color: white }
+.events .glass-card h3 { color: #f4efe6 }
 .event-overlay { z-index: 60 }
 .event-overlay > div.relative { background: var(--panel); max-height: 90dvh }
-.event-overlay .h-64 { background: linear-gradient(130deg,#342538,#181522) }
-.event-overlay .h-64 svg { color: var(--lavender); opacity: .25; filter: none }
+.event-overlay .h-64 { background: linear-gradient(130deg,#24211b,#151412) }
+.event-overlay .h-64 svg { color: var(--pink); opacity: .25; filter: none }
 footer.glass { background: var(--ink); border-width: 1px 0 0; margin-top: auto }
 @media(max-width: 1023px) {
 
@@ -134,12 +136,12 @@ footer.glass { background: var(--ink); border-width: 1px 0 0; margin-top: auto }
 }
 
 [data-home=false] main {
-  background-image: radial-gradient(ellipse 70vw 500px at 50% 0,#927bed24,transparent),linear-gradient(#c9b6ff08 1px, transparent 1px),linear-gradient(90deg,#c9b6ff08 1px, transparent 1px);
-  background-size: auto,56px 56px,56px 56px;
+  background-image: linear-gradient(#f4efe607 1px,transparent 1px),linear-gradient(90deg,#f4efe607 1px,transparent 1px);
+  background-size: 56px 56px,56px 56px;
 }
 [data-home=false] main h1,.story h2,.home .events h2 { letter-spacing: -.065em; text-wrap: balance }
 .story h2,.home .events h2 { font-size: clamp(38px,5vw,82px) }
-.story .glass-card { background: #191426; border: 1px solid #e8ccff44 }
+.story .glass-card { background: var(--panel); border: 1px solid var(--line) }
 .story { border-block: 1px solid var(--line); padding-block: clamp(50px,7vw,120px) }
 .story .grid { gap: 6px }
 .story .grid > div { background: none; border: none }
@@ -151,12 +153,12 @@ footer.glass { background: var(--ink); border-width: 1px 0 0; margin-top: auto }
   align-items: center;
   height: 152px;
   padding: 28px;
-  background: radial-gradient(ellipse at 82% 115%,#ad658f88,transparent 73%),linear-gradient(120deg,#271c33,#473452);
+  background: linear-gradient(125deg,#1f1d19,#26221b);
   border-bottom: 1px solid var(--line);
   color: var(--pink);
 }
 .glass-card:nth-child(even) .event-art {
-  background: radial-gradient(ellipse at 80% 115%,#9779e988,transparent 73%),linear-gradient(120deg,#221e33,#3e305f);
+  background: linear-gradient(125deg,#1d1c19,#23211c);
   color: var(--lavender);
 }
 .event-art .curve {
@@ -165,19 +167,19 @@ footer.glass { background: var(--ink); border-width: 1px 0 0; margin-top: auto }
   max-width: 300px;
   right: -3%;
   bottom: -53%;
-  opacity: .65;
+  opacity: .55;
   stroke-width: .85;
 }
 .event-art span {
   position: absolute;
   right: 16px;
   top: 16px;
-  background: #1c122da8;
+  background: #111110cc;
   border-radius: 28px;
-  border: 1px solid #ffffff33;
+  border: 1px solid var(--line);
   padding: 6px 12px;
   text-transform: uppercase;
   font: 11px var(--mono);
   letter-spacing: .05em;
-  color: white;
+  color: #f4efe6;
 }
