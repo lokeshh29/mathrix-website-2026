@@ -1,7 +1,7 @@
 [data-home=false] {
   --paper: var(--ink);
-  --type: #182422;
-  --secondary: #475955;
+  --type: #FFFFFF;
+  --secondary: #D5D8CE;
   --rule: var(--line);
   --berry: var(--pink);
   --purple: var(--lavender);
@@ -19,7 +19,7 @@
 }
 
 [data-home=false] nav {
-  background: #eaf3f0f2;
+  background: rgba(8, 10, 7, 0.9);
   border-bottom: 1px solid var(--rule);
   color: var(--type);
 }
@@ -103,12 +103,12 @@
 
 [data-home=false] .btn-primary {
   background: var(--pink);
-  color: #f8fcfa
+  color: #080A07
 }
 
 [data-home=false] .btn-primary:hover {
   background: var(--lavender);
-  color: #f8fcfa
+  color: #080A07
 }
 
 [data-home=false] :focus-visible {
@@ -243,7 +243,7 @@
 }
 
 .event-overlay {
-  color: #182422
+  color: #FFFFFF
 }
 
 .events .event-directory .glass-card:hover {
@@ -378,7 +378,7 @@
 .agenda .absolute.w-4 {
   background: var(--pink);
   border-color: var(--panel);
-  box-shadow: 0 0 0 1px #2f6f6255
+  box-shadow: 0 0 0 1px rgba(166, 217, 54, 0.34)
 }
 
 .agenda .w-px {
@@ -569,13 +569,13 @@
 }
 
 .contact-layout form :is(input, textarea) {
-  background: #eaf3f0;
-  border-color: #23302d30;
-  color: #182422
+  background: #11160E;
+  border-color: rgba(196, 232, 117, 0.2);
+  color: #FFFFFF
 }
 
 [data-home=false] main :is(input, textarea)::placeholder {
-  color: #596b67
+  color: #858B7D
 }
 
 [data-home=false] main :is(input, textarea):focus {
@@ -922,7 +922,7 @@
 }
 
 [data-page=admin] main .glass-card input::placeholder {
-  color: #596b67
+  color: #858B7D
 }
 
 [data-page=admin] main .glass-card input {
