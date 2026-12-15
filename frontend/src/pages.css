@@ -1,7 +1,7 @@
 [data-home=false] {
   --paper: var(--ink);
-  --type: #f2f4f7;
-  --secondary: #a8b3bf;
+  --type: #182422;
+  --secondary: #475955;
   --rule: var(--line);
   --berry: var(--pink);
   --purple: var(--lavender);
@@ -11,19 +11,32 @@
 
 [data-home=false] main {
   background:
-    linear-gradient(#7d93ab0c 1px,transparent 1px) center top / 56px 56px,
-    linear-gradient(90deg,#7d93ab0c 1px,transparent 1px) center top / 56px 56px,
+    linear-gradient(rgba(166, 217, 54, 0.035) 1px, transparent 1px) center top / 56px 56px,
+    linear-gradient(90deg, rgba(166, 217, 54, 0.035) 1px, transparent 1px) center top / 56px 56px,
+    radial-gradient(ellipse 65vw 45vh at 85% 6%, rgba(40, 53, 27, 0.38), transparent 65%),
+    radial-gradient(ellipse 50vw 40vh at 10% 35%, rgba(73, 53, 31, 0.28), transparent 68%),
     var(--paper);
 }
 
 [data-home=false] nav {
-  background: #10151cf2;
+  background: #eaf3f0f2;
   border-bottom: 1px solid var(--rule);
   color: var(--type);
 }
-[data-home=false] .announcement { color: #7d93ab }
-[data-home=false] footer.glass { background: #0d1117; color: #f2f4f7 }
-[data-home=false] main > :is(.container,.min-h-screen) { padding-block:clamp(36px,4vw,72px) clamp(64px,8vw,140px) }
+
+[data-home=false] .announcement {
+  color: #7d93ab
+}
+
+[data-home=false] footer.glass {
+  background: #0d1117;
+  color: #f2f4f7
+}
+
+[data-home=false] main> :is(.container, .min-h-screen) {
+  padding-block: clamp(36px, 4vw, 72px) clamp(64px, 8vw, 140px)
+}
+
 [data-home=false] .route-title {
   width: 100%;
   display: grid;
@@ -55,15 +68,52 @@
   text-wrap: balance;
   padding: 0;
 }
-.route-title h1 span { color:var(--purple) }
-.route-title p { margin:22px 0 0; color:var(--secondary); font-size:clamp(16px,1.4vw,21px); width:95%; max-width:35em; text-wrap:balance }
-.page-art { width:100%; overflow:visible; filter:drop-shadow(0 12px 18px #e5a93c22) }
-[data-home=false] :is(h2,h3,h4) { font-weight:550; letter-spacing:-.035em }
-[data-home=false] .glass-card { box-shadow:none }
-[data-home=false] .btn { border-radius:60px }
-[data-home=false] .btn-primary { background: var(--pink); color: #10151c }
-[data-home=false] .btn-primary:hover { background: var(--lavender); color: #10151c }
-[data-home=false] :focus-visible { outline:3px solid var(--pink) }
+
+.route-title h1 span {
+  color: var(--purple)
+}
+
+.route-title p {
+  margin: 22px 0 0;
+  color: var(--secondary);
+  font-size: clamp(16px, 1.4vw, 21px);
+  width: 95%;
+  max-width: 35em;
+  text-wrap: balance
+}
+
+.page-art {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px #e5a93c22)
+}
+
+[data-home=false] :is(h2, h3, h4) {
+  font-weight: 550;
+  letter-spacing: -.035em
+}
+
+[data-home=false] .glass-card {
+  box-shadow: none
+}
+
+[data-home=false] .btn {
+  border-radius: 60px
+}
+
+[data-home=false] .btn-primary {
+  background: var(--pink);
+  color: #f8fcfa
+}
+
+[data-home=false] .btn-primary:hover {
+  background: var(--lavender);
+  color: #f8fcfa
+}
+
+[data-home=false] :focus-visible {
+  outline: 3px solid var(--pink)
+}
 
 .route-title h1 span {
   color: var(--purple)
@@ -132,16 +182,69 @@
   padding: clamp(16px, 2.1vw, 32px);
   border-radius: 24px
 }
-.events .event-directory .glass-card:hover { border-color:#e5a93c88; box-shadow:0 14px 42px #00000055 }
-.event-symbol { display:grid; justify-items:center; text-align:center; gap:12px; color:var(--berry); font:11px var(--mono); text-transform:uppercase; letter-spacing:.05em }
-.event-directory > :nth-child(even) .event-symbol { color:var(--purple) }
-.event-directory .event-info { display:grid; grid-template-columns:minmax(0,1fr) minmax(170px,20%) auto; column-gap:22px; align-items:center }
-.event-directory .event-info h3 { font-size:clamp(23px,2.1vw,35px); align-self:end }
-.events .event-directory .event-info p { grid-column:1; align-self:start; color:var(--secondary) }
-.event-meta { grid-column:2; grid-row:1/3; color:var(--secondary); font:13px/1.7 var(--mono); display:grid; gap:6px }
-.event-meta svg { flex-shrink:0 }
-.events .event-info .btn { grid-column:3; grid-row:1/3; margin:0; padding:14px 18px; font-size:13px }
-.event-overlay { color: #f2f4f7 }
+
+.events .event-directory .glass-card:hover {
+  border-color: #e5a93c88;
+  box-shadow: 0 14px 42px #00000055
+}
+
+.event-symbol {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  color: var(--berry);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em
+}
+
+.event-directory> :nth-child(even) .event-symbol {
+  color: var(--purple)
+}
+
+.event-directory .event-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 20%) auto;
+  column-gap: 22px;
+  align-items: center
+}
+
+.event-directory .event-info h3 {
+  font-size: clamp(23px, 2.1vw, 35px);
+  align-self: end
+}
+
+.events .event-directory .event-info p {
+  grid-column: 1;
+  align-self: start;
+  color: var(--secondary)
+}
+
+.event-meta {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--secondary);
+  font: 13px/1.7 var(--mono);
+  display: grid;
+  gap: 6px
+}
+
+.event-meta svg {
+  flex-shrink: 0
+}
+
+.events .event-info .btn {
+  grid-column: 3;
+  grid-row: 1/3;
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px
+}
+
+.event-overlay {
+  color: #182422
+}
 
 .events .event-directory .glass-card:hover {
   border-color: #e5a93c88;
@@ -207,20 +310,80 @@
 }
 
 /* The timeline uses the time axis as the focal point. */
-.day-heading { display:flex; align-items:center; justify-content:center; text-align:center; gap:16px; margin:0 auto 55px }
-.day-heading > :first-child { display:none }
-.day-heading h2,.agenda h3 { color:var(--type) }
-.day-heading p,.agenda .text-purple-400 { color:var(--purple) }
-.day-heading p { font:14px var(--mono); text-transform:uppercase; margin-top:10px }
-.agenda .text-4xl { font:500 clamp(28px,3.3vw,56px)/1.1 var(--display); letter-spacing:-.04em; color:var(--type); background:none }
-.agenda .glass-card { border-radius:6px 26px 26px 26px; background:var(--panel); border:1px solid var(--rule) }
-.agenda > :nth-child(odd) .glass-card { background:var(--panel); border-color:#e5a93c33; border-radius:26px 6px 26px 26px }
-.agenda .glass-card:hover h3 { color:var(--pink) }
-.agenda :is(.text-gray-400,.text-gray-500,.text-gray-600) { color:var(--secondary) }
-.agenda .text-orange-400 { color:var(--berry) }
-.agenda .text-xs .flex.gap-4 { flex-wrap:wrap; gap:6px }
-.agenda .absolute.w-4 { background:var(--pink); border-color:var(--panel); box-shadow:0 0 0 1px #e6cfa355 }
-.agenda .w-px { background:linear-gradient(var(--pink),var(--lavender)) }
+.day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  margin: 0 auto 55px
+}
+
+.day-heading> :first-child {
+  display: none
+}
+
+.day-heading h2,
+.agenda h3 {
+  color: var(--type)
+}
+
+.day-heading p,
+.agenda .text-purple-400 {
+  color: var(--purple)
+}
+
+.day-heading p {
+  font: 14px var(--mono);
+  text-transform: uppercase;
+  margin-top: 10px
+}
+
+.agenda .text-4xl {
+  font: 500 clamp(28px, 3.3vw, 56px)/1.1 var(--display);
+  letter-spacing: -.04em;
+  color: var(--type);
+  background: none
+}
+
+.agenda .glass-card {
+  border-radius: 6px 26px 26px 26px;
+  background: var(--panel);
+  border: 1px solid var(--rule)
+}
+
+.agenda> :nth-child(odd) .glass-card {
+  background: var(--panel);
+  border-color: #e5a93c33;
+  border-radius: 26px 6px 26px 26px
+}
+
+.agenda .glass-card:hover h3 {
+  color: var(--pink)
+}
+
+.agenda :is(.text-gray-400, .text-gray-500, .text-gray-600) {
+  color: var(--secondary)
+}
+
+.agenda .text-orange-400 {
+  color: var(--berry)
+}
+
+.agenda .text-xs .flex.gap-4 {
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.agenda .absolute.w-4 {
+  background: var(--pink);
+  border-color: var(--panel);
+  box-shadow: 0 0 0 1px #2f6f6255
+}
+
+.agenda .w-px {
+  background: linear-gradient(var(--pink), var(--lavender))
+}
 
 .day-heading> :first-child {
   display: none
@@ -363,18 +526,61 @@
 }
 
 /* Contact information and a dark writing surface. */
-.contact-layout { max-width:1180px; gap:clamp(24px,5vw,88px) }
-.contact-layout > div:first-child .glass-card { background:none; border:none; border-radius:0; padding:0 0 24px; border-bottom:1px solid var(--rule) }
-.contact-layout > div:first-child :is(.text-gray-400,.text-white\/90) { color:var(--secondary) }
-.contact-layout > div:first-child svg { color:var(--purple) }
-.contact-layout > div:first-child a:hover { text-decoration:underline; color:var(--berry) }
-.contact-layout h3 { font-size:26px }
-.contact-layout > div:last-child .glass-card { background:var(--panel); color:var(--type); border:1px solid var(--rule); border-radius:28px; padding:clamp(22px,3vw,46px) }
-.contact-layout h2 { font-size:clamp(30px,3vw,50px) }
-.contact-layout form :is(input,textarea) { background:#10151c; border-color:#7d93ab33; color:#f2f4f7 }
+.contact-layout {
+  max-width: 1180px;
+  gap: clamp(24px, 5vw, 88px)
+}
 
-[data-home=false] main :is(input,textarea)::placeholder { color:#8a97a6 }
-[data-home=false] main :is(input,textarea):focus { border-color:var(--pink) }
+.contact-layout>div:first-child .glass-card {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--rule)
+}
+
+.contact-layout>div:first-child :is(.text-gray-400, .text-white\/90) {
+  color: var(--secondary)
+}
+
+.contact-layout>div:first-child svg {
+  color: var(--purple)
+}
+
+.contact-layout>div:first-child a:hover {
+  text-decoration: underline;
+  color: var(--berry)
+}
+
+.contact-layout h3 {
+  font-size: 26px
+}
+
+.contact-layout>div:last-child .glass-card {
+  background: var(--panel);
+  color: var(--type);
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  padding: clamp(22px, 3vw, 46px)
+}
+
+.contact-layout h2 {
+  font-size: clamp(30px, 3vw, 50px)
+}
+
+.contact-layout form :is(input, textarea) {
+  background: #eaf3f0;
+  border-color: #23302d30;
+  color: #182422
+}
+
+[data-home=false] main :is(input, textarea)::placeholder {
+  color: #596b67
+}
+
+[data-home=false] main :is(input, textarea):focus {
+  border-color: var(--pink)
+}
 
 .contact-layout>div:first-child :is(.text-gray-400, .text-white\/90) {
   color: var(--secondary)
@@ -659,21 +865,74 @@
   padding-bottom: 36px;
   text-align: center
 }
-[data-page=sponsors] .route-title .page-art { width:min(45vw,260px); margin-bottom:24px }
-[data-page=sponsors] main .route-title h1,[data-page=sponsors] .route-title p { text-align:center; margin-inline:auto }
-[data-page=sponsors] .route-title p { text-wrap:balance }
-[data-page=members] .directory > div { gap:4% }
-[data-page=contact] .route-title { border-bottom:none; margin-bottom:0 }
-[data-page=schedule] .route-title { grid-template-columns:min(25%,310px) 1fr; gap:7% }
-[data-page=schedule] .route-title .page-art { grid-area:1 / 1 }
-[data-page=schedule] .agenda > .relative:last-child { margin-bottom:0 }
-[data-page=schedule] .agenda > div.relative .glass-card { box-shadow:0 10px 26px #35215d08 }
-[data-page=events] main .route-title { padding-bottom:0; border-bottom:none }
-[data-page=events] .route-title .page-art { justify-self:end; width:84% }
-[data-page=admin] main .glass-card h2 { font-size:clamp(27px,3vw,42px) }
-[data-page=admin] main .glass-card input::placeholder { color:#8a97a6 }
-[data-page=admin] main .glass-card input { font-size:16px }
-[data-page=register] main > div:not(.closed-registration) { color:var(--type) }
+
+[data-page=sponsors] .route-title .page-art {
+  width: min(45vw, 260px);
+  margin-bottom: 24px
+}
+
+[data-page=sponsors] main .route-title h1,
+[data-page=sponsors] .route-title p {
+  text-align: center;
+  margin-inline: auto
+}
+
+[data-page=sponsors] .route-title p {
+  text-wrap: balance
+}
+
+[data-page=members] .directory>div {
+  gap: 4%
+}
+
+[data-page=contact] .route-title {
+  border-bottom: none;
+  margin-bottom: 0
+}
+
+[data-page=schedule] .route-title {
+  grid-template-columns: min(25%, 310px) 1fr;
+  gap: 7%
+}
+
+[data-page=schedule] .route-title .page-art {
+  grid-area: 1 / 1
+}
+
+[data-page=schedule] .agenda>.relative:last-child {
+  margin-bottom: 0
+}
+
+[data-page=schedule] .agenda>div.relative .glass-card {
+  box-shadow: 0 10px 26px #35215d08
+}
+
+[data-page=events] main .route-title {
+  padding-bottom: 0;
+  border-bottom: none
+}
+
+[data-page=events] .route-title .page-art {
+  justify-self: end;
+  width: 84%
+}
+
+[data-page=admin] main .glass-card h2 {
+  font-size: clamp(27px, 3vw, 42px)
+}
+
+[data-page=admin] main .glass-card input::placeholder {
+  color: #596b67
+}
+
+[data-page=admin] main .glass-card input {
+  font-size: 16px
+}
+
+[data-page=register] main>div:not(.closed-registration) {
+  color: var(--type)
+}
+
 @media(max-width:767px) {
   [data-page=schedule] .route-title {
     grid-template-columns: 23% 1fr;

@@ -1,7 +1,7 @@
 [data-home=true] main { padding-top: 0; background: var(--ink) }
 [data-home] .announcement { top:auto; bottom:0; position:fixed; background: var(--panel) }
-[data-home] nav { background: linear-gradient(#10151cf2,transparent); color: #f2f4f7 }
-[data-home=true].light-nav nav { background: linear-gradient(#10151cf2,transparent); color: #f2f4f7 }
+[data-home] nav { background: linear-gradient(rgba(8,10,7,0.9),transparent); color: #FFFFFF }
+[data-home=true].light-nav nav { background: linear-gradient(rgba(8,10,7,0.9),transparent); color: #FFFFFF }
 .light-nav .brand-icon { filter: none }
 .sequence { height: 500svh; position:relative }
 .stage {
@@ -12,7 +12,7 @@
   isolation: isolate;
   overflow: hidden;
   background: var(--ink);
-  color: #f2f4f7;
+  color: #FFFFFF;
 }
 
 .stage::before,
@@ -28,7 +28,10 @@
 
 .stage::before {
   content:'';
-  background: radial-gradient(ellipse at center,#222e3d55,transparent 65%);
+  background:
+    radial-gradient(ellipse 58vw 48vh at 68% 22%, rgba(40, 53, 27, 0.52), transparent 65%),
+    radial-gradient(ellipse 48vw 42vh at 24% 72%, rgba(73, 53, 31, 0.34), transparent 68%),
+    radial-gradient(ellipse at center, rgba(166, 217, 54, 0.06), transparent 62%);
   opacity:1
 }
 
@@ -82,10 +85,10 @@
   translate:-50% -50%;
   opacity:0;
   font: 600 clamp(21px,2.35vmin + .95vw,46px)/1 var(--mono);
-  color:#e6cfa3;
+  color:#A6D936;
   letter-spacing:-.06em;
   white-space:nowrap;
-  text-shadow:0 0 12px #10151ccc;
+  text-shadow:0 0 12px rgba(8,10,7,0.82);
 }
 
 .notation i:nth-of-type(odd) {
@@ -153,10 +156,10 @@
 .opening h1 {
   font: 700 min(11.5vw, 19vh)/1.05 'Cinzel', Georgia, serif;
   letter-spacing: .04em;
-  color: #f2f4f7;
+  color: #FFFFFF;
   white-space: nowrap;
   padding-right: .04em;
-  text-shadow: 0 2px 24px #10151ce6, 0 0 48px #10151ccc;
+  text-shadow: 0 2px 24px rgba(8,10,7,0.92), 0 0 48px rgba(8,10,7,0.82);
 }
 
 .opening h1 span {
@@ -256,7 +259,7 @@
   display:flex;
   gap:6px;
   padding:7px;
-  background:#18202beb;
+  background:rgba(17,22,14,0.92);
   border:1px solid var(--line);
   border-radius:60px;
   box-shadow:0 12px 32px #00000055;
@@ -273,14 +276,14 @@
   white-space:nowrap;
   align-items:center;
   gap:10px;
-  color: #f2f4f7;
+  color: #FFFFFF;
   padding:16px 28px;
   border-radius:36px;
   font:600 16px 'DM Sans',sans-serif;
   transition:background-color 180ms ease, color 180ms ease;
 }
-.dock a:first-of-type { background:var(--pink); color:#10151c }
-.dock a:hover { background:var(--lavender); color:#10151c }
+.dock a:first-of-type { background:var(--pink); color:#080A07 }
+.dock a:hover { background:var(--lavender); color:#080A07 }
 .timer { display:flex; text-align:center; gap:28px }
 .timer strong { display:block; font:600 36px/1.05 var(--display); letter-spacing:-.05em; font-variant-numeric:tabular-nums }
 .timer span { font:12px var(--mono); text-transform:uppercase; letter-spacing:.08em }
@@ -524,20 +527,20 @@
 }
 
 /* A fixed control strip keeps the projection clear as the camera moves. */
-[data-home=true].past-film nav { background:#10151cf2; color: #f2f4f7 }
+[data-home=true].past-film nav { background:rgba(8,10,7,0.9); color: #FFFFFF }
 [data-home=true].past-film .brand-icon { filter:brightness(.16) sepia(.35) hue-rotate(120deg) saturate(1.6) }
 [data-home] footer { padding-bottom:calc(var(--bar) + 2rem) }
 
-.meets,.creativity,.invite { text-shadow: 0 2px 24px #10151ccc }
-.shot:not(.opening) { text-shadow:0 0 24px #10151cbb }
-.creativity,.invite { color:#7d93ab }
-.opening h2 { text-shadow:0 0 12px #10151caa }
+.meets,.creativity,.invite { text-shadow: 0 2px 24px rgba(8,10,7,0.82) }
+.shot:not(.opening) { text-shadow:0 0 24px rgba(8,10,7,0.74) }
+.creativity,.invite { color:#C4E875 }
+.opening h2 { text-shadow:0 0 12px rgba(8,10,7,0.68) }
 .opening h1 { letter-spacing:.04em }
-.film-controls h2,.film-controls .timer { text-shadow:0 1px 8px #10151ccc }
+.film-controls h2,.film-controls .timer { text-shadow:0 1px 8px rgba(8,10,7,0.82) }
 .home .about { margin-block: 0; padding-block: clamp(74px,13svh,160px) }
 .home .story { border-top:0; padding-top: 0 }
 .home .story h2 { font-size:clamp(46px,6.8vw,124px); line-height:.94; margin-bottom:32px }
-.home .story p { font-size:clamp(16px,1.28vw,21px); line-height:1.7; color:#a8b3bf }
+.home .story p { font-size:clamp(16px,1.28vw,21px); line-height:1.7; color:#D5D8CE }
 .home .story .grid { padding-top:28px; border-top:1px solid var(--line) }
 .home .story .grid .text-3xl { white-space:nowrap; color:var(--pink); font-size:clamp(32px,3.3vw,54px); letter-spacing:-.052em }
 .home .story .grid > div:nth-child(even) .text-3xl { color:var(--lavender) }
@@ -550,7 +553,7 @@
 .programme { position:relative; padding-bottom:80px; background:var(--ink) }
 .programme header { margin-top:0; display:flex; align-items:end; justify-content:space-between; margin-bottom:40px; gap:24px }
 .programme header h2 { margin:0; font-size:clamp(40px,6.6vw,122px); line-height:1; letter-spacing:-.05em }
-.programme header p { margin:0; max-width:26em; text-wrap:balance; color:#a8b3bf }
+.programme header p { margin:0; max-width:26em; text-wrap:balance; color:#D5D8CE }
 .tape { width:91%; max-width:1296px; margin:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:20px; counter-reset:event }
 .tape article {
   position: relative;
@@ -563,19 +566,19 @@
   border: 1px solid var(--line);
   background: var(--panel);
 }
-.tape article:nth-child(even) { background:var(--panel); border-color:#7d93ab33 }
-.tape .glass-card .event-art { background:linear-gradient(125deg,#18202b,#1d2734); border-bottom:1px solid var(--line); height:clamp(130px,21svh,250px); color:var(--pink) }
-.tape article:nth-child(even) .event-art { background:linear-gradient(125deg,#1a2330,#7d93ab24); color:var(--lavender) }
+.tape article:nth-child(even) { background:var(--panel); border-color:rgba(196,232,117,0.2) }
+.tape .glass-card .event-art { background:linear-gradient(125deg,#151B11,#28351B); border-bottom:1px solid var(--line); height:clamp(130px,21svh,250px); color:var(--pink) }
+.tape article:nth-child(even) .event-art { background:linear-gradient(125deg,#1B2415,rgba(73,53,31,0.28)); color:var(--lavender) }
 .tape .event-art::before { content:counter(event,decimal-leading-zero); position:absolute; left:26px; top:21px; font:500 14px var(--mono); letter-spacing:.1em }
 .tape .event-art .curve { width:72%; right:-10%; bottom:-33%; stroke-width:1.1; color:currentColor; opacity:.45 }
 .tape .event-art > .lucide { margin-top:30px }
-.tape .event-art span { color: #f2f4f7; background:#10151ccc; font-size:10px; border-color:#e6cfa333 }
-.tape article h3 { font-size:clamp(24px,2vw,36px); color:#f2f4f7; line-height:1; letter-spacing:-.055em }
-.tape article p { color:#a8b3bf; font-size:15px; line-height:1.45 }
-.tape article .text-gray-300 { margin-top:auto; color:#a8b3bf; font:12px var(--mono) }
+.tape .event-art span { color: #FFFFFF; background:rgba(8,10,7,0.82); font-size:10px; border-color:rgba(166,217,54,0.22) }
+.tape article h3 { font-size:clamp(24px,2vw,36px); color:#FFFFFF; line-height:1; letter-spacing:-.055em }
+.tape article p { color:#D5D8CE; font-size:15px; line-height:1.45 }
+.tape article .text-gray-300 { margin-top:auto; color:#D5D8CE; font:12px var(--mono) }
 .tape article .text-purple-400 { color:var(--pink) }
-.tape article .btn { color:#10151c; background:var(--pink); border-radius:44px; font-size:14px; padding:12px }
-.tape article .btn:hover { background:var(--lavender); color:#10151c }
+.tape article .btn { color:#080A07; background:var(--pink); border-radius:44px; font-size:14px; padding:12px }
+.tape article .btn:hover { background:var(--lavender); color:#080A07 }
 .programme.gallery { height:calc(100svh + var(--travel)); padding:0 }
 .gallery .programme-stage { position:sticky; top:0; height:100svh; display:flex; flex-direction:column; justify-content:center; padding-top:calc(var(--nav) - var(--bar)) }
 .gallery .tape { position:relative; width:max-content; max-width:none; display:flex; margin:0; gap:2vw; padding-inline:4.5vw; align-self:flex-start }
@@ -684,25 +687,25 @@
   }
 }
 
-[data-home=false] nav { background:#10151cf2 }
+[data-home=false] nav { background:rgba(8,10,7,0.9) }
 [data-home=false] main :is(.text-center > h1, h1.text-center) {
   font-size: clamp(42px, 7vw, 118px);
   line-height: .98;
   padding-bottom: .08em;
   letter-spacing: -.052em;
-  color: #f2f4f7;
+  color: #FFFFFF;
 }
 [data-home=false] main .glass-card h1 { font-size:clamp(32px,4vw,60px) }
 .home .events .glass-card { border-radius:18px; border:1px solid var(--line); background:var(--panel) }
-.home .events .glass-card:nth-child(even) { background:var(--panel); border-color:#7d93ab33 }
-.home .events .glass-card .event-art { background:linear-gradient(125deg,#18202b,#1d2734); color:var(--pink); border-bottom:1px solid var(--line) }
-.home .events .glass-card:nth-child(even) .event-art { background:linear-gradient(125deg,#1a2330,#7d93ab24); color:var(--lavender) }
-.home .events .event-art span { background:#10151ccc; color: #f2f4f7; border-color:#e6cfa333 }
-.home .events .glass-card :is(h3,.text-gray-300,.text-gray-400) { color:#f2f4f7 }
-.home .events .glass-card .text-gray-400 { color:#a8b3bf }
+.home .events .glass-card:nth-child(even) { background:var(--panel); border-color:rgba(196,232,117,0.2) }
+.home .events .glass-card .event-art { background:linear-gradient(125deg,#151B11,#28351B); color:var(--pink); border-bottom:1px solid var(--line) }
+.home .events .glass-card:nth-child(even) .event-art { background:linear-gradient(125deg,#1B2415,rgba(73,53,31,0.28)); color:var(--lavender) }
+.home .events .event-art span { background:rgba(8,10,7,0.82); color: #FFFFFF; border-color:rgba(166,217,54,0.22) }
+.home .events .glass-card :is(h3,.text-gray-300,.text-gray-400) { color:#FFFFFF }
+.home .events .glass-card .text-gray-400 { color:#D5D8CE }
 .home .events .glass-card :is(.text-purple-400,.text-green-400) { color:var(--pink) }
-.home .events .glass-card .btn { background:var(--pink); border-radius:36px; color:#10151c }
-.home .events .glass-card .btn:hover { background:var(--lavender); color:#10151c }
+.home .events .glass-card .btn { background:var(--pink); border-radius:36px; color:#080A07 }
+.home .events .glass-card .btn:hover { background:var(--lavender); color:#080A07 }
 .home .events .glass-card .p-6 { padding-top:12px }
 @media(max-height:550px) and (max-width:740px) {
   .film-controls {

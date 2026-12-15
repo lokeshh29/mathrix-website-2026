@@ -15,9 +15,9 @@ function sweepLines(compact) {
   const segs = compact ? 72 : 128
   const group = new Group()
   const { sin, cos, PI } = Math
-  const goldBright = new LineBasicMaterial({ color: 0xe6cfa3, transparent: true, opacity: 0.78 })
-  const goldSoft = new LineBasicMaterial({ color: 0x7d93ab, transparent: true, opacity: 0.44 })
-  const stoneMat = new LineBasicMaterial({ color: 0x455568, transparent: true, opacity: 0.36 })
+  const goldBright = new LineBasicMaterial({ color: 0xa6d936, transparent: true, opacity: 0.78 })
+  const goldSoft = new LineBasicMaterial({ color: 0xc4e875, transparent: true, opacity: 0.38 })
+  const stoneMat = new LineBasicMaterial({ color: 0x4a5e32, transparent: true, opacity: 0.42 })
 
   const circle = (radius, mat) => {
     const pts = []

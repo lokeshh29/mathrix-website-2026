@@ -71,9 +71,10 @@ const fragmentShader = `
     float d = length(uv) * 2.0;
     if (d > 1.0) discard;
     float glow = pow(1.0 - d, 1.85);
-    vec3 steel = vec3(0.490, 0.576, 0.671);     // #7d93ab
-    vec3 champagne = vec3(0.902, 0.812, 0.639); // #e6cfa3
-    vec3 col = mix(steel, champagne, vMix);
+    vec3 olive = vec3(0.286, 0.208, 0.122);    // #49351F warm brown glow
+    vec3 lime = vec3(0.651, 0.851, 0.212);     // #A6D936 neon lime
+    vec3 softLime = vec3(0.769, 0.910, 0.459); // #C4E875 secondary lime
+    vec3 col = vMix > 0.6 ? mix(lime, softLime, (vMix - 0.6) * 2.5) : mix(olive, lime, vMix / 0.6);
     gl_FragColor = vec4(col, glow * vAlpha);
   }
 `;
@@ -119,7 +120,7 @@ export default function RelayBeam() {
       spreads[i * 3 + 1] = (Math.random() - 0.5) * 0.65;
       spreads[i * 3 + 2] = Math.sin(theta) * radius;
       sizes[i] = 0.75 + Math.pow(Math.random(), 2.2) * 2.1;
-      mixes[i] = Math.random() > 0.38 ? 0.85 : 0.15;
+      mixes[i] = Math.random() > 0.22 ? 0.55 + Math.random() * 0.45 : Math.random() * 0.4;
     }
 
     const geometry = new BufferGeometry();
