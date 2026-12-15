@@ -1,4 +1,3 @@
-import PageArt from '../components/PageArt';
 import React from 'react';
 
 const sponsorCategories = [
@@ -31,7 +30,7 @@ const Sponsors = () => {
             </h1>
             <p className="text-gray-400 mb-16 max-w-2xl mx-auto">
                 We are proud to be supported by industry leaders who believe in the power of mathematics and technology.
-            </p></div><PageArt page="sponsors" /></header>
+            </p></div></header>
 
             {activeCategories.length === 0 ? (
                 <div className="flex justify-center">

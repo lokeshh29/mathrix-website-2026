@@ -33,6 +33,9 @@
   border-bottom:1px solid var(--rule);
   text-align:left;
 }
+[data-home=false] .route-title:not(:has(.page-art)) {
+  grid-template-columns:minmax(0,1fr);
+}
 [data-home=false] .route-title > div { margin:0; text-align:left }
 [data-home=false] main .route-title h1 {
   font:550 clamp(54px,7.8vw,127px)/.98 var(--display);
@@ -123,17 +126,6 @@
 [data-home=false] main :is(input,textarea)::placeholder { color:#9d968a }
 [data-home=false] main :is(input,textarea):focus { border-color:var(--pink) }
 
-/* The ticket seam is a dashed cut line with a notch at each end. */
-[data-page=ticket] main > div { align-items:stretch }
-.ticket-search { width:min(100%,870px); margin:0 auto 36px; background:var(--panel); border:1px solid var(--rule); padding:clamp(22px,4vw,54px); border-radius:22px; color:white; position:relative }
-.ticket-search > div { gap:clamp(20px,6vw,86px) }
-.ticket-search .relative { min-width:0 }
-.ticket-search input { font-size:16px; border-radius:50px; background:var(--ink); border-color:#f4efe633 }
-.ticket-search .btn-primary { background:var(--pink); color:var(--ink); min-width:140px }
-.ticket-search::after { content:''; position:absolute; top:0; bottom:0; right:calc(140px + clamp(22px,4vw,54px) + clamp(10px,3vw,43px)); width:23px; translate:50%; background:radial-gradient(circle at top,var(--paper) 10px,transparent 11px),radial-gradient(circle at bottom,var(--paper) 10px,transparent 11px),repeating-linear-gradient(#e5a93c66 0 5px,transparent 5px 12px) center/1px 100% no-repeat }
-[data-page=ticket] main .glass-card { color:white; margin-inline:auto }
-[data-page=ticket] main > div > .text-gray-400 { color:var(--secondary) }
-
 [data-page=sponsors] main .glass-card { background:transparent; border:none; padding:16px 0; text-align:center }
 [data-page=sponsors] main .glass-card span.text-pink-300 { color:var(--purple); font:500 clamp(30px,4vw,58px) var(--display); letter-spacing:-.04em }
 [data-page=sponsors] main .glass-card span.text-gray-400 { color:var(--secondary); font-size:16px }
@@ -178,10 +170,6 @@
   .closed-registration .page-art { width:42% }
   .closed-registration .glass-card { text-align:center }
   .closed-registration .text-gray-400 { font-size:16px }
-  .ticket-search > div { flex-direction:column; gap:40px }
-  .ticket-search::after { left:0; right:0; width:100%; height:1px; top:auto; bottom:calc(71px + clamp(22px,4vw,54px)); translate:none; border-top:1px dashed #e5a93c66; background:none }
-  .ticket-search input { font-size:clamp(12px,3.35vw,16px); padding-left:38px }
-  .ticket-search .absolute { left:12px; width:16px }
   [data-page=workshops] .route-title { display:flex; flex-direction:column-reverse; justify-content:center; text-align:center; gap:36px }
   [data-page=workshops] .route-title > div { text-align:center }
   [data-page=workshops] .page-art { width:60% }
@@ -201,8 +189,6 @@
 [data-page=sponsors] .route-title p { text-wrap:balance }
 [data-page=members] .directory > div { gap:4% }
 [data-page=contact] .route-title { border-bottom:none; margin-bottom:0 }
-[data-page=ticket] .route-title { border-bottom:none; max-width:1000px; padding-bottom:0 }
-[data-page=ticket] main .route-title h1 { font-size:clamp(38px,6vw,86px) }
 [data-page=schedule] .route-title { grid-template-columns:min(25%,310px) 1fr; gap:7% }
 [data-page=schedule] .route-title .page-art { grid-area:1 / 1 }
 [data-page=schedule] .agenda > .relative:last-child { margin-bottom:0 }
@@ -215,7 +201,6 @@
 [data-page=register] main > div:not(.closed-registration) { color:white }
 @media(max-width:767px) {
   [data-page=schedule] .route-title { grid-template-columns:23% 1fr; gap:6% }
-  [data-page=ticket] main .route-title h1 { font-size:clamp(32px,9vw,54px) }
   [data-page=contact] .route-title { margin-bottom:20px }
   [data-page=members] .people .glass-card { padding-block:14px }
   [data-page=members] .directory h2 { margin-bottom:4px }
