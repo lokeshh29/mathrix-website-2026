@@ -1,11 +1,9 @@
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Depends, Request
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 import logging
 import os
-import shutil
-from typing import List, Optional
+from typing import Optional
 import json
 
 from dotenv import load_dotenv
@@ -34,11 +32,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Static Files for Uploads - No longer needed with GridFS
-# UPLOAD_DIR = "uploads"
-# os.makedirs(UPLOAD_DIR, exist_ok=True)
-# app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 # Services
 from utils.db_service import MongoDBService

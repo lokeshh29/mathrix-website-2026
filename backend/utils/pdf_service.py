@@ -2,7 +2,6 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
 from reportlab.lib import colors
-import qrcode
 import os
 import io
 import logging
@@ -34,7 +33,6 @@ def generate_ticket(data):
 
         # --- Modern Layout Constants ---
         MARGIN = 0.75 * inch
-        CONTENT_WIDTH = width - (2 * MARGIN)
         
         # --- Background ---
         # Minimalist purple top edge
@@ -150,7 +148,6 @@ def generate_ticket(data):
         c.setFont("Helvetica", 11)
         
         curr_x = MARGIN
-        row_height = 0.4 * inch
         
         all_items = events + workshops
         if not all_items:

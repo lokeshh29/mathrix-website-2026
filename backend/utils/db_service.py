@@ -4,7 +4,6 @@ from typing import List, Dict, Optional
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 import gridfs
-import datetime
 
 logger = logging.getLogger(__name__)
 
