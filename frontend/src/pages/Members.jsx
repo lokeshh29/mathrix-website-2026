@@ -7,89 +7,81 @@ const Members = () => {
         {
             title: "PATRON",
             members: [
-                { name: "Dr. P. Loganathan", role: <><span className="whitespace-nowrap">Professor & Head</span><br /><span className="whitespace-nowrap">Department of Mathematics</span></> }
+                { name: "Dr. P. Loganathan", role: <><span className="whitespace-nowrap">Professor and Head</span><br /><span className="whitespace-nowrap">Department of Mathematics</span></> }
             ]
         },
         {
             title: "PRESIDENT",
             members: [
-                { name: "Dr. M. Chinnadurai", role: "Assistant Professor" }
+                { name: "Dr. K.V. Vijayashree", role: "Professor" }
             ]
         },
         {
             title: "STAFF ADVISOR",
             members: [
-                { name: "Mr. V. Kanakasabapathi", role: "Teaching Fellow" }
+                { name: "Dr. V. Vijayalakshmi", role: "Professor" }
             ]
         },
         {
             title: "TREASURER",
             members: [
-                { name: "Dr. A. Akilandeeswari", role: "Assistant Professor" }
+                { name: "Mr. K. Kamala Kannan", role: "Teaching Fellow" }
             ]
         },
         {
             title: "CHAIRPERSON",
             members: [
-                { name: "Sanjay S" }
+                { name: "Lokesh Kumar R" }
             ]
         },
         {
             title: "VICE CHAIRPERSON",
             members: [
-                { name: "Pradeeshwaran M" }
+                { name: "Srivani M" }
             ]
         },
         {
             title: "SECRETARIES",
             members: [
-                { name: "Divya Dharshini B" },
-                { name: "Hariharan T" }
+                { name: "Edwin Joyel J S" },
+                { name: "Yogasri R" }
             ]
         },
         {
             title: "JOINT SECRETARIES",
             members: [
-                // 2nd Years
-                { name: "Kailash N" },
-                { name: "Jeevika A" },
-                { name: "Shesha N" },
-                { name: "Santhoshini R" },
-                // 3rd Years
-                { name: "Yogasri R" },
-                { name: "Varunessh S" },
-                { name: "Edwin Joyel J S" },
-                { name: "Irfana A" }
+                { name: "Vetriselvan K" },
+                { name: "Abijith V" },
+                { name: "Hasne M" },
+                { name: "Rajalakshmi S" },
+                { name: "Ronesh Franco A S" },
+                { name: "Keerti Sadana" }
             ]
         },
         {
             title: "ASSISTANT SECRETARIES",
             members: [
-                { name: "Himasni A" },
-                { name: "Kaviya M" },
-                { name: "Udhayakesavan U" },
-                { name: "Dhwaraka S N" }
+                { name: "Nandhini M" },
+                { name: "Ritheesh Kumar U R" },
+                { name: "A Jainaf Rizwana" },
+                { name: "V Gurupriyan" }
             ]
         },
         {
-            title: "STUDENT INCHARGES",
+            title: "DOMAIN HEADS",
             members: [
-                { name: "Lokesh Kumar R", role: "Sponsorship" },
-                { name: "Kishore S", role: "Events" },
-                { name: "Irfana A", role: "Registration" },
-                { name: "Divya Dharshini B", role: "Marketing & Promotions" },
-                { name: "Barath V", role: "Logistics" },
-                { name: "Shesha N", role: "Workshop" },
-                { name: "Varunessh S", role: "Prize & Certificates" },
-                { name: "Kailash N", role: "Stage Arrangements" },
-                { name: "Kaviya M", role: "Hospitality & Catering" },
-                { name: "Edwin Joyel J S", role: "Social Media" },
-                { name: "Gayathri M", role: "Designing" },
-                { name: "Yogasri R", role: "Invitation" },
-                { name: "Dhwaraka S N", role: "Reception" },
-                { name: "Santhoshini R", role: "Decoration" },
-                { name: "Nivetha", role: "Souvenir" },
-                { name: "Himasni A", role: "Documentation" }
+                { names: ["Varunessh Kumaran Sakthivel", "Keerthana"], role: "Events" },
+                { name: "Muhammed Nihal D", role: "Tech" },
+                { name: "Adithya B", role: "Industrial Relations" },
+                { name: "Menaka R M", role: "Alumni Relations" },
+                { names: ["Sundhar Balamoorthy", "Akash J"], role: "Finance" },
+                { name: "Nandakishore R R", role: "Logistics" },
+                { names: ["Kesavarthini J", "Gayathri B"], role: "Marketing" },
+                { names: ["Sharini V", "Somu"], role: "Media" },
+                { names: ["Adithya Tamil", "Akshaya"], role: "Design" },
+                { names: ["Jeysri G S", "Shakthisanjana"], role: "Contents" },
+                { names: ["Irfana A", "Geetha Varshini"], role: "Documentation" },
+                { names: ["Siva Sudharsan S", "Ragavan"], role: "Hospitality" }
             ]
         }
     ];
@@ -132,8 +124,12 @@ const Members = () => {
                                     className="glass-card group relative p-8 flex flex-col justify-center items-center w-full sm:w-auto sm:min-w-[18rem] hover:bg-white/5 border border-white/5 hover:border-pink-500/30 transition-all duration-300 hover:-translate-y-2 rounded-2xl shadow-lg"
                                 >
                                     <div className="absolute inset-0 bg-gradient-to-br from-pink-500/0 via-pink-500/0 to-pink-500/0 group-hover:from-pink-500/5 group-hover:to-purple-500/10 transition-all duration-500" />
-                                    <h3 className="text-2xl font-bold text-white mb-2 relative z-10 tracking-wide text-center whitespace-nowrap">{member.name}</h3>
-                                    <p className="text-pink-400/80 font-medium text-sm tracking-wider uppercase relative z-10 text-center whitespace-nowrap">{member.role}</p>
+                                    <div className="mb-2 relative z-10 text-center space-y-1">
+                                        {(member.names || [member.name]).map((name, nameIndex) => (
+                                            <h3 key={nameIndex} className="text-2xl font-bold text-white tracking-wide sm:whitespace-nowrap">{name}</h3>
+                                        ))}
+                                    </div>
+                                    <p className="text-pink-400/80 font-medium text-sm tracking-wider uppercase relative z-10 text-center sm:whitespace-nowrap">{member.role}</p>
                                 </motion.div>
                             ))}
                         </div>

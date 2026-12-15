@@ -1,78 +1,27 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-// Import Logos
-import aeccLogo from '../assets/aecc_logo.jpeg';
-import radiolinqLogo from '../assets/Radiolinq Logo.png';
-// import vertexLogo from '../assets/Vertex Logo.jpg.jpeg'; // File extension double check needed
-import vertexLogo from '../assets/Vertex Logo.jpg.jpeg';
-import dsnlLogo from '../assets/dsnl.jpeg';
-import dynarchLogo from '../assets/dynarch_logo.jpeg';
-import agentsFactoryLogo from '../assets/agents_factory_logo.png.jpeg';
-import rajamsLogo from '../assets/Rajams.png';
-import eliteLogo from '../assets/elite_logo.jpeg';
-import topperfyLogo from '../assets/topperfy ai logo.jpeg';
-import spaceAirLogo from '../assets/space_air logo.jpeg';
-
 const sponsorCategories = [
     { title: 'TITLE SPONSOR', color: 'text-purple-400', border: 'border-purple-500/30', sponsors: [] },
     { title: 'CO SPONSOR', color: 'text-indigo-400', border: 'border-indigo-500/30', sponsors: [] },
     { title: 'ASSOCIATE SPONSOR', color: 'text-blue-400', border: 'border-blue-500/30', sponsors: [] },
     { title: 'POWERED BY SPONSOR', color: 'text-cyan-400', border: 'border-cyan-500/30', sponsors: [] },
-    {
-        title: 'APPAREL',
-        color: 'text-pink-400',
-        border: 'border-pink-500/30',
-        sponsors: [
-            { name: 'Topperifyai', logo: topperfyLogo, link: '#' },
-            { name: 'Space Air', logo: spaceAirLogo, link: '#' }
-        ]
-    },
+    { title: 'APPAREL', color: 'text-pink-400', border: 'border-pink-500/30', sponsors: [] },
     { title: 'PRIZE', color: 'text-yellow-400', border: 'border-yellow-500/30', sponsors: [] },
     { title: 'WORKSHOP', color: 'text-orange-400', border: 'border-orange-500/30', sponsors: [] },
-    {
-        title: 'TECHNOLOGY',
-        color: 'text-emerald-400',
-        border: 'border-emerald-500/30',
-        sponsors: [
-            { name: 'AECC Study Abroad', logo: aeccLogo, link: '#' },
-            { name: 'Radiolinq', logo: radiolinqLogo, link: '#' },
-            { name: 'Vertex', logo: vertexLogo, link: '#' },
-            { name: 'Door Sabha Nigam limited', logo: dsnlLogo, link: '#' }
-        ]
-    },
+    { title: 'TECHNOLOGY', color: 'text-emerald-400', border: 'border-emerald-500/30', sponsors: [] },
     { title: 'GUEST LECTURERS', color: 'text-teal-400', border: 'border-teal-500/30', sponsors: [] },
     { title: 'GIFTING/MEMENTO', color: 'text-rose-400', border: 'border-rose-500/30', sponsors: [] },
-    {
-        title: 'EVENT',
-        color: 'text-green-400',
-        border: 'border-green-500/30',
-        sponsors: [
-            { name: 'Agents Factory', logo: agentsFactoryLogo, link: '#' },
-            { name: 'Dynarch Studio', logo: dynarchLogo, link: '#' }
-        ]
-    },
+    { title: 'EVENT', color: 'text-green-400', border: 'border-green-500/30', sponsors: [] },
     { title: 'COUPON/KIT', color: 'text-lime-400', border: 'border-lime-500/30', sponsors: [] },
     { title: 'BEVERAGES', color: 'text-amber-400', border: 'border-amber-500/30', sponsors: [] },
-    {
-        title: 'PRINTING',
-        color: 'text-slate-400',
-        border: 'border-slate-500/30',
-        sponsors: [
-            { name: 'Rajams Digital Offset Prints', logo: rajamsLogo, link: '#' }
-        ]
-    },
-    {
-        title: 'BANNER PARTNER',
-        color: 'text-fuchsia-400',
-        border: 'border-fuchsia-500/30',
-        sponsors: [
-            { name: 'Elite Flex Print', logo: eliteLogo, link: '#' }
-        ]
-    },
+    { title: 'PRINTING', color: 'text-slate-400', border: 'border-slate-500/30', sponsors: [] },
+    { title: 'BANNER PARTNER', color: 'text-fuchsia-400', border: 'border-fuchsia-500/30', sponsors: [] },
 ];
 
 const Sponsors = () => {
+    const activeCategories = sponsorCategories.filter(cat => cat.sponsors.length > 0);
+
     return (
         <div className="container mx-auto px-4 py-12 text-center">
             <motion.h1
@@ -86,8 +35,22 @@ const Sponsors = () => {
                 We are proud to be supported by industry leaders who believe in the power of mathematics and technology.
             </p>
 
-            <div className="space-y-16">
-                {sponsorCategories.filter(cat => cat.sponsors.length > 0).map((category, index) => (
+            {activeCategories.length === 0 ? (
+                <div className="flex justify-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="glass-card p-10 w-full max-w-md flex flex-col items-center justify-center bg-white/5 border border-pink-500/30"
+                    >
+                        <span className="text-2xl font-bold text-pink-300 tracking-wide mb-2">Coming Soon</span>
+                        <span className="text-sm text-gray-400">
+                            Sponsor details will be announced soon.
+                        </span>
+                    </motion.div>
+                </div>
+            ) : (
+                <div className="space-y-16">
+                    {activeCategories.map((category, index) => (
                     <motion.div
                         key={index}
                         initial={{ opacity: 0, y: 20 }}
@@ -134,8 +97,9 @@ const Sponsors = () => {
                             )}
                         </div>
                     </motion.div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

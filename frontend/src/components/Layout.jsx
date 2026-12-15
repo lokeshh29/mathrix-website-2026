@@ -27,7 +27,7 @@ const Layout = ({ children }) => {
                             <Linkedin size={24} />
                         </a>
                     </div>
-                    <p className="mt-4 text-sm text-gray-500">Website developed by Lokesh</p>
+                    <p className="mt-4 text-sm text-gray-500">Website developed by Nihal</p>
 
                 </div>
             </footer>
