@@ -1,225 +1,962 @@
 [data-home=false] {
-  --paper:#0b0a12;
-  --type:#faf8ff;
-  --secondary:#c6bfd6;
-  --rule:#d8c8ff29;
-  --berry:#ffabd5;
-  --purple:#cbbaff;
-  color:var(--type);
-  background:var(--paper);
+  --paper: var(--ink);
+  --type: #FFFFFF;
+  --secondary: #D5D8CE;
+  --rule: var(--line);
+  --berry: var(--pink);
+  --purple: var(--lavender);
+  color: var(--type);
+  background: var(--paper);
 }
+
 [data-home=false] main {
   background:
-    linear-gradient(#c9b6ff07 1px,transparent 1px) center top / 56px 56px,
-    linear-gradient(90deg,#c9b6ff07 1px,transparent 1px) center top / 56px 56px,
-    radial-gradient(ellipse 62vw 570px at 90% 190px,#39245c99,transparent),
-    radial-gradient(ellipse 60vw 610px at 0 300px,#64274842,transparent),var(--paper);
+    linear-gradient(rgba(166, 217, 54, 0.035) 1px, transparent 1px) center top / 56px 56px,
+    linear-gradient(90deg, rgba(166, 217, 54, 0.035) 1px, transparent 1px) center top / 56px 56px,
+    radial-gradient(ellipse 65vw 45vh at 85% 6%, rgba(40, 53, 27, 0.38), transparent 65%),
+    radial-gradient(ellipse 50vw 40vh at 10% 35%, rgba(73, 53, 31, 0.28), transparent 68%),
+    var(--paper);
 }
+
 [data-home=false] nav {
-  background:#0b0a12f7;
-  border-bottom:1px solid var(--rule);
-  color:var(--type);
+  background: rgba(8, 10, 7, 0.9);
+  border-bottom: 1px solid var(--rule);
+  color: var(--type);
 }
-[data-home=false] .announcement { color:white }
-[data-home=false] footer.glass { background:#100e19; color:#fff }
-[data-home=false] main > :is(.container,.min-h-screen) { padding-block:clamp(36px,4vw,72px) clamp(64px,8vw,140px) }
+
+[data-home=false] .announcement {
+  color: #7d93ab
+}
+
+[data-home=false] footer.glass {
+  background: #0d1117;
+  color: #f2f4f7
+}
+
+[data-home=false] main> :is(.container, .min-h-screen) {
+  padding-block: clamp(36px, 4vw, 72px) clamp(64px, 8vw, 140px)
+}
+
 [data-home=false] .route-title {
-  width:100%;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) min(30%,360px);
-  align-items:center;
-  gap:3%;
-  padding-block:8px clamp(32px,4vw,72px);
-  margin-bottom:clamp(28px,3.5vw,64px);
-  border-bottom:1px solid var(--rule);
-  text-align:left;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(30%, 360px);
+  align-items: center;
+  gap: 3%;
+  padding-block: 8px clamp(32px, 4vw, 72px);
+  margin-bottom: clamp(28px, 3.5vw, 64px);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
 }
-[data-home=false] .route-title > div { margin:0; text-align:left }
+
+[data-home=false] .route-title:not(:has(.page-art)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-home=false] .route-title>div {
+  margin: 0;
+  text-align: left
+}
+
 [data-home=false] main .route-title h1 {
-  font:550 clamp(54px,7.8vw,127px)/.98 var(--display);
-  text-align:left;
-  margin:0;
-  letter-spacing:-.058em;
-  color:var(--type);
-  background:none;
-  text-wrap:balance;
-  padding:0;
+  font: 550 clamp(54px, 7.8vw, 127px)/.98 var(--display);
+  text-align: left;
+  margin: 0;
+  letter-spacing: -.058em;
+  color: var(--type);
+  background: none;
+  text-wrap: balance;
+  padding: 0;
 }
-.route-title h1 span { color:var(--purple) }
-.route-title p { margin:22px 0 0; color:var(--secondary); font-size:clamp(16px,1.4vw,21px); width:95%; max-width:35em; text-wrap:balance }
-.page-art { width:100%; overflow:visible; filter:drop-shadow(0 18px 20px #a779ff38) }
-[data-home=false] :is(h2,h3,h4) { font-weight:550; letter-spacing:-.035em }
-[data-home=false] .glass-card { box-shadow:none }
-[data-home=false] .btn { border-radius:60px }
-[data-home=false] .btn-primary { background:#ffcae1; color:#180d20 }
-[data-home=false] .btn-primary:hover { background:var(--purple); color:var(--ink) }
-[data-home=false] :focus-visible { outline:3px solid #9e74de }
+
+.route-title h1 span {
+  color: var(--purple)
+}
+
+.route-title p {
+  margin: 22px 0 0;
+  color: var(--secondary);
+  font-size: clamp(16px, 1.4vw, 21px);
+  width: 95%;
+  max-width: 35em;
+  text-wrap: balance
+}
+
+.page-art {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px #e5a93c22)
+}
+
+[data-home=false] :is(h2, h3, h4) {
+  font-weight: 550;
+  letter-spacing: -.035em
+}
+
+[data-home=false] .glass-card {
+  box-shadow: none
+}
+
+[data-home=false] .btn {
+  border-radius: 60px
+}
+
+[data-home=false] .btn-primary {
+  background: var(--pink);
+  color: #080A07
+}
+
+[data-home=false] .btn-primary:hover {
+  background: var(--lavender);
+  color: #080A07
+}
+
+[data-home=false] :focus-visible {
+  outline: 3px solid var(--pink)
+}
+
+.route-title h1 span {
+  color: var(--purple)
+}
+
+.route-title p {
+  margin: 22px 0 0;
+  color: var(--secondary);
+  font-size: clamp(16px, 1.4vw, 21px);
+  width: 95%;
+  max-width: 35em;
+  text-wrap: balance
+}
+
+.page-art {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px #e5a93c22)
+}
+
+[data-home=false] :is(h2, h3, h4) {
+  font-weight: 550;
+  letter-spacing: -.035em
+}
+
+[data-home=false] .glass-card {
+  box-shadow: none
+}
+
+[data-home=false] .btn {
+  border-radius: 60px
+}
+
+[data-home=false] .btn-primary {
+  background: var(--pink);
+  color: #10151c
+}
+
+[data-home=false] .btn-primary:hover {
+  background: var(--lavender);
+  color: #10151c
+}
+
+[data-home=false] :focus-visible {
+  outline: 3px solid var(--pink)
+}
 
 /* The event directory keeps descriptions and times aligned in separate columns. */
-[data-home=false] .events { gap:0 }
-.event-directory { display:grid; gap:14px }
-.events .event-directory .glass-card {
-  display:grid;
-  grid-template-columns:12% minmax(0,1fr);
-  gap:24px;
-  width:100%;
-  align-items:center;
-  background:linear-gradient(115deg,#201b30ee,#14131ef5);
-  border:1px solid var(--rule);
-  padding:clamp(16px,2.1vw,32px);
-  border-radius:24px
+[data-home=false] .events {
+  gap: 0
 }
-.events .event-directory .glass-card:hover { border-color:#b39bda; box-shadow:0 14px 42px #08041055 }
-.event-symbol { display:grid; justify-items:center; text-align:center; gap:12px; color:var(--berry); font:11px var(--mono); text-transform:uppercase; letter-spacing:.05em }
-.event-directory > :nth-child(even) .event-symbol { color:var(--purple) }
-.event-directory .event-info { display:grid; grid-template-columns:minmax(0,1fr) minmax(170px,20%) auto; column-gap:22px; align-items:center }
-.event-directory .event-info h3 { font-size:clamp(23px,2.1vw,35px); align-self:end }
-.events .event-directory .event-info p { grid-column:1; align-self:start; color:var(--secondary) }
-.event-meta { grid-column:2; grid-row:1/3; color:var(--secondary); font:13px/1.7 var(--mono); display:grid; gap:6px }
-.event-meta svg { flex-shrink:0 }
-.events .event-info .btn { grid-column:3; grid-row:1/3; margin:0; padding:14px 18px; font-size:13px }
-.event-overlay { color:#fff }
+
+.event-directory {
+  display: grid;
+  gap: 14px
+}
+
+.events .event-directory .glass-card {
+  display: grid;
+  grid-template-columns: 12% minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  padding: clamp(16px, 2.1vw, 32px);
+  border-radius: 24px
+}
+
+.events .event-directory .glass-card:hover {
+  border-color: #e5a93c88;
+  box-shadow: 0 14px 42px #00000055
+}
+
+.event-symbol {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  color: var(--berry);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em
+}
+
+.event-directory> :nth-child(even) .event-symbol {
+  color: var(--purple)
+}
+
+.event-directory .event-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 20%) auto;
+  column-gap: 22px;
+  align-items: center
+}
+
+.event-directory .event-info h3 {
+  font-size: clamp(23px, 2.1vw, 35px);
+  align-self: end
+}
+
+.events .event-directory .event-info p {
+  grid-column: 1;
+  align-self: start;
+  color: var(--secondary)
+}
+
+.event-meta {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--secondary);
+  font: 13px/1.7 var(--mono);
+  display: grid;
+  gap: 6px
+}
+
+.event-meta svg {
+  flex-shrink: 0
+}
+
+.events .event-info .btn {
+  grid-column: 3;
+  grid-row: 1/3;
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px
+}
+
+.event-overlay {
+  color: #FFFFFF
+}
+
+.events .event-directory .glass-card:hover {
+  border-color: #e5a93c88;
+  box-shadow: 0 14px 42px #00000055
+}
+
+.event-symbol {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  color: var(--berry);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em
+}
+
+.event-directory> :nth-child(even) .event-symbol {
+  color: var(--purple)
+}
+
+.event-directory .event-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 20%) auto;
+  column-gap: 22px;
+  align-items: center
+}
+
+.event-directory .event-info h3 {
+  font-size: clamp(23px, 2.1vw, 35px);
+  align-self: end
+}
+
+.events .event-directory .event-info p {
+  grid-column: 1;
+  align-self: start;
+  color: var(--secondary)
+}
+
+.event-meta {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--secondary);
+  font: 13px/1.7 var(--mono);
+  display: grid;
+  gap: 6px
+}
+
+.event-meta svg {
+  flex-shrink: 0
+}
+
+.events .event-info .btn {
+  grid-column: 3;
+  grid-row: 1/3;
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px
+}
+
+.event-overlay {
+  color: #f2f4f7
+}
 
 /* The timeline uses the time axis as the focal point. */
-.day-heading { display:flex; align-items:center; justify-content:center; text-align:center; gap:16px; margin:0 auto 55px }
-.day-heading > :first-child { display:none }
-.day-heading h2,.agenda h3 { color:var(--type) }
-.day-heading p,.agenda .text-purple-400 { color:var(--purple) }
-.day-heading p { font:14px var(--mono); text-transform:uppercase; margin-top:10px }
-.agenda .text-4xl { font:500 clamp(28px,3.3vw,56px)/1.1 var(--display); letter-spacing:-.04em; color:var(--type); background:none }
-.agenda .glass-card { border-radius:6px 26px 26px 26px; background:#211c34; border:1px solid #cbbaff30 }
-.agenda > :nth-child(odd) .glass-card { background:#2b1b2c; border-color:#ffabd530; border-radius:26px 6px 26px 26px }
-.agenda .glass-card:hover h3 { color:var(--purple) }
-.agenda :is(.text-gray-400,.text-gray-500,.text-gray-600) { color:var(--secondary) }
-.agenda .text-orange-400 { color:var(--berry) }
-.agenda .text-xs .flex.gap-4 { flex-wrap:wrap; gap:6px }
-.agenda .absolute.w-4 { background:#cbbaff; border-color:#211736; box-shadow:0 0 0 1px #6637954d }
-.agenda .w-px { background:linear-gradient(#967abb,#f09ac6) }
+.day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  margin: 0 auto 55px
+}
+
+.day-heading> :first-child {
+  display: none
+}
+
+.day-heading h2,
+.agenda h3 {
+  color: var(--type)
+}
+
+.day-heading p,
+.agenda .text-purple-400 {
+  color: var(--purple)
+}
+
+.day-heading p {
+  font: 14px var(--mono);
+  text-transform: uppercase;
+  margin-top: 10px
+}
+
+.agenda .text-4xl {
+  font: 500 clamp(28px, 3.3vw, 56px)/1.1 var(--display);
+  letter-spacing: -.04em;
+  color: var(--type);
+  background: none
+}
+
+.agenda .glass-card {
+  border-radius: 6px 26px 26px 26px;
+  background: var(--panel);
+  border: 1px solid var(--rule)
+}
+
+.agenda> :nth-child(odd) .glass-card {
+  background: var(--panel);
+  border-color: #e5a93c33;
+  border-radius: 26px 6px 26px 26px
+}
+
+.agenda .glass-card:hover h3 {
+  color: var(--pink)
+}
+
+.agenda :is(.text-gray-400, .text-gray-500, .text-gray-600) {
+  color: var(--secondary)
+}
+
+.agenda .text-orange-400 {
+  color: var(--berry)
+}
+
+.agenda .text-xs .flex.gap-4 {
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.agenda .absolute.w-4 {
+  background: var(--pink);
+  border-color: var(--panel);
+  box-shadow: 0 0 0 1px rgba(166, 217, 54, 0.34)
+}
+
+.agenda .w-px {
+  background: linear-gradient(var(--pink), var(--lavender))
+}
+
+.day-heading> :first-child {
+  display: none
+}
+
+.day-heading h2,
+.agenda h3 {
+  color: var(--type)
+}
+
+.day-heading p,
+.agenda .text-purple-400 {
+  color: var(--purple)
+}
+
+.day-heading p {
+  font: 14px var(--mono);
+  text-transform: uppercase;
+  margin-top: 10px
+}
+
+.agenda .text-4xl {
+  font: 500 clamp(28px, 3.3vw, 56px)/1.1 var(--display);
+  letter-spacing: -.04em;
+  color: var(--type);
+  background: none
+}
+
+.agenda .glass-card {
+  border-radius: 6px 26px 26px 26px;
+  background: var(--panel);
+  border: 1px solid var(--rule)
+}
+
+.agenda> :nth-child(odd) .glass-card {
+  background: var(--panel);
+  border-color: #e5a93c33;
+  border-radius: 26px 6px 26px 26px
+}
+
+.agenda .glass-card:hover h3 {
+  color: var(--pink)
+}
+
+.agenda :is(.text-gray-400, .text-gray-500, .text-gray-600) {
+  color: var(--secondary)
+}
+
+.agenda .text-orange-400 {
+  color: var(--berry)
+}
+
+.agenda .text-xs .flex.gap-4 {
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.agenda .absolute.w-4 {
+  background: var(--pink);
+  border-color: var(--panel);
+  box-shadow: 0 0 0 1px #e6cfa355
+}
+
+.agenda .w-px {
+  background: linear-gradient(var(--pink), var(--lavender))
+}
 
 /* Role headings stay beside their team as the names move past. */
-.directory { display:grid; gap:clamp(36px,6vw,96px) }
-.directory > div { display:grid; grid-template-columns:31% 1fr; align-items:start; gap:5% }
-.directory > div h2 { position:sticky; top:calc(var(--nav) + 28px); margin:0; text-align:left; font-size:clamp(21px,2.1vw,32px); color:var(--purple) }
-.directory > div h2 span { padding:0; border:none }
-.people { display:grid; gap:0 }
-.people .glass-card { padding:22px 0; min-width:0; border:none; border-bottom:1px solid var(--rule); border-radius:0; background:none; align-items:start }
-.people .glass-card:first-child { padding-top:0 }
-.people .glass-card > div.absolute { display:none }
-.people .glass-card > div.text-center { text-align:left; margin-bottom:0 }
-.people .glass-card h3 { white-space:normal; color:var(--type); font-size:clamp(24px,2.65vw,44px) }
-.people .glass-card p { white-space:normal; text-align:left; color:var(--secondary); font:13px/1.6 var(--mono); margin-top:8px; text-transform:none }
-.people .glass-card p span { white-space:normal }
+.directory {
+  display: grid;
+  gap: clamp(36px, 6vw, 96px)
+}
+
+.directory>div {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  align-items: start;
+  gap: 5%
+}
+
+.directory>div h2 {
+  position: sticky;
+  top: calc(var(--nav) + 28px);
+  margin: 0;
+  text-align: left;
+  font-size: clamp(21px, 2.1vw, 32px);
+  color: var(--purple)
+}
+
+.directory>div h2 span {
+  padding: 0;
+  border: none
+}
+
+.people {
+  display: grid;
+  gap: 0
+}
+
+.people .glass-card {
+  padding: 22px 0;
+  min-width: 0;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  align-items: start
+}
+
+.people .glass-card:first-child {
+  padding-top: 0
+}
+
+.people .glass-card>div.absolute {
+  display: none
+}
+
+.people .glass-card>div.text-center {
+  text-align: left;
+  margin-bottom: 0
+}
+
+.people .glass-card h3 {
+  white-space: normal;
+  color: var(--type);
+  font-size: clamp(24px, 2.65vw, 44px)
+}
+
+.people .glass-card p {
+  white-space: normal;
+  text-align: left;
+  color: var(--secondary);
+  font: clamp(15px, 1.15vw, 18px)/1.55 var(--mono);
+  margin-top: 10px;
+  text-transform: none
+}
+
+.people .glass-card p span {
+  white-space: normal
+}
 
 /* Contact information and a dark writing surface. */
-.contact-layout { max-width:1180px; gap:clamp(24px,5vw,88px) }
-.contact-layout > div:first-child .glass-card { background:none; border:none; border-radius:0; padding:0 0 24px; border-bottom:1px solid var(--rule) }
-.contact-layout > div:first-child :is(.text-gray-400,.text-white\/90) { color:var(--secondary) }
-.contact-layout > div:first-child svg { color:var(--purple) }
-.contact-layout > div:first-child a:hover { text-decoration:underline; color:var(--berry) }
-.contact-layout h3 { font-size:26px }
-.contact-layout > div:last-child .glass-card { background:linear-gradient(135deg,#20192d,#110e19); color:white; border-radius:28px; padding:clamp(22px,3vw,46px) }
-.contact-layout h2 { font-size:clamp(30px,3vw,50px) }
-.contact-layout form :is(input,textarea) { background:#ffffff0b; border-color:#ffffff30 }
-
-[data-home=false] main :is(input,textarea)::placeholder { color:#bcb5ca }
-[data-home=false] main :is(input,textarea):focus { border-color:var(--purple) }
-
-/* The ticket seam is a dashed cut line with a notch at each end. */
-[data-page=ticket] main > div { align-items:stretch }
-.ticket-search { width:min(100%,870px); margin:0 auto 36px; background:#211b30; border:1px solid var(--rule); padding:clamp(22px,4vw,54px); border-radius:22px; color:white; position:relative }
-.ticket-search > div { gap:clamp(20px,6vw,86px) }
-.ticket-search .relative { min-width:0 }
-.ticket-search input { font-size:16px; border-radius:50px; background:#100e19; border-color:#ffffff38 }
-.ticket-search .btn-primary { background:#f4cce9; color:#17151e; min-width:140px }
-.ticket-search::after { content:''; position:absolute; top:0; bottom:0; right:calc(140px + clamp(22px,4vw,54px) + clamp(10px,3vw,43px)); width:23px; translate:50%; background:radial-gradient(circle at top,var(--paper) 10px,transparent 11px),radial-gradient(circle at bottom,var(--paper) 10px,transparent 11px),repeating-linear-gradient(#f8d5ff88 0 5px,transparent 5px 12px) center/1px 100% no-repeat }
-[data-page=ticket] main .glass-card { color:white; margin-inline:auto }
-[data-page=ticket] main > div > .text-gray-400 { color:var(--secondary) }
-
-[data-page=sponsors] main .glass-card { background:transparent; border:none; padding:16px 0; text-align:center }
-[data-page=sponsors] main .glass-card span.text-pink-300 { color:var(--purple); font:500 clamp(30px,4vw,58px) var(--display); letter-spacing:-.04em }
-[data-page=sponsors] main .glass-card span.text-gray-400 { color:var(--secondary); font-size:16px }
-[data-page=workshops] .route-title { min-height:52svh; border:none; grid-template-columns:1.1fr 1fr }
-[data-page=workshops] .route-title p { max-width:24em }
-[data-page=admin] main .glass-card { color:white }
-[data-page=admin] main .glass-card.text-center { border-radius:32px; background:linear-gradient(140deg,#271938,#100e1a) }
-[data-page=admin] .page-art { width:164px; margin:0 auto 24px }
-[data-page=admin] main h2 { font-size:36px }
-[data-page=admin] main > div:has(table) { background:#15141f; color:white; padding-inline:24px }
-.closed-registration { display:flex; align-items:center; justify-content:center; gap:5%; min-height:55svh }
-.closed-registration .page-art { width:32% }
-.closed-registration .glass-card { background:none; border:0; text-align:left; padding:0; border-radius:0 }
-[data-page=register] main .closed-registration h1 { font:550 clamp(46px,7vw,108px)/.98 var(--display); color:var(--type); letter-spacing:-.055em }
-.closed-registration .text-gray-400 { color:var(--secondary) }
-.closed-registration .text-transparent { background:none; color:var(--purple) }
-.closed-registration .space-y-4 > div { padding:20px 0; border-radius:0; border-top:1px solid var(--rule); background:none }
-.closed-registration .text-gray-500 { color:var(--secondary) }
-.closed-registration a,.closed-registration a:hover { color:var(--berry) }
-.closed-registration a:hover { text-decoration:underline }
-@media(max-width:1060px) {
-  .event-directory .event-info { grid-template-columns:1fr auto }
-  .event-meta { grid-column:1; grid-row:auto; margin-top:12px; display:flex; flex-wrap:wrap; gap:12px }
-  .events .event-info .btn { grid-column:2; grid-row:1/4 }
-  .contact-layout { gap:28px }
+.contact-layout {
+  max-width: 1180px;
+  gap: clamp(24px, 5vw, 88px)
 }
+
+.contact-layout>div:first-child .glass-card {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--rule)
+}
+
+.contact-layout>div:first-child :is(.text-gray-400, .text-white\/90) {
+  color: var(--secondary)
+}
+
+.contact-layout>div:first-child svg {
+  color: var(--purple)
+}
+
+.contact-layout>div:first-child a:hover {
+  text-decoration: underline;
+  color: var(--berry)
+}
+
+.contact-layout h3 {
+  font-size: 26px
+}
+
+.contact-layout>div:last-child .glass-card {
+  background: var(--panel);
+  color: var(--type);
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  padding: clamp(22px, 3vw, 46px)
+}
+
+.contact-layout h2 {
+  font-size: clamp(30px, 3vw, 50px)
+}
+
+.contact-layout form :is(input, textarea) {
+  background: #11160E;
+  border-color: rgba(196, 232, 117, 0.2);
+  color: #FFFFFF
+}
+
+[data-home=false] main :is(input, textarea)::placeholder {
+  color: #858B7D
+}
+
+[data-home=false] main :is(input, textarea):focus {
+  border-color: var(--pink)
+}
+
+.contact-layout>div:first-child :is(.text-gray-400, .text-white\/90) {
+  color: var(--secondary)
+}
+
+.contact-layout>div:first-child svg {
+  color: var(--purple)
+}
+
+.contact-layout>div:first-child a:hover {
+  text-decoration: underline;
+  color: var(--berry)
+}
+
+.contact-layout h3 {
+  font-size: 26px
+}
+
+.contact-layout>div:last-child .glass-card {
+  background: var(--panel);
+  color: var(--type);
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  padding: clamp(22px, 3vw, 46px)
+}
+
+.contact-layout h2 {
+  font-size: clamp(30px, 3vw, 50px)
+}
+
+.contact-layout form :is(input, textarea) {
+  background: #10151c;
+  border-color: #7d93ab33;
+  color: #f2f4f7
+}
+
+[data-home=false] main :is(input, textarea)::placeholder {
+  color: #8a97a6
+}
+
+[data-home=false] main :is(input, textarea):focus {
+  border-color: var(--pink)
+}
+
+[data-page=sponsors] main .glass-card {
+  background: transparent;
+  border: none;
+  padding: 16px 0;
+  text-align: center
+}
+
+[data-page=sponsors] main .glass-card span.text-pink-300 {
+  color: var(--purple);
+  font: 500 clamp(30px, 4vw, 58px) var(--display);
+  letter-spacing: -.04em
+}
+
+[data-page=sponsors] main .glass-card span.text-gray-400 {
+  color: var(--secondary);
+  font-size: 16px
+}
+
+[data-page=workshops] .route-title {
+  min-height: 52svh;
+  border: none;
+  grid-template-columns: 1.1fr 1fr
+}
+
+[data-page=workshops] .route-title p {
+  max-width: 24em
+}
+
+[data-page=admin] main .glass-card {
+  color: var(--type)
+}
+
+[data-page=admin] main .glass-card.text-center {
+  border-radius: 32px;
+  background: var(--panel)
+}
+
+[data-page=admin] .page-art {
+  width: 164px;
+  margin: 0 auto 24px
+}
+
+[data-page=admin] main h2 {
+  font-size: 36px
+}
+
+[data-page=admin] main>div:has(table) {
+  background: var(--panel);
+  color: var(--type);
+  padding-inline: 24px
+}
+
+.closed-registration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  min-height: 55svh
+}
+
+.closed-registration .page-art {
+  width: 32%
+}
+
+.closed-registration .glass-card {
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 0;
+  border-radius: 0
+}
+
+[data-page=register] main .closed-registration h1 {
+  font: 550 clamp(46px, 7vw, 108px)/.98 var(--display);
+  color: var(--type);
+  letter-spacing: -.055em
+}
+
+.closed-registration .text-gray-400 {
+  color: var(--secondary)
+}
+
+.closed-registration .text-transparent {
+  background: none;
+  color: var(--purple)
+}
+
+.closed-registration .space-y-4>div {
+  padding: 20px 0;
+  border-radius: 0;
+  border-top: 1px solid var(--rule);
+  background: none
+}
+
+.closed-registration .text-gray-500 {
+  color: var(--secondary)
+}
+
+.closed-registration a,
+.closed-registration a:hover {
+  color: var(--berry)
+}
+
+.closed-registration a:hover {
+  text-decoration: underline
+}
+
+@media(max-width:1060px) {
+  .event-directory .event-info {
+    grid-template-columns: 1fr auto
+  }
+
+  .event-meta {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px
+  }
+
+  .events .event-info .btn {
+    grid-column: 2;
+    grid-row: 1/4
+  }
+
+  .contact-layout {
+    gap: 28px
+  }
+}
+
 @media(max-width:767px) {
-  [data-home=false] .route-title { grid-template-columns:minmax(0,1fr) 28%; gap:3% }
-  [data-home=false] main .route-title h1 { font-size:clamp(35px,9.1vw,58px) }
-  .route-title p { margin-top:14px; font-size:15px; width:100% }
-  .events .event-directory .glass-card { grid-template-columns:1fr; gap:17px; padding:22px }
-  .event-symbol { display:flex; align-items:center; justify-content:space-between }
-  .event-symbol svg { width:29px; height:29px }
-  .event-directory .event-info { display:block }
-  .event-meta { font-size:12px; gap:8px 16px }
-  .events .event-info .btn { margin-top:20px }
-  .directory > div { display:block }
-  .directory > div h2 { position:relative; top:auto; margin-bottom:20px; font-size:18px }
-  .people .glass-card h3 { font-size:24px }
-  .agenda .glass-card { text-align:left; padding:18px }
-  .closed-registration { flex-direction:column; gap:36px }
-  .closed-registration .page-art { width:42% }
-  .closed-registration .glass-card { text-align:center }
-  .closed-registration .text-gray-400 { font-size:16px }
-  .ticket-search > div { flex-direction:column; gap:40px }
-  .ticket-search::after { left:0; right:0; width:100%; height:1px; top:auto; bottom:calc(71px + clamp(22px,4vw,54px)); translate:none; border-top:1px dashed #f8d5ff88; background:none }
-  .ticket-search input { font-size:clamp(12px,3.35vw,16px); padding-left:38px }
-  .ticket-search .absolute { left:12px; width:16px }
-  [data-page=workshops] .route-title { display:flex; flex-direction:column-reverse; justify-content:center; text-align:center; gap:36px }
-  [data-page=workshops] .route-title > div { text-align:center }
-  [data-page=workshops] .page-art { width:60% }
+  [data-home=false] .route-title {
+    grid-template-columns: minmax(0, 1fr) 28%;
+    gap: 3%
+  }
+
+  [data-home=false] main .route-title h1 {
+    font-size: clamp(35px, 9.1vw, 58px)
+  }
+
+  .route-title p {
+    margin-top: 14px;
+    font-size: 15px;
+    width: 100%
+  }
+
+  .events .event-directory .glass-card {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 22px
+  }
+
+  .event-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+  }
+
+  .event-symbol svg {
+    width: 29px;
+    height: 29px
+  }
+
+  .event-directory .event-info {
+    display: block
+  }
+
+  .event-meta {
+    font-size: 12px;
+    gap: 8px 16px
+  }
+
+  .events .event-info .btn {
+    margin-top: 20px
+  }
+
+  .directory>div {
+    display: block
+  }
+
+  .directory>div h2 {
+    position: relative;
+    top: auto;
+    margin-bottom: 20px;
+    font-size: 18px
+  }
+
+  .people .glass-card h3 {
+    font-size: 24px
+  }
+
+  .agenda .glass-card {
+    text-align: left;
+    padding: 18px
+  }
+
+  .closed-registration {
+    flex-direction: column;
+    gap: 36px
+  }
+
+  .closed-registration .page-art {
+    width: 42%
+  }
+
+  .closed-registration .glass-card {
+    text-align: center
+  }
+
+  .closed-registration .text-gray-400 {
+    font-size: 16px
+  }
+
+  [data-page=workshops] .route-title {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    text-align: center;
+    gap: 36px
+  }
+
+  [data-page=workshops] .route-title>div {
+    text-align: center
+  }
+
+  [data-page=workshops] .page-art {
+    width: 60%
+  }
 }
 
 
 /* Page-specific compositions */
 [data-page=sponsors] .route-title {
-  display:flex;
-  flex-direction:column-reverse;
-  align-items:center;
-  padding-bottom:36px;
-  text-align:center
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding-bottom: 36px;
+  text-align: center
 }
-[data-page=sponsors] .route-title .page-art { width:min(45vw,260px); margin-bottom:24px }
-[data-page=sponsors] main .route-title h1,[data-page=sponsors] .route-title p { text-align:center; margin-inline:auto }
-[data-page=sponsors] .route-title p { text-wrap:balance }
-[data-page=members] .directory > div { gap:4% }
-[data-page=contact] .route-title { border-bottom:none; margin-bottom:0 }
-[data-page=ticket] .route-title { border-bottom:none; max-width:1000px; padding-bottom:0 }
-[data-page=ticket] main .route-title h1 { font-size:clamp(38px,6vw,86px) }
-[data-page=schedule] .route-title { grid-template-columns:min(25%,310px) 1fr; gap:7% }
-[data-page=schedule] .route-title .page-art { grid-area:1 / 1 }
-[data-page=schedule] .agenda > .relative:last-child { margin-bottom:0 }
-[data-page=schedule] .agenda > div.relative .glass-card { box-shadow:0 10px 26px #35215d08 }
-[data-page=events] main .route-title { padding-bottom:0; border-bottom:none }
-[data-page=events] .route-title .page-art { justify-self:end; width:84% }
-[data-page=admin] main .glass-card h2 { font-size:clamp(27px,3vw,42px) }
-[data-page=admin] main .glass-card input::placeholder { color:#c5bfd2 }
-[data-page=admin] main .glass-card input { font-size:16px }
-[data-page=register] main > div:not(.closed-registration) { color:white }
+
+[data-page=sponsors] .route-title .page-art {
+  width: min(45vw, 260px);
+  margin-bottom: 24px
+}
+
+[data-page=sponsors] main .route-title h1,
+[data-page=sponsors] .route-title p {
+  text-align: center;
+  margin-inline: auto
+}
+
+[data-page=sponsors] .route-title p {
+  text-wrap: balance
+}
+
+[data-page=members] .directory>div {
+  gap: 4%
+}
+
+[data-page=contact] .route-title {
+  border-bottom: none;
+  margin-bottom: 0
+}
+
+[data-page=schedule] .route-title {
+  grid-template-columns: min(25%, 310px) 1fr;
+  gap: 7%
+}
+
+[data-page=schedule] .route-title .page-art {
+  grid-area: 1 / 1
+}
+
+[data-page=schedule] .agenda>.relative:last-child {
+  margin-bottom: 0
+}
+
+[data-page=schedule] .agenda>div.relative .glass-card {
+  box-shadow: 0 10px 26px #35215d08
+}
+
+[data-page=events] main .route-title {
+  padding-bottom: 0;
+  border-bottom: none
+}
+
+[data-page=events] .route-title .page-art {
+  justify-self: end;
+  width: 84%
+}
+
+[data-page=admin] main .glass-card h2 {
+  font-size: clamp(27px, 3vw, 42px)
+}
+
+[data-page=admin] main .glass-card input::placeholder {
+  color: #858B7D
+}
+
+[data-page=admin] main .glass-card input {
+  font-size: 16px
+}
+
+[data-page=register] main>div:not(.closed-registration) {
+  color: var(--type)
+}
+
 @media(max-width:767px) {
-  [data-page=schedule] .route-title { grid-template-columns:23% 1fr; gap:6% }
-  [data-page=ticket] main .route-title h1 { font-size:clamp(32px,9vw,54px) }
-  [data-page=contact] .route-title { margin-bottom:20px }
-  [data-page=members] .people .glass-card { padding-block:14px }
-  [data-page=members] .directory h2 { margin-bottom:4px }
-  [data-page=admin] main .glass-card { padding:24px 18px }
-  [data-page=admin] main .glass-card input { padding:14px; font-size:14px }
+  [data-page=schedule] .route-title {
+    grid-template-columns: 23% 1fr;
+    gap: 6%
+  }
+
+  [data-page=contact] .route-title {
+    margin-bottom: 20px
+  }
+
+  [data-page=members] .people .glass-card {
+    padding-block: 14px
+  }
+
+  [data-page=members] .directory h2 {
+    margin-bottom: 4px
+  }
+
+  [data-page=admin] main .glass-card {
+    padding: 24px 18px
+  }
+
+  [data-page=admin] main .glass-card input {
+    padding: 14px;
+    font-size: 14px
+  }
 }

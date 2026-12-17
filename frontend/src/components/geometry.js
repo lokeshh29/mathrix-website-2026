@@ -1,7 +1,8 @@
-﻿import {
+import {
   WebGLRenderer, PerspectiveCamera, Scene, BufferGeometry, Float32BufferAttribute,
   InstancedBufferAttribute, InstancedMesh, Mesh, BoxGeometry, ShaderMaterial,
-  Vector2, DoubleSide, Group, LatheGeometry, SphereGeometry, CylinderGeometry
+  Vector2, DoubleSide, Group, LatheGeometry, SphereGeometry, CylinderGeometry,
+  LineLoop, LineBasicMaterial
 } from 'three'
 
 const smooth = (a,b,x) => {
@@ -9,31 +10,59 @@ const smooth = (a,b,x) => {
   return k*k*(3-2*k)
 }
 
-// Sweep a fluted cross section around a closed polar curve.
-// The three lobes twist five times around the sweep.
-function sweep(compact) {
-  const rings = compact ? 150 : 256
-  const sides = compact ? 72 : 120
-  const vertices = [], uv = [], faces = []
+// Build a lined 3D Armillary Sphere (tilted latitude, meridian & ecliptic rings).
+function sweepLines(compact) {
+  const segs = compact ? 72 : 128
+  const group = new Group()
   const { sin, cos, PI } = Math
-  for (let i = 0; i <= rings; i++) {
-    const t = i/rings * PI*2
-    for (let j = 0; j <= sides; j++) {
-      const a = j/sides * PI*2
-      const r = .318 + .073*cos(3*a + 5*t) + .012*cos(18*a + 30*t)
-      const rho = 1.02 + .09*cos(3*t) + r*cos(a)
-      vertices.push(rho*cos(t),rho*sin(t),.22*sin(3*t) + r*sin(a))
-      uv.push(i/rings, j/sides)
-      const k = i*(sides+1)+j
-      if(i<rings && j<sides) faces.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2)
+  const goldBright = new LineBasicMaterial({ color: 0xa6d936, transparent: true, opacity: 0.78 })
+  const goldSoft = new LineBasicMaterial({ color: 0xc4e875, transparent: true, opacity: 0.38 })
+  const stoneMat = new LineBasicMaterial({ color: 0x4a5e32, transparent: true, opacity: 0.42 })
+
+  const circle = (radius, mat) => {
+    const pts = []
+    for (let j = 0; j < segs; j++) {
+      const a = (j / segs) * PI * 2
+      pts.push(radius * cos(a), 0, radius * sin(a))
     }
+    const geo = new BufferGeometry()
+    geo.setAttribute('position', new Float32BufferAttribute(pts, 3))
+    return new LineLoop(geo, mat)
   }
-  const shape = new BufferGeometry()
-  shape.setAttribute('position', new Float32BufferAttribute(vertices,3))
-  shape.setAttribute('uv', new Float32BufferAttribute(uv,2))
-  shape.setIndex(faces)
-  shape.computeVertexNormals()
-  return shape
+
+  // Outer celestial frame & tilted ecliptic ring
+  const outer = circle(1.48, goldBright)
+  outer.rotation.set(PI / 2, 0, 0)
+  group.add(outer)
+
+  const ecliptic = circle(1.42, goldBright)
+  ecliptic.rotation.set(0.41, 0.25, 0.35)
+  group.add(ecliptic)
+
+  // Meridian great circles
+  const meridians = compact ? 6 : 8
+  for (let i = 0; i < meridians; i++) {
+    const ring = circle(1.36, i % 2 === 0 ? goldSoft : stoneMat)
+    ring.rotation.set(PI / 2, (i / meridians) * PI, 0)
+    group.add(ring)
+  }
+
+  // Latitude parallels
+  const lats = [-0.92, -0.46, 0, 0.46, 0.92]
+  lats.forEach((lat) => {
+    const r = 1.36 * cos(lat)
+    const y = 1.36 * sin(lat)
+    const ring = circle(r, lat === 0 ? goldBright : stoneMat)
+    ring.position.y = y
+    group.add(ring)
+  })
+
+  // Delicate inner inclined orbital ring
+  const inner = circle(0.84, stoneMat)
+  inner.rotation.set(-0.62, 0.48, 0.22)
+  group.add(inner)
+
+  return group
 }
 
 const vertexShader = `
@@ -83,28 +112,28 @@ const fragmentShader = `
     float f = pow(1.-abs(dot(N,V)), 2.);
     float t = R.y*.8 + R.x*.32 + cursor.x*.24 + .08*sin(clock);
     float pearl = smoothstep(-.62,.95,t);
-    vec3 rose = vec3(1.,.38,.68), violet = vec3(.36,.22,.94);
+    vec3 rose = vec3(.34,.34,.34), violet = vec3(.22,.22,.22);
     float blend = .5+.5*sin(2.2*vLocal.x + R.z*1.7 + R.y*1.2 + clock*.4 + seed*5.);
     vec3 tint = mix(violet,rose,blend);
-    vec3 col = mix(tint*.42, mix(tint,vec3(1.,.98,1.),.72), pearl);
-    col += .23 * tint;
-    col = mix(col,vec3(.105,.064,.21),.85*(1.-smoothstep(.005,.19,abs(t+.31))));
-    col += vec3(.9,.79,.94)*pow(max(0.,1.-abs(t-.42)),13.);
-    col += vec3(.86,.9,1.)*pow(max(0.,1.-abs(R.x+.64)),20.);
-    col += vec3(.81,.8,1.) * f;
+    vec3 col = mix(tint*.45, mix(tint,vec3(.58,.58,.58),.55), pearl);
+    col += .12 * tint;
+    col = mix(col,vec3(.09,.09,.09),.85*(1.-smoothstep(.005,.19,abs(t+.31))));
+    col += vec3(.60,.60,.60)*pow(max(0.,1.-abs(t-.42)),13.);
+    col += vec3(.52,.52,.52)*pow(max(0.,1.-abs(R.x+.64)),20.);
+    col += vec3(.45,.45,.45) * f;
     if(matrixMode>.5){
       vec2 uv = abs(tex-.5)*2.;
       float edge = max(uv.x,uv.y);
       float lit = max(0., dot(N,normalize(vec3(.4,1.,.6))));
-      vec3 solid = mix(vec3(.045,.033,.11),tint*.77,lit*.75+.2*seed);
-      solid += tint*.25*sin(3.*seed+clock)*lit;
-      if(seed>.8) solid = tint * (.66+lit*.59);
+      vec3 solid = mix(vec3(.08,.08,.08),tint*.77,lit*.75+.2*seed);
+      solid += tint*.22*sin(3.*seed+clock)*lit;
+      if(seed>.8) solid = tint * (.66+lit*.52);
       col = mix(solid,col,.17);
-      col = mix(col,vec3(.97,.81,1.),smoothstep(.93,1.,edge)*.85);
+      col = mix(col,vec3(.78,.78,.78),smoothstep(.93,1.,edge)*.85);
     }else{
       float filaments = .5 + .5*cos(6.283185*(tex.y*108.+tex.x*180.));
-      col *= .9+.1*filaments;
-      col *= 1.-dark*.36;
+      col *= .75 * (.9+.1*filaments);
+      col *= 1.-dark*.30;
     }
     gl_FragColor = vec4(col,1.);
   }
@@ -126,12 +155,12 @@ function porcelain(trim) {
         vec3 r = reflect(-v,n);
         vec3 key = normalize(vec3(-.65,.85,.65));
         float illumination = .54 + .46 * dot(n,key);
-        vec3 base = trim ? vec3(1.,.57,.79) : vec3(.60,.30,.84);
-        vec3 col = base * (.31 + .84 * illumination);
-        col += vec3(.58,.37,.61) * pow(1. - abs(dot(n,v)),2.);
-        col += vec3(.96,.84,.95) * pow(max(0.,dot(r,key)),24.);
-        col += vec3(.9,.48,.84) * smoothstep(.66,.96,n.x);
-        col += vec3(.34,.28,.42) * pow(max(0.,1.-abs(r.x+.56)),18.);
+        vec3 base = trim ? vec3(.90,.70,.33) : vec3(.52,.45,.34);
+        vec3 col = base * (.32 + .80 * illumination);
+        col += vec3(.62,.54,.38) * pow(1. - abs(dot(n,v)),2.);
+        col += vec3(.96,.91,.80) * pow(max(0.,dot(r,key)),24.);
+        col += vec3(.88,.72,.40) * smoothstep(.66,.96,n.x);
+        col += vec3(.32,.28,.22) * pow(max(0.,1.-abs(r.x+.56)),18.);
         gl_FragColor = vec4(col,1.);
       }
     `
@@ -188,7 +217,7 @@ export function createWorld(canvas, compact) {
     cursor:{value:cursor},clock:{value:0},dark:{value:0},matrixMode:{value:0},
     explode:{value:0},turn:{value:0}
   }
-  const ring = new Mesh(sweep(compact),new ShaderMaterial({vertexShader,fragmentShader,uniforms,side:DoubleSide}))
+  const ring = sweepLines(compact)
   const cells = []
   for(let x=-2;x<=2;x++) for(let y=-2;y<=2;y++) for(let z=-2;z<=2;z++){
     if(!compact || Math.max(Math.abs(x),Math.abs(y),Math.abs(z))===2) cells.push(x,y,z)
@@ -251,10 +280,10 @@ export function createWorld(canvas, compact) {
     },
     dispose(){
       const resources=new Set()
-      scene.traverse(mesh=>{
-        if(mesh.isMesh){
-          resources.add(mesh.geometry)
-          resources.add(mesh.material)
+      scene.traverse(obj=>{
+        if(obj.isMesh || obj.isLine){
+          resources.add(obj.geometry)
+          resources.add(obj.material)
         }
       })
       resources.forEach(resource=>resource.dispose())

@@ -44,7 +44,7 @@ export function createOrbits(stage) {
         const lift = (portrait ? -.054 : -.018) + y*.03
         // Project the unit circle and each upright symbol through the same shear.
         line.setAttribute('transform','matrix('+[2*rx/width,2*tilt*zoom,0,2*ry/height,0,2*lift]+')')
-        line.style.opacity = fade*.21
+        line.style.opacity = fade*.09
         const count = compact ? [14,10][index] : nodes.length
         for (let i=0;i<count;i++) {
           const a = angle + turn*i/count
@@ -59,7 +59,7 @@ export function createOrbits(stage) {
             (Math.abs(left)/width-.425)/.04,
             (Math.abs(row-(portrait ? .45 : .49))-(portrait ? .065 : .126))/.055
           )
-          let opacity = fade*(.52+.42*depth)*clamp(clearance)*clamp((row-.085)*19)*clamp((.873-row)*18)
+          let opacity = fade*(.14+.16*depth)*clamp(clearance)*clamp((row-.085)*19)*clamp((.873-row)*18)
           if (index === 0) {
             if (opacity > .12) outer.push({left,top})
           } else {

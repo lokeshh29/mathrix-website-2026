@@ -1,7 +1,7 @@
 import { createProjection } from './chapterArt'
 import { useLayoutEffect, useRef } from 'react'
 import { animate, createTimeline } from 'animejs'
-import { ArrowDown, ArrowUpRight, ArrowRight, Calendar } from 'lucide-react'
+import { ArrowDown, ArrowRight, Calendar } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import CountdownTimer from './CountdownTimer'
 import './sequence.css'
@@ -28,13 +28,13 @@ function direct(track) {
   })
   // One paused Anime timeline acts as a playhead. Seeking is reversible, including on touch.
   const film = createTimeline({autoplay:false,defaults:{ease:'linear'}})
-  film.add(controls,{position:[0,6],duration:6000},0)
+  film.add(controls,{position:[0,4],duration:4000},0)
   layers.forEach((layer,index) => {
     const at = index*1000
     if(index>0) film.add(layer,{
       opacity:[0,1],scale:[.72,1],y:[46,0],duration:540,ease:'outCubic'
     },at-490)
-    if(index<6) film.add(layer,{
+    if(index<4) film.add(layer,{
       opacity:[1,0],scale:[1,index===0?1.75:1.34],y:[0,-58],duration:450,ease:'inQuad'
     },at+110)
   })
@@ -45,9 +45,9 @@ function direct(track) {
     nav.classList.toggle('past-film',rect.bottom < 70)
     if (previous===progress) return
     previous=progress
-    film.seek(progress*6000)
+    film.seek(progress*4000)
     const p = controls.position
-    const shade = clamp((p-1.15)/.76)*(1-clamp((p-4.96)/.65))
+    const shade = clamp((p-1.15)/.76)
     stage.style.setProperty('--night',shade)
     stage.style.setProperty('--contrast', Math.sin(Math.PI*shade))
     nav.classList.toggle('light-nav',shade < .48)
@@ -147,7 +147,7 @@ function VectorLoop(){
     <svg className="poster" viewBox="-150 -150 300 300" fill="none" aria-hidden="true">
       {Array.from({length:72},(_,i)=>{
         const t=i*Math.PI/36
-        return <ellipse key={i} rx="38" ry="27" cx={94+10*Math.cos(t*3)} transform={'rotate('+i*5+')'} stroke={i<36?'#af84ef':'#eb8bb7'} />
+        return <ellipse key={i} rx="38" ry="27" cx={94+10*Math.cos(t*3)} transform={'rotate('+i*5+')'} stroke={i<36?'#e5a93c':'#d8c8ab'} />
       })}
     </svg>
   )
@@ -173,12 +173,6 @@ export default function ThreeBackground(){
         <p className="shot meets" data-shot="">Meets</p>
         <p className="shot align-right creativity" data-shot="">Creativity.</p>
         <p className="shot invite" data-shot="">Join the ultimate technical fest in Chennai.</p>
-        <Link to="/events" className="shot align-left category" data-shot="">
-          <h3>Tech Events <ArrowUpRight /></h3>
-        </Link>
-        <Link to="/events" className="shot align-right category" data-shot="">
-          <h3>Non-Tech Events <ArrowUpRight /></h3>
-        </Link>
         <div className="film-controls">
           <h2>Department of Mathematics<br/> CEG, Anna University</h2>
           <div className="dock">

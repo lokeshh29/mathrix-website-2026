@@ -8,7 +8,6 @@ import Workshops from './pages/Workshops';
 import Sponsors from './pages/Sponsors';
 import Members from './pages/Members';
 import Register from './pages/Register';
-import Ticket from './pages/Ticket';
 import Contact from './pages/Contact';
 
 const Admin = React.lazy(() => import('./pages/Admin'));
@@ -25,7 +24,6 @@ function App() {
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/members" element={<Members />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/ticket" element={<Ticket />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<React.Suspense fallback={<div className="route-wait" aria-busy="true" />}><Admin /></React.Suspense>} />
         </Routes>

@@ -1,6 +1,4 @@
-import PageArt from '../components/PageArt';
 import React from 'react';
-import { Mail, Github, Linkedin, Send } from 'lucide-react';
 
 const Members = () => {
     const team = [
@@ -95,7 +93,7 @@ const Members = () => {
                 <p className="text-gray-400 max-w-2xl mx-auto text-lg leading-relaxed">
                     The driving force behind the Mathrix 2027.
                 </p>
-            </div><PageArt page="members" /></header>
+            </div></header>
 
             <div className="directory">
                 {team.map((section, sectionIndex) => (

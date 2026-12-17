@@ -1,4 +1,3 @@
-import PageArt from '../components/PageArt';
 import React, { useState } from 'react';
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
 
@@ -59,7 +58,7 @@ const Contact = () => {
                 <p className="text-gray-400 max-w-2xl mx-auto">
                     Have questions or want to collaborate? Reach out to us.
                 </p>
-            </div><PageArt page="contact" /></header>
+            </div></header>
 
             <div className="contact-layout flex flex-col lg:flex-row gap-12 mx-auto">
                 {/* Contact Info */}
