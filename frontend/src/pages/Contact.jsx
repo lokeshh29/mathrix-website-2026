@@ -25,7 +25,7 @@ const Contact = () => {
         setStatus("loading");
 
         try {
-            const BASE_URL = (import.meta.env.DEV ? "http://127.0.0.1:8000" : (import.meta.env.VITE_API_URL || "http://localhost:8080")).replace(/\/$/, "");
+            const BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "http://localhost:8000")).replace(/\/$/, "");
             const API_URL = `${BASE_URL}/send-email`;
 
             const response = await fetch(API_URL, {

@@ -23,7 +23,7 @@ function direct(track) {
   let previousFrame=-1
   let last = 0, time = 0, x = 0, y = 0, dx = 0, dy = 0, previous = -1
   const controls = { position: 0 }
-  const intro = !reduced.matches && animate(stage.querySelectorAll('.opening h1,.opening h2'), {
+  const intro = !reduced.matches && animate(stage.querySelectorAll('.opening h1,.opening h2,.opening-date'), {
     opacity:[0,1],y:[24,0],ease:'outCubic',delay:(_,i)=>i*115,duration:760
   })
   // One paused Anime timeline acts as a playhead. Seeking is reversible, including on touch.
@@ -168,6 +168,7 @@ export default function ThreeBackground(){
         <div className="opening shot" data-shot="">
           <h1>MATHRIX<span>'27</span></h1>
           <h2>Technical Symposium</h2>
+          <p className="opening-date">February 5, 2027</p>
         </div>
         <p className="shot align-left logic" data-shot="">Where<br/><em>Logic</em></p>
         <p className="shot meets" data-shot="">Meets</p>

@@ -44,7 +44,7 @@
   --display: 'Outfit', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --nav: 104px;
-  --bar: 36px;
+  --bar: 0px;
   color-scheme: dark;
   scrollbar-width: none;
 }

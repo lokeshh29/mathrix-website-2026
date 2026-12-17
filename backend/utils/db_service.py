@@ -27,6 +27,7 @@ class MongoDBService:
             self.client = get_mongo_client()
             self.db = self.client[DB_NAME]
             self.collection = self.db.registrations
+            self.messages = self.db.messages
             self.fs = gridfs.GridFS(self.db)
         except Exception as e:
             logger.error(f"Failed to connect to MongoDB: {e}")
@@ -141,3 +142,27 @@ class MongoDBService:
         except PyMongoError as e:
             logger.error(f"Error getting event counts: {e}")
             return {}
+
+    def save_message(self, data: Dict) -> bool:
+        try:
+            self.messages.insert_one(data)
+            return True
+        except PyMongoError as e:
+            logger.error(f"Error saving message to MongoDB: {e}")
+            return False
+
+    def get_all_messages(self) -> List[Dict]:
+        try:
+            cursor = self.messages.find({}, {'_id': 0}).sort('timestamp', -1)
+            return list(cursor)
+        except PyMongoError as e:
+            logger.error(f"Error getting messages from MongoDB: {e}")
+            return []
+
+    def delete_message(self, message_id: str) -> bool:
+        try:
+            result = self.messages.delete_one({'id': message_id})
+            return result.deleted_count > 0
+        except PyMongoError as e:
+            logger.error(f"Error deleting message from MongoDB: {e}")
+            return False

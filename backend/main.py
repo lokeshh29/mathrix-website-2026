@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+import datetime
 import logging
 import os
+import uuid
 from typing import Optional
 import json
 
@@ -387,6 +390,48 @@ async def get_ticket(transactionId: str):
         headers=headers
     )
 
+class ContactMessage(BaseModel):
+    name: str
+    email: str
+    message: str
+
+@app.post("/send-email")
+async def save_contact_message(payload: ContactMessage):
+    if not payload.name.strip() or not payload.email.strip() or not payload.message.strip():
+        raise HTTPException(status_code=400, detail="Name, email, and message are required")
+
+    db = MongoDBService()
+    msg_doc = {
+        "id": str(uuid.uuid4()),
+        "name": payload.name.strip(),
+        "email": payload.email.strip(),
+        "message": payload.message.strip(),
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+    }
+    if db.save_message(msg_doc):
+        return {"status": "success", "message": "Message saved successfully"}
+    raise HTTPException(status_code=500, detail="Failed to save message")
+
+@app.get("/messages")
+async def get_all_messages(secret: str = ""):
+    admin_secret = os.getenv("ADMIN_SECRET", "mathrix-admin-2026")
+    if secret != admin_secret:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    db = MongoDBService()
+    return {"messages": db.get_all_messages()}
+
+@app.delete("/messages/{messageId}")
+async def delete_message(messageId: str, secret: str = ""):
+    admin_secret = os.getenv("ADMIN_SECRET", "mathrix-admin-2026")
+    if secret != admin_secret:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    db = MongoDBService()
+    if db.delete_message(messageId):
+        return {"status": "success", "message": "Message deleted"}
+    raise HTTPException(status_code=404, detail="Message not found")
+
 from receipt.generator import generate_receipt
 
 @app.get("/receipt/{transactionId}")
@@ -414,6 +459,48 @@ async def get_receipt(transactionId: str):
         media_type="application/pdf", 
         headers=headers
     )
+
+class ContactMessage(BaseModel):
+    name: str
+    email: str
+    message: str
+
+@app.post("/send-email")
+async def save_contact_message(payload: ContactMessage):
+    if not payload.name.strip() or not payload.email.strip() or not payload.message.strip():
+        raise HTTPException(status_code=400, detail="Name, email, and message are required")
+
+    db = MongoDBService()
+    msg_doc = {
+        "id": str(uuid.uuid4()),
+        "name": payload.name.strip(),
+        "email": payload.email.strip(),
+        "message": payload.message.strip(),
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+    }
+    if db.save_message(msg_doc):
+        return {"status": "success", "message": "Message saved successfully"}
+    raise HTTPException(status_code=500, detail="Failed to save message")
+
+@app.get("/messages")
+async def get_all_messages(secret: str = ""):
+    admin_secret = os.getenv("ADMIN_SECRET", "mathrix-admin-2026")
+    if secret != admin_secret:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    db = MongoDBService()
+    return {"messages": db.get_all_messages()}
+
+@app.delete("/messages/{messageId}")
+async def delete_message(messageId: str, secret: str = ""):
+    admin_secret = os.getenv("ADMIN_SECRET", "mathrix-admin-2026")
+    if secret != admin_secret:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    db = MongoDBService()
+    if db.delete_message(messageId):
+        return {"status": "success", "message": "Message deleted"}
+    raise HTTPException(status_code=404, detail="Message not found")
 
 if __name__ == "__main__":
     import uvicorn

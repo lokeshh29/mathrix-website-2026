@@ -4,7 +4,6 @@ import Navbar from './Navbar';
 import MotionProvider from './MotionProvider';
 
 import { useLocation, useNavigationType } from 'react-router-dom';
-import AnnouncementBar from './AnnouncementBar';
 import RelayBeam from './RelayBeam';
 
 const Layout = ({ children }) => {
@@ -18,7 +17,6 @@ const Layout = ({ children }) => {
         <MotionProvider scroller={scroller}>
             <div className="min-h-screen flex flex-col relative" data-home={pathname === "/"} data-page={pathname.slice(1).toLowerCase().split("/")[0]}>
                 <Navbar scroller={scroller} />
-                <AnnouncementBar />
                 <RelayBeam />
                 <main className="flex-grow relative">
                     {children}

@@ -1,6 +1,6 @@
 import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
-import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown } from 'lucide-react';
+import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -13,6 +13,10 @@ const Admin = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedEvent, setSelectedEvent] = useState('All');
     const [sortOrder, setSortOrder] = useState('desc');
+
+    const [activeTab, setActiveTab] = useState('registrations');
+    const [messages, setMessages] = useState([]);
+    const [messageSearch, setMessageSearch] = useState('');
 
     const [selectedImage, setSelectedImage] = useState(null);
     const [deleteId, setDeleteId] = useState(null);
@@ -30,7 +34,10 @@ const Admin = () => {
 
         try {
             // Verify password by attempting to fetch data
-            await fetchRegistrations(password);
+            await Promise.all([
+                fetchRegistrations(password),
+                fetchMessages(password)
+            ]);
             setIsAuthenticated(true);
         } catch (err) {
             setError('Invalid Password or Server Error');
@@ -55,6 +62,38 @@ const Admin = () => {
             setLoading(false);
         }
     };
+
+    const fetchMessages = async (secret = password) => {
+        try {
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/messages?secret=${secret}`);
+            if (res.status === 401) throw new Error('Invalid Password');
+            if (!res.ok) throw new Error('Failed to fetch messages');
+            const data = await res.json();
+            setMessages(data.messages || []);
+        } catch (err) {
+            setError(err.message);
+            throw err;
+        }
+    };
+
+    const handleDeleteMessage = async (messageId) => {
+        if (!window.confirm("Delete this message permanently?")) return;
+        try {
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/messages/${encodeURIComponent(messageId)}?secret=${password}`, {
+                method: 'DELETE'
+            });
+            if (!res.ok) throw new Error('Failed to delete message');
+            setMessages(prev => prev.filter(m => m.id !== messageId));
+        } catch (err) {
+            alert("Error deleting message: " + err.message);
+        }
+    };
+
+    const filteredMessages = messages.filter(msg =>
+        (msg.name || '').toLowerCase().includes(messageSearch.toLowerCase()) ||
+        (msg.email || '').toLowerCase().includes(messageSearch.toLowerCase()) ||
+        (msg.message || '').toLowerCase().includes(messageSearch.toLowerCase())
+    );
 
     const filteredRegistrations = registrations.filter(reg => {
         const matchesSearch =
@@ -270,7 +309,7 @@ const Admin = () => {
             {/* Delete Confirmation Modal */}
             {deleteId && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
-                    <div className="bg-[#0f0518] border border-red-500/30 p-8 rounded-2xl max-w-sm w-full shadow-2xl">
+                    <div className="bg-[#151B11] border border-red-500/30 p-8 rounded-2xl max-w-sm w-full shadow-2xl">
                         <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                             <Trash2 className="text-red-500" /> Confirm Delete
                         </h3>
@@ -302,6 +341,79 @@ const Admin = () => {
                 </div>
             )}
 
+            {/* Section Tabs */}
+            <div className="flex flex-wrap gap-3 mb-8 border-b border-white/10 pb-4">
+                <button
+                    onClick={() => setActiveTab('registrations')}
+                    className={`btn py-2.5 px-5 flex items-center gap-2 ${activeTab === 'registrations' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                    <Users size={18} /> Registrations ({registrations.length})
+                </button>
+                <button
+                    onClick={() => setActiveTab('messages')}
+                    className={`btn py-2.5 px-5 flex items-center gap-2 ${activeTab === 'messages' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                    <Mail size={18} /> Contact Messages ({messages.length})
+                </button>
+            </div>
+
+            {activeTab === 'messages' ? (
+                <div>
+                    <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                        <h1 className="text-3xl font-bold text-white">Contact Messages <span className="text-pink-400 text-lg">({messages.length})</span></h1>
+                        <button onClick={() => fetchMessages(password)} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh Messages">
+                            <RefreshCw size={20} className={loading ? "loading-spin" : ""} />
+                        </button>
+                    </div>
+
+                    <div className="glass-card p-6 mb-8">
+                        <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                            <input
+                                type="text"
+                                placeholder="Search by name, email, or message..."
+                                className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white focus:outline-none focus:border-pink-400/50"
+                                value={messageSearch}
+                                onChange={(e) => setMessageSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        {filteredMessages.map((msg) => (
+                            <div key={msg.id} className="glass-card p-6 flex flex-col md:flex-row justify-between gap-4">
+                                <div className="space-y-2 flex-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                        <h3 className="text-lg font-bold text-white">{msg.name}</h3>
+                                        <a href={`mailto:${msg.email}`} className="text-sm text-pink-400 hover:underline font-mono">{msg.email}</a>
+                                        {msg.timestamp && (
+                                            <span className="text-xs text-gray-500 font-mono">
+                                                {new Date(msg.timestamp).toLocaleString()}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-gray-300 whitespace-pre-wrap break-words">{msg.message}</p>
+                                </div>
+                                <div className="flex items-start justify-end">
+                                    <button
+                                        onClick={() => handleDeleteMessage(msg.id)}
+                                        className="text-red-400 hover:text-red-300 p-2 rounded-lg hover:bg-red-500/10"
+                                        title="Delete Message"
+                                    >
+                                        <Trash2 size={18} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                        {filteredMessages.length === 0 && (
+                            <div className="glass-card p-10 text-center text-gray-500">
+                                No contact messages found.
+                            </div>
+                        )}
+                    </div>
+                </div>
+            ) : (
+            <>
             <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                 <h1 className="text-3xl font-bold text-white">Registrations <span className="text-pink-500 text-lg">({registrations.length})</span></h1>
                 <div className="flex gap-4">
@@ -316,7 +428,7 @@ const Admin = () => {
                             <Download size={18} /> Export Excel <ChevronDown size={16} />
                         </button>
                         {showExcelMenu && (
-                            <div className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
+                            <div className="absolute right-0 mt-2 w-56 bg-[#151B11] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
                                 {(() => {
                                     const batchSize = 60;
                                     const total = filteredRegistrations.length;
@@ -486,6 +598,8 @@ const Admin = () => {
                     </table>
                 </div>
             </div>
+            </>
+            )}
         </div >
     );
 };
