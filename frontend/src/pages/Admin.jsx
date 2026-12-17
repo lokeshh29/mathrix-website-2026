@@ -360,7 +360,7 @@ const Admin = () => {
             {activeTab === 'messages' ? (
                 <div>
                     <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                        <h1 className="text-3xl font-bold text-white">Contact Messages <span className="text-pink-400 text-lg">({messages.length})</span></h1>
+                        <h1 className="text-3xl font-bold text-white">Contact Messages <span className="text-pink-400 text-lg tracking-normal ml-2">({messages.length})</span></h1>
                         <button onClick={() => fetchMessages(password)} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh Messages">
                             <RefreshCw size={20} className={loading ? "loading-spin" : ""} />
                         </button>
@@ -415,7 +415,7 @@ const Admin = () => {
             ) : (
             <>
             <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-                <h1 className="text-3xl font-bold text-white">Registrations <span className="text-pink-500 text-lg">({registrations.length})</span></h1>
+                <h1 className="text-3xl font-bold text-white">Registrations <span className="text-pink-400 text-lg tracking-normal ml-2">({registrations.length})</span></h1>
                 <div className="flex gap-4">
                     <button onClick={fetchRegistrations} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh">
                         <RefreshCw size={20} className={loading ? "loading-spin" : ""} />

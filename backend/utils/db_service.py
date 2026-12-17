@@ -78,7 +78,7 @@ class MongoDBService:
 
     def get_all_registrations(self) -> List[Dict]:
         try:
-            cursor = self.collection.find({}, {'_id': 0}) # Exclude _id from result
+            cursor = self.collection.find({'edition': {'$ne': '2026'}}, {'_id': 0}) # Exclude 2026 and _id
             return list(cursor)
         except PyMongoError as e:
             logger.error(f"Error getting registrations from MongoDB: {e}")
@@ -102,17 +102,16 @@ class MongoDBService:
         try:
             pipeline = []
             
-            # Match stage: filter by college if provided
-            match_stage = {}
+            # Match stage: exclude 2026 edition and filter by college if provided
+            match_stage = {'edition': {'$ne': '2026'}}
             if college_type:
                 # Regex for case-insensitive 'ceg' or specific college string if needed
                 if college_type.lower() == 'ceg':
                     match_stage['college'] = {'$regex': 'CEG', '$options': 'i'}
                 else:
                     match_stage['college'] = {'$not': {'$regex': 'CEG', '$options': 'i'}}
-            
-            if match_stage:
-                pipeline.append({'$match': match_stage})
+
+            pipeline.append({'$match': match_stage})
 
             # Unwind events to count per event
             pipeline.append({'$unwind': '$events'})
@@ -153,11 +152,29 @@ class MongoDBService:
 
     def get_all_messages(self) -> List[Dict]:
         try:
-            cursor = self.messages.find({}, {'_id': 0}).sort('timestamp', -1)
+            cursor = self.messages.find({'edition': {'$ne': '2026'}}, {'_id': 0}).sort('timestamp', -1)
             return list(cursor)
         except PyMongoError as e:
             logger.error(f"Error getting messages from MongoDB: {e}")
             return []
+
+    def tag_existing_as_2026(self) -> Dict[str, int]:
+        try:
+            reg_res = self.collection.update_many(
+                {'edition': {'$exists': False}},
+                {'$set': {'edition': '2026'}}
+            )
+            msg_res = self.messages.update_many(
+                {'edition': {'$exists': False}},
+                {'$set': {'edition': '2026'}}
+            )
+            return {
+                'registrations_tagged': reg_res.modified_count,
+                'messages_tagged': msg_res.modified_count
+            }
+        except PyMongoError as e:
+            logger.error(f"Error tagging existing records as 2026: {e}")
+            return {'registrations_tagged': 0, 'messages_tagged': 0}
 
     def delete_message(self, message_id: str) -> bool:
         try:

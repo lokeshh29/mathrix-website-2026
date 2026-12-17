@@ -103,7 +103,8 @@ async def register_user(
             "workshops": workshops_list,
             "screenshotUrl": screenshot_url,
             "timestamp": None,
-            "mathrixId": mathrix_id
+            "mathrixId": mathrix_id,
+            "edition": "2027"
         }
         
         # Add timestamp
@@ -233,7 +234,8 @@ async def register_bulk(
                 "timestamp": timestamp,
                 "mathrixId": mathrix_id,
                 "isBulk": True,
-                "groupId": group_id
+                "groupId": group_id,
+                "edition": "2027"
             }
 
             if db.save_registration(data):
@@ -406,7 +408,8 @@ async def save_contact_message(payload: ContactMessage):
         "name": payload.name.strip(),
         "email": payload.email.strip(),
         "message": payload.message.strip(),
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "edition": "2027"
     }
     if db.save_message(msg_doc):
         return {"status": "success", "message": "Message saved successfully"}
@@ -476,7 +479,8 @@ async def save_contact_message(payload: ContactMessage):
         "name": payload.name.strip(),
         "email": payload.email.strip(),
         "message": payload.message.strip(),
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "edition": "2027"
     }
     if db.save_message(msg_doc):
         return {"status": "success", "message": "Message saved successfully"}
