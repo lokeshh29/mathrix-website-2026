@@ -1,766 +1,207 @@
-import PageArt from '../components/PageArt';
-import React, { useState, useEffect } from 'react';
-import { Upload, CheckCircle, AlertCircle, Loader, Download, Plus, Trash2, UserPlus, Users, FileText, Info, Zap } from 'lucide-react';
-import qrCode from '../assets/qr_code.jpeg';
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { api, download, money, openCheckout, saveToken } from '../checkout'
+import PageArt from '../components/PageArt'
+import './enrollment.css'
 
-import rulebookPdf from '../assets/mathrix_rulebook.pdf';
+function Login({onLogin}) {
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [challenge, setChallenge] = useState(null)
+  const [profile, setProfile] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-const COLLEGE_LIST = [
-    "SRI SAIRAM ENGINEERING COLLEGE",
-    "St Peter's College Of Engineering And Technology",
-];
-
-const Register = () => {
-
-    const isRegistrationClosed = true;
-
-    if (isRegistrationClosed) {
-        return (
-            <div className="container closed-registration">
-                <PageArt page="register" />
-                <div data-reveal
-                    className="max-w-2xl w-full glass-card p-8 md:p-12 text-center border border-white/10 shadow-2xl relative overflow-hidden"
-                >
-                    <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-tech tracking-wide">
-                        Registration Closed
-                    </h1>
-
-                    <p className="text-lg text-gray-400 mb-8 leading-relaxed">
-                        Registration details coming soon.
-                    </p>
-
-                    <div className="space-y-4">
-                        <div className="p-4 bg-white/5 rounded-xl border border-white/10">
-                            <p className="text-sm text-gray-500 uppercase tracking-wider font-bold mb-1">For Queries</p>
-                            <a href="mailto:mathrix.ceg@gmail.com" className="text-white hover:text-pink-400 font-mono">
-                                mathrix.ceg@gmail.com
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
+  async function submit(e) {
+    e.preventDefault()
+    const details = Object.fromEntries(new FormData(e.currentTarget))
+    setBusy(true)
+    setError('')
+    try {
+      if (!challenge) {
+        setChallenge(await api('/auth/code', {email}))
+      } else {
+        const result = await api('/auth/verify', {email, code, profile: profile ? details : null})
+        if (result.needsProfile) setProfile(true)
+        else {
+          saveToken(result.token)
+          onLogin()
+        }
+      }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
     }
-
-    // State for multiple attendees
-    const [attendees, setAttendees] = useState([{
-        id: 1,
-        fullName: '',
-        email: '',
-        phone: '',
-        college: '',
-        course: '',
-        specialization: '',
-        year: '',
-        events: [],
-        workshops: []
-    }]);
-
-    // Common details
-    const [transactionId, setTransactionId] = useState('');
-    const [file, setFile] = useState(null);
-
-    // UI State
-    const [collegeType, setCollegeType] = useState('other'); // 'ceg' or 'other'
-    const [status, setStatus] = useState('idle');
-    const [rulesAccepted, setRulesAccepted] = useState(false);
-    const [message, setMessage] = useState('');
-    const [responseIds, setResponseIds] = useState([]);
-    const [closedEvents, setClosedEvents] = useState([]); // List of full events from DB
-    const [showGoofyModal, setShowGoofyModal] = useState(false);
-    const [collegeSuggestions, setCollegeSuggestions] = useState({});
-
-    const eventOptions = [
-        "SQL – Query Quest", "MagicMatix", "Code Matrix",
-        "IPL Auction", "Paper Presentation", "Math Wizz",
-        "Mathkinator", "Treasure Hunt"
-    ];
-
-    const deadlines = {
-        // OPEN EVENTS (Deadline: Feb 22, 2027)
-        "SQL – Query Quest": "2027-02-22T23:59:59+05:30",
-
-        // CLOSED EVENTS (Deadline Passed)
-        "IPL Auction": "2027-02-18T09:00:00+05:30",
-        "Code Matrix": "2027-02-18T09:00:00+05:30",
-        "Math Wizz": "2027-02-18T09:00:00+05:30",
-        "Paper Presentation": "2027-02-18T09:00:00+05:30",
-        "MagicMatix": "2027-02-18T09:00:00+05:30",
-        "Treasure Hunt": "2027-02-18T09:00:00+05:30",
-        "Mathkinator": "2027-02-18T09:00:00+05:30"
-    };
-
-    // Check time-based deadline
-    const isEventDeadlinePassed = (eventName) => {
-        const deadline = deadlines[eventName];
-        if (!deadline) return false;
-        return new Date() > new Date(deadline);
-    };
-
-    // Fetch availability from backend
-    useEffect(() => {
-        const fetchAvailability = async () => {
-            try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/events/availability?college=${collegeType}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    const fullEvents = Object.keys(data).filter(evt => data[evt].isFull);
-                    setClosedEvents(fullEvents);
-                }
-            } catch (error) {
-                console.error("Failed to fetch availability", error);
-            }
-        };
-
-        fetchAvailability();
-        // Poll every 30 seconds for updates
-        const interval = setInterval(fetchAvailability, 30000);
-        return () => clearInterval(interval);
-    }, [collegeType]);
-
-    // Effect to update college for all attendees when type changes
-    useEffect(() => {
-        setAttendees(prev => prev.map(a => ({
-            ...a,
-            college: collegeType === 'ceg' ? 'CEG, Anna University' : ''
-        })));
-    }, [collegeType]);
-
-    // Add new attendee
-    const addAttendee = () => {
-        // Dynamic limit based on selected events
-        const hasIPLAuction = attendees.some(a => a.events.includes("IPL Auction"));
-        const maxLimit = hasIPLAuction ? 4 : 3;
-
-        if (attendees.length >= maxLimit) {
-            alert(`Team registrations are limited to ${maxLimit} members${hasIPLAuction ? ' for IPL Auction' : ''}.`);
-            return;
-        }
-
-        setAttendees(prev => [...prev, {
-            id: Date.now(),
-            fullName: '',
-            email: '',
-            phone: '',
-            college: collegeType === 'ceg' ? 'CEG, Anna University' : '',
-            course: '',
-            specialization: '',
-            year: '',
-            events: [],
-            workshops: []
-        }]);
-    };
-
-    // Remove attendee
-    const removeAttendee = (id) => {
-        if (attendees.length > 1) {
-            setAttendees(prev => prev.filter(a => a.id !== id));
-        }
-    };
-
-    // Handle input change for specific attendee
-    const handleAttendeeChange = (id, field, value) => {
-        setAttendees(prev => prev.map(a =>
-            a.id === id ? { ...a, [field]: value } : a
-        ));
-    };
-
-    // Autocomplete Logic
-    const handleCollegeInput = (id, value) => {
-        handleAttendeeChange(id, 'college', value);
-
-        if (!value) {
-            setCollegeSuggestions(prev => ({ ...prev, [id]: [] }));
-            return;
-        }
-
-        const lowerVal = value.toLowerCase();
-        // Trigger suggestions only for specific keywords as requested
-        const triggerKeywords = ["sai", "sri", "shri", "st", "peter"];
-        const shouldTrigger = triggerKeywords.some(keyword => lowerVal.includes(keyword));
-
-        if (shouldTrigger) {
-            const suggestions = COLLEGE_LIST.filter(college =>
-                college.toLowerCase().includes(lowerVal)
-            );
-            setCollegeSuggestions(prev => ({ ...prev, [id]: suggestions }));
-        } else {
-            setCollegeSuggestions(prev => ({ ...prev, [id]: [] }));
-        }
-    };
-
-    const selectCollege = (id, collegeName) => {
-        handleAttendeeChange(id, 'college', collegeName);
-        setCollegeSuggestions(prev => ({ ...prev, [id]: [] }));
-    };
-
-    // Handle event selection for specific attendee
-    const handleEventChange = (id, event, checked) => {
-        // Event constraints (Max limits for selection feedback)
-        const eventConstraints = {
-            "Math Wizz": 3,
-            "IPL Auction": 4,
-            "SQL – Query Quest": 1,
-            "Paper Presentation": 2,
-            "MagicMatix": 2,
-            "Code Matrix": 2,
-            "Mathkinator": 2,
-            "Treasure Hunt": 3
-        };
-
-        setAttendees(prev => {
-            // Calculate current count for this event (excluding current attendee if unchecking)
-            const currentCount = prev.filter(a => a.events.includes(event) && a.id !== id).length;
-
-            return prev.map(a => {
-                if (a.id !== id) return a;
-
-                const currentEvents = a.events;
-                if (checked) {
-                    // Check deadline
-                    if (isEventDeadlinePassed(event)) {
-                        alert("Registration for this event is closed (Deadline passed).");
-                        return a;
-                    }
-
-                    // Check database limit
-                    if (closedEvents.includes(event)) {
-                        alert("Registration for this event is full.");
-                        return a;
-                    }
-                    if (currentEvents.length >= 3) {
-                        alert("Maximum 3 events per person allowed.");
-                        return a;
-                    }
-
-                    // Check event participant limit
-                    const limit = eventConstraints[event];
-                    if (limit && (currentCount + 1) > limit) {
-                        alert(`"${event}" allows a maximum of ${limit} participants per team. You already have ${currentCount} selected.`);
-                        return a;
-                    }
-
-                    // Check Restricted College (Sairam & St.Peter's - Math Wizz)
-                    const lowerCollege = (a.college || "").toLowerCase();
-                    if (event === "Math Wizz" && (
-                        lowerCollege.includes("sairam") ||
-                        lowerCollege.includes("sai ram") ||
-                        lowerCollege.includes("st.peter") ||
-                        lowerCollege.includes("st peter")
-                    )) {
-                        alert(`Registration for "Math Wizz" is closed for ${a.college || "your college"} as 2 teams have already registered.`);
-                        return a; // Prevent selection
-                    }
-
-                    return { ...a, events: [...currentEvents, event] };
-                } else {
-                    return { ...a, events: currentEvents.filter(e => e !== event) };
-                }
-            });
-        });
-    };
-
-    // Calculate total fee
-    // Rate: 0 per person for CEG, 100 per person for Other
-    const calculateFee = () => {
-        const rate = collegeType === 'ceg' ? 0 : 100;
-        return attendees.length * rate;
-    };
-
-    const handleFileChange = (e) => {
-        if (e.target.files[0]) {
-            setFile(e.target.files[0]);
-        }
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setStatus('uploading');
-        setMessage('');
-
-        try {
-            // fee validation only for non-CEG
-            if (collegeType !== 'ceg') {
-                if (!file) throw new Error("Please upload a payment screenshot");
-                if (!transactionId) throw new Error("Please enter a transaction ID");
-            }
-            if (!rulesAccepted) throw new Error("Please accept the rules");
-
-            // --- Validation: Check Event Selection ---
-            attendees.forEach((attendee, index) => {
-                if (attendee.events.length === 0) {
-                    throw new Error(`Attendee #${index + 1} (${attendee.fullName || 'Unnamed'}) must select at least one event.`);
-                }
-
-                // Check Restricted College (Sairam & St.Peter's - Math Wizz)
-                const lowerCollege = (attendee.college || "").toLowerCase();
-                if (attendee.events.includes("Math Wizz") && (
-                    lowerCollege.includes("sairam") ||
-                    lowerCollege.includes("sai ram") ||
-                    lowerCollege.includes("st.peter") ||
-                    lowerCollege.includes("st peter")
-                )) {
-                    throw new Error(`Attendee #${index + 1}: Registration for "Math Wizz" is closed for ${attendee.college} as 2 teams have already registered.`);
-                }
-            });
-
-            // --- Validation: Check Minimum/Exact Team Constraints ---
-            const eventCounts = {};
-            attendees.forEach(a => {
-                a.events.forEach(ev => {
-                    eventCounts[ev] = (eventCounts[ev] || 0) + 1;
-                });
-            });
-
-            // Constraints: [Min, Max] (Max is already checked during selection, but checking here implies consistency)
-            const teamRules = {
-                "IPL Auction": { min: 4, max: 4, label: "exactly 4" },
-                "Math Wizz": { min: 2, max: 3, label: "2-3" },
-                "Treasure Hunt": { min: 2, max: 3, label: "2-3" },
-                "MagicMatix": { min: 2, max: 2, label: "exactly 2" },
-                "Code Matrix": { min: 2, max: 2, label: "exactly 2" },
-                "Mathkinator": { min: 2, max: 2, label: "exactly 2" },
-                "SQL – Query Quest": { min: 1, max: 1, label: "exactly 1" },
-                "Paper Presentation": { min: 1, max: 2, label: "1-2" }
-            };
-
-            for (const [event, count] of Object.entries(eventCounts)) {
-                const rule = teamRules[event];
-                if (rule) {
-                    if (count < rule.min) {
-                        throw new Error(`"${event}" requires ${rule.label} participants. You have selected it for ${count} attendee(s).`);
-                    }
-                    // Max check is technically redundant due to handleEventChange but good for safety
-                    if (count > rule.max) {
-                        throw new Error(`"${event}" allows max ${rule.max} participants.`);
-                    }
-                }
-            }
-            // ---------------------------------------------------------
-
-            const submissionData = new FormData();
-
-            // Clean data before sending
-            const cleanAttendees = attendees.map(({ id, ...rest }) => ({
-                ...rest,
-                transactionId: collegeType === 'ceg' ? '' : transactionId // Attach unique transaction ID to each
-            }));
-
-            submissionData.append('registrations', JSON.stringify(cleanAttendees));
-
-            if (collegeType !== 'ceg' && file) {
-                submissionData.append('screenshot', file);
-            }
-
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/register/bulk`, {
-                method: 'POST',
-                body: submissionData
-            });
-
-            const jsonResponse = await response.json();
-
-            if (!response.ok) {
-                throw new Error(jsonResponse.detail || "Registration failed");
-            }
-
-            setStatus('success');
-            setResponseIds(jsonResponse.ids);
-            setMessage(`Successfully registered ${jsonResponse.ids.length} attendees!`);
-
-        } catch (error) {
-            console.error("Error submitting form:", error);
-            setStatus('error');
-            setMessage(error.message || "An error occurred. Please try again.");
-        }
-    };
-
-    // Helper to get rule message
-    const getEventRuleMessage = (event) => {
-        switch (event) {
-            case "IPL Auction": return "IPL Auction requires exactly 4 members.";
-            case "Math Wizz": return "Teams must consist of 2–3 members.";
-            case "Treasure Hunt": return "Treasure Hunt requires 2-3 members.";
-            case "MagicMatix": return "MagicMatix requires exactly 2 members.";
-            case "Code Matrix": return "Code Matrix requires exactly 2 members.";
-            case "Mathkinator": return "Mathkinator requires exactly 2 members.";
-            case "SQL – Query Quest": return "Individual Event (1 participant).";
-            case "Paper Presentation": return "Individual or Team of 2.";
-            default: return null;
-        }
-    };
-
-    return (
-        <div className="container mx-auto px-4 py-24 min-h-screen">
-            <div data-reveal
-                className="max-w-4xl mx-auto glass-card p-6 md:p-8"
-            >
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent mb-2 font-tech uppercase tracking-wide">
-                        Event Registration
-                    </h1>
-                    <p className="text-gray-400">Register individually or as a group. One payment for all.</p>
-                </div>
-
-                {status === 'success' ? (
-                    <div className="text-center py-12">
-                        <CheckCircle size={64} className="text-green-400 mx-auto mb-6" />
-                        <h2 className="text-3xl font-bold text-white mb-4">Registration Successful!</h2>
-
-                        <div className="space-y-4 mb-8">
-                            <p className="text-gray-300">Your Mathrix IDs & Tickets:</p>
-                            <div className="flex flex-wrap justify-center gap-4">
-                                {responseIds.map(id => (
-                                    <div key={id} className="flex flex-col items-center gap-2">
-                                        <span className="bg-white/10 px-4 py-2 rounded-lg font-mono text-pink-400 font-bold border border-white/10">
-                                            {id}
-                                        </span>
-                                        <a
-                                            href={`${import.meta.env.VITE_API_URL}/ticket/${id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs flex items-center gap-1 text-gray-400 hover:text-white"
-                                        >
-                                            <FileText size={12} /> Download Ticket
-                                        </a>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <button onClick={() => window.location.reload()} className="btn bg-purple-500 hover:bg-purple-600 text-white px-8 py-3 rounded-xl font-bold">
-                            Register More
-                        </button>
-                    </div>
-                ) : (
-                    <form onSubmit={handleSubmit} className="space-y-8">
-
-                        {/* GoofyChess Special Notice */}
-                        {/* GoofyChess Special Notice */}
-                        <div className="bg-purple-500/10 border border-purple-500/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 relative z-20">
-                            <div>
-                                <h3 className="text-xl font-bold text-purple-200">GoofyChess Registration</h3>
-                                <p className="text-gray-400 text-sm">Reviewing chess strategies? GoofyChess requires a separate registration.</p>
-                            </div>
-
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowGoofyModal(!showGoofyModal)}
-                                    className="px-6 py-2 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-lg whitespace-nowrap flex items-center gap-2"
-                                >
-                                    Register for GoofyChess
-                                    <span className={`${showGoofyModal ? 'rotate-180' : ''}`}>▼</span>
-                                </button>
-
-                                {/* GoofyChess Dropdown */}
-                                    {showGoofyModal && (
-                                        <div data-reveal
-                                            className="absolute right-0 top-full mt-2 w-48 bg-gray-900 border border-purple-500/30 rounded-xl shadow-xl overflow-hidden z-50 flex flex-col"
-                                        >
-                                            <a
-                                                href="https://docs.google.com/forms/d/e/1FAIpQLSc9wm2KH6XahNNPJDH9FvxmeyhZpUc6InLuQ0etp-MCiwIkMQ/viewform"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="px-4 py-3 hover:bg-purple-500/20 text-gray-200 hover:text-white text-sm font-bold border-b border-white/5"
-                                                onClick={() => setShowGoofyModal(false)}
-                                            >
-                                                CEG Student
-                                            </a>
-                                            <a
-                                                href="https://docs.google.com/forms/d/e/1FAIpQLSdV8tGhhyyg1GVBlFpGOsaJyGK1j9SZLRJW7xaH4sxfVBHQvA/viewform"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="px-4 py-3 hover:bg-purple-500/20 text-gray-200 hover:text-white text-sm font-bold"
-                                                onClick={() => setShowGoofyModal(false)}
-                                            >
-                                                Other College
-                                            </a>
-                                        </div>
-                                    )}
-                            </div>
-                        </div>
-
-                        {/* 1. College Type Selection (Applies to all) */}
-                        <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
-                            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                <Users className="text-pink-400" />
-                                <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
-                                    Step 1: College Category
-                                </span>
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <label className={`p-4 rounded-xl border cursor-pointer ${collegeType === 'ceg' ? 'bg-pink-500/20 border-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.2)]' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
-                                    <input type="radio" name="collegeType" value="ceg" checked={collegeType === 'ceg'} onChange={() => setCollegeType('ceg')} className="hidden" />
-                                    <div className="text-center font-bold text-lg">CEG Student</div>
-                                    <div className="text-center text-sm opacity-70 mt-1">Free</div>
-                                </label>
-                                <label className={`p-4 rounded-xl border cursor-pointer ${collegeType === 'other' ? 'bg-pink-500/20 border-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.2)]' : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'}`}>
-                                    <input type="radio" name="collegeType" value="other" checked={collegeType === 'other'} onChange={() => setCollegeType('other')} className="hidden" />
-                                    <div className="text-center font-bold text-lg">Other College</div>
-                                    <div className="text-center text-sm opacity-70 mt-1">₹100 / Person</div>
-                                    <div className="text-center text-xs text-green-300 mt-1 font-medium">(Lunch Provided both Veg and Non-Veg)</div>
-                                </label>
-                            </div>
-                        </div>
-
-                        {/* 2. Instructions */}
-                        <div className="bg-yellow-500/10 border border-yellow-500/20 p-6 rounded-2xl space-y-4">
-                            <h4 className="font-bold text-yellow-200 flex items-center gap-2 text-lg uppercase tracking-wide">
-                                <AlertCircle size={20} /> Important Instructions
-                            </h4>
-                            <ul className="list-disc list-inside text-sm text-gray-300 space-y-2 pl-1 leading-relaxed">
-                                <li>Participants are permitted to register for a maximum of three events.</li>
-                                <li>The winning team in Math Wizz will be awarded the overall shield.</li>
-                                <li>It is the responsibility of the participants to verify that the scheduled events do not overlap in schedule.</li>
-                                <li>Participation certificates will be distributed during the Valedictory Function.</li>
-                                <li>Kindly refer the schedule before submission.</li>
-                                <li>Registration fee is non-refundable.</li>
-                                {collegeType === 'ceg' && <li className="text-pink-400 font-bold">Registration is free for CEG students. ID card verification required at the venue.</li>}
-                            </ul>
-
-                            <a
-                                href={rulebookPdf}
-                                download="Mathrix_Rulebook_2027.pdf"
-                                className="inline-flex items-center gap-2 text-yellow-300 hover:text-yellow-200 underline underline-offset-4 text-sm font-medium mb-4 ml-1"
-                            >
-                                <Download size={16} /> Download Official Rulebook (PDF)
-                            </a>
-                            <label className="flex items-center gap-3 p-4 bg-black/20 rounded-xl cursor-pointer hover:bg-black/30 border border-white/5 select-none text-white group">
-                                <input
-                                    type="checkbox"
-                                    checked={rulesAccepted}
-                                    onChange={(e) => setRulesAccepted(e.target.checked)}
-                                    className="form-checkbox h-5 w-5 text-pink-500 rounded border-gray-600 bg-gray-700 focus:ring-0 cursor-pointer group-hover:border-pink-500"
-                                />
-                                <span className="font-medium">I have read the instructions and agree to follow the guidelines.</span>
-                            </label>
-                        </div>
-
-                        {/* 3. Attendees List */}
-                        <div className={`space-y-6 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
-                            <div className="flex items-center justify-between">
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <UserPlus className="text-purple-400" />
-                                    Step 2: Attendee Details
-                                </h3>
-                                {attendees.length < (attendees.some(a => a.events.includes("IPL Auction")) ? 4 : 3) && (
-                                    <button
-                                        type="button"
-                                        onClick={addAttendee}
-                                        className="btn btn-outline text-sm px-4 py-2 flex items-center gap-2 hover:bg-white/10"
-                                    >
-                                        <Plus size={16} /> Add Another Person
-                                    </button>
-                                )}
-                            </div>
-
-                                {attendees.map((attendee, index) => (
-                                    <div data-reveal
-                                        key={attendee.id}
-                                        className="glass-card p-6 rounded-2xl border border-white/10 relative overflow-hidden"
-                                    >
-                                        <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-pink-500 to-purple-600" />
-
-                                        <div className="flex justify-between items-start mb-6">
-                                            <h4 className="text-lg font-bold text-gray-200">Attendee #{index + 1}</h4>
-                                            {attendees.length > 1 && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeAttendee(attendee.id)}
-                                                    className="text-red-400 hover:text-red-300 p-2 hover:bg-red-400/10 rounded-lg"
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Full Name</label>
-                                                <input required type="text" value={attendee.fullName} onChange={(e) => handleAttendeeChange(attendee.id, 'fullName', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="John Doe" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Email</label>
-                                                <input required type="email" value={attendee.email} onChange={(e) => handleAttendeeChange(attendee.id, 'email', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="john@example.com" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Phone</label>
-                                                <input required type="tel" value={attendee.phone} onChange={(e) => handleAttendeeChange(attendee.id, 'phone', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="+91 98765 43210" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Year</label>
-                                                <select required value={attendee.year} onChange={(e) => handleAttendeeChange(attendee.id, 'year', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50 [&>option]:text-black">
-                                                    <option value="" disabled>Select Year</option>
-                                                    <option value="1">1st Year</option>
-                                                    <option value="2">2nd Year</option>
-                                                    <option value="3">3rd Year</option>
-                                                    <option value="4">4th Year</option>
-                                                    <option value="5">5th Year</option>
-                                                </select>
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Course</label>
-                                                <input required type="text" value={attendee.course} onChange={(e) => handleAttendeeChange(attendee.id, 'course', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="B.E. / B.Tech" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Specialization</label>
-                                                <input required type="text" value={attendee.specialization} onChange={(e) => handleAttendeeChange(attendee.id, 'specialization', e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50" placeholder="CSE" />
-                                            </div>
-                                            {collegeType === 'other' && (
-                                                <div className="space-y-1 md:col-span-2 relative">
-                                                    <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">College Name</label>
-                                                    <input
-                                                        required
-                                                        type="text"
-                                                        value={attendee.college}
-                                                        onChange={(e) => handleCollegeInput(attendee.id, e.target.value)}
-                                                        onFocus={() => handleCollegeInput(attendee.id, attendee.college)}
-                                                        className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500/50"
-                                                        placeholder="College Name"
-                                                    />
-                                                    {collegeSuggestions[attendee.id] && collegeSuggestions[attendee.id].length > 0 && (
-                                                        <div className="absolute z-50 w-full mt-1 bg-gray-900 border border-white/10 rounded-lg shadow-xl max-h-48 overflow-y-auto">
-                                                            {collegeSuggestions[attendee.id].map((college, i) => (
-                                                                <div
-                                                                    key={i}
-                                                                    className="px-4 py-2 text-sm text-gray-300 hover:bg-white/10 hover:text-white cursor-pointer"
-                                                                    onClick={() => selectCollege(attendee.id, college)}
-                                                                >
-                                                                    {college}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            <label className="text-gray-300 text-sm font-medium">Select Events (Max 3)</label>
-
-                                            {attendee.events.map(event => {
-                                                const msg = getEventRuleMessage(event);
-                                                if (!msg) return null;
-                                                return (
-                                                    <div key={event} className="mb-2 p-2 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-xs text-yellow-200 flex items-center gap-2">
-                                                        <Info size={14} className="shrink-0" />
-                                                        <span>{msg}</span>
-                                                    </div>
-                                                );
-                                            })}
-
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                                                {eventOptions.map(event => {
-                                                    const isSelected = attendee.events.includes(event);
-                                                    const deadlinePassed = isEventDeadlinePassed(event);
-                                                    const isFull = closedEvents.includes(event);
-                                                    const isEventClosed = deadlinePassed || isFull;
-
-                                                    const isMaxReached = attendee.events.length >= 3;
-                                                    const isDisabled = (isMaxReached && !isSelected) || isEventClosed;
-
-                                                    return (
-                                                        <label key={event} className={`flex items-center space-x-2 p-2 rounded-lg border text-sm cursor-pointer ${isSelected ? 'bg-pink-500/20 border-pink-500/50 text-white' : 'border-white/5 text-gray-400 hover:bg-white/5'} ${isDisabled ? 'opacity-50 cursor-not-allowed bg-black/20' : ''}`}>
-                                                            <input
-                                                                type="checkbox"
-                                                                value={event}
-                                                                checked={isSelected}
-                                                                onChange={(e) => handleEventChange(attendee.id, event, e.target.checked)}
-                                                                disabled={isDisabled}
-                                                                className="hidden"
-                                                            />
-                                                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-pink-500 border-pink-500' : 'border-gray-500'} ${isEventClosed ? 'border-gray-700 bg-gray-800' : ''}`}>
-                                                                {isSelected && <CheckCircle size={12} className="text-white" />}
-                                                            </div>
-                                                            <span className={isEventClosed ? "line-through text-gray-600" : ""}>
-                                                                {event}
-                                                                {deadlinePassed && <span className="text-red-500/80 text-xs ml-1 no-underline decoration-0 font-bold">(Closed)</span>}
-                                                                {isFull && <span className="text-orange-500/80 text-xs ml-1 no-underline decoration-0 font-bold">(Full)</span>}
-                                                            </span>
-                                                        </label>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-                        </div>
-
-                        {/* 4. Payment Section - Only for Non-CEG */}
-                        {collegeType !== 'ceg' && (
-                            <div className={`bg-white/5 p-8 rounded-2xl border border-white/10 space-y-8 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <span className="w-1 h-6 bg-pink-500 rounded-full"></span>
-                                    Step 3: Payment
-                                </h3>
-
-                                <div className="flex flex-col md:flex-row gap-8 items-center justify-between bg-black/20 p-6 rounded-xl">
-                                    <div className="text-center md:text-left">
-                                        <p className="text-gray-400 text-sm uppercase tracking-wider mb-2">Total Registration Fee</p>
-                                        <p className="text-5xl font-mono font-bold text-white">₹{calculateFee()}</p>
-                                        <p className="text-sm text-gray-500 mt-2">{attendees.length} Attendee{attendees.length > 1 ? 's' : ''} • ₹100 / Person</p>
-                                    </div>
-                                    <div className="flex flex-col items-center">
-                                        <div className="bg-white p-2 rounded-xl w-40 h-40 mb-2">
-                                            <img src={qrCode} alt="QR" className="w-full h-full object-contain" />
-                                        </div>
-                                        <p className="text-white font-mono font-bold text-sm bg-white/10 px-3 py-1 rounded-lg mb-4">mathrix.ceg@okaxis</p>
-
-                                        {/* Bank Details */}
-                                        <div className="text-left text-xs text-gray-400 bg-white/5 p-3 rounded-lg border border-white/10 w-full max-w-xs">
-                                            <p className="font-bold text-gray-300 mb-1 border-b border-white/10 pb-1">Alternative: Bank Transfer</p>
-                                            <p><span className="text-gray-500">Acc No:</span> <span className="text-white font-mono">10496975761</span></p>
-                                            <p><span className="text-gray-500">Name:</span> <span className="text-white">Mathematics Colloquim</span></p>
-                                            <p><span className="text-gray-500">Branch:</span> <span className="text-white">Anna University, Chennai</span></p>
-                                            <p><span className="text-gray-500">IFSC:</span> <span className="text-white font-mono">SBIN0006463</span></p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-gray-300 text-sm font-medium ml-1">Transaction ID</label>
-                                        <input required type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500/50 font-mono" placeholder="txn_1234567890" />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-gray-300 text-sm font-medium ml-1">Payment Screenshot</label>
-                                        <div className="relative">
-                                            <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" id="file-upload" />
-                                            <label htmlFor="file-upload" className={`w-full flex items-center justify-center gap-2 bg-white/5 border border-dashed ${file ? 'border-green-500 text-green-400' : 'border-white/20 text-gray-400'} rounded-xl px-4 py-3 cursor-pointer hover:bg-white/10 h-[50px]`}>
-                                                <Upload size={20} />
-                                                <span className="truncate max-w-[200px]">{file ? file.name : "Upload Screenshot (Required)"}</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {status === 'error' && (
-                            <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-4 rounded-xl border border-red-400/20">
-                                <AlertCircle size={20} />
-                                <p>{message}</p>
-                            </div>
-                        )}
-
-                        <button
-                            disabled={status === 'uploading' || status === 'submitting' || !rulesAccepted}
-                            type="submit"
-                            className="w-full btn btn-primary py-4 text-xl font-bold shadow-[0_0_30px_rgba(236,72,153,0.3)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:scale-[1.01] active:scale-[0.99]"
-                        >
-                            {status === 'uploading' ? (
-                                <span className="flex items-center justify-center gap-2">
-                                    <Loader className="loading-spin" /> Processing Payment...
-                                </span>
-                            ) : (
-                                collegeType === 'ceg' ? 'Register for Free' : `Pay ₹${calculateFee()} & Register`
-                            )}
-                        </button>
-                    </form>
-                )}
-            </div>
-        </div>
-    );
-};
-
-export default Register;
+  }
+
+  return <form className="mx-panel mx-login" onSubmit={submit}>
+    <h2>{profile ? 'Complete your profile' : challenge ? 'Verify your email' : 'Register or sign in'}</h2>
+    <label>Email address<input required type="email" autoComplete="email" readOnly={!!challenge}
+      value={email} onChange={e => setEmail(e.target.value.trim())}/></label>
+    {challenge && !profile && <>
+      <p>{challenge.demoCode ? 'Local demo code · ' + challenge.demoCode : 'Check your inbox for the six-digit code. It expires in five minutes.'}</p>
+      <label>Verification code<input required inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code"
+        value={code} onChange={e => setCode(e.target.value)}/></label>
+    </>}
+    {profile && <div className="mx-fields">
+      {Object.entries({fullName:'Full name', phone:'Mobile number', college:'College', department:'Department', course:'Course', year:'Year of study'}).map(([name, label]) =>
+        <label key={name}>{label}<input name={name} required maxLength={100}
+          {...(name === 'phone' && {pattern:'[0-9]{10}', inputMode:'tel', placeholder:'10 digits'})}
+          {...(name === 'year' && {type:'number', min:1, max:8})}/></label>)}
+    </div>}
+    {error && <p role="alert">{error}</p>}
+    <button className="btn btn-primary" disabled={busy}>{busy ? 'Please wait…' : profile ? 'Create my MID' : challenge ? 'Verify code' : 'Get sign-in code'}</button>
+    {challenge && <button type="button" className="mx-link" onClick={() => {
+      setChallenge(null); setProfile(false); setCode(''); setError('')
+    }}>Change email or request another code</button>}
+  </form>
+}
+
+function Join({event, run, busy}) {
+  const size = event.size
+  return <form className="mx-panel" onSubmit={e => {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    run(async () => {
+      await api('/enrollments', {eventId:event._id, teamName:form.get('team') || '', members:form.getAll('member')})
+      return size > 1 ? 'Invitations sent. Members can accept in My Events.' : 'Review the total below to finish enrolling.'
+    })
+  }}>
+    <small>Selected event</small><h2>{event.name}</h2>
+    <p>{size === 1 ? 'Individual' : 'Team of ' + size} · {money(event.fee)} {event.perMember ? 'per person' : size > 1 ? 'per team' : ''} · {event.remaining} available</p>
+    {size > 1 && <>
+      <label>Team name<input required name="team" maxLength={80}/></label>
+      <div className="mx-fields">{Array.from({length:size-1}, (_, i) =>
+        <label key={i}>Member {i+2} MID<input required name="member" placeholder="MX2700001"/></label>)}</div>
+    </>}
+    <button disabled={busy || !event.remaining} className="btn btn-primary">{size > 1 ? 'Invite team' : 'Review enrollment'}</button>
+  </form>
+}
+
+function Entry({item, student, run, busy, refresh}) {
+  const [demo, setDemo] = useState(false)
+  const leader = item.leader === student._id
+  const waiting = item.members.filter(m => !item.accepted.includes(m))
+  const base = '/enrollments/' + item._id
+  const action = path => run(async () => { await api(base + path, {}) })
+  const simulate = outcome => run(async () => {
+    setDemo(false)
+    await api('/demo/' + item._id + '/' + outcome, {})
+    return outcome === 'failed' ? 'Demo payment failed. You can retry.' : 'Demo payment confirmed.'
+  })
+  async function pay() {
+    const order = await api(base + '/checkout', {amount:item.amount})
+    if (order.status === 'CONFIRMED') return 'Enrollment confirmed.'
+    if (order.mode === 'demo') {
+      setDemo(true)
+      return ''
+    }
+    await refresh()
+    const response = await openCheckout(order, student)
+    if (!response) return 'Checkout closed. Check your status before retrying.'
+    const result = await api('/payments/verify', {...response, enrollmentId:item._id})
+    return result.status === 'HELD' ? 'Verifying payment…' : 'Payment status updated.'
+  }
+  return <article className="mx-panel">
+    <div className="mx-row"><small>{item.status === 'HELD' ? 'Payment pending' : item.status}</small><strong>{money(item.amount)}</strong></div>
+    <h2>{item.name}</h2>
+    {item.members.length > 1 && <p>{item.team} · Leader {item.leader}<br/>{item.members.join(' · ')}</p>}
+    {item.status === 'HELD' && <p>Reserved until {new Date(item.expires * 1000).toLocaleTimeString()}. If already paid, wait for confirmation.</p>}
+    {item.status === 'REVIEW' && <p>Payment received. Please contact the organizers before paying again.</p>}
+    {item.status === 'DRAFT' && waiting.length > 0 && <p>Awaiting acceptance from {waiting.join(', ')}</p>}
+    <div className="mx-actions">
+      {item.status === 'DRAFT' && <>
+        {waiting.includes(student._id) && <button disabled={busy} className="btn btn-primary" onClick={() => action('/accept')}>Accept invitation</button>}
+        <button disabled={busy} className="mx-link" onClick={() => action('/cancel')}>{leader ? 'Cancel draft' : 'Decline team'}</button>
+      </>}
+      {leader && !waiting.length && ['DRAFT','HELD'].includes(item.status) && (demo ?
+        <><button disabled={busy} className="btn btn-primary" onClick={() => simulate('captured')}>Simulate success</button>
+          <button disabled={busy} className="mx-link" onClick={() => simulate('failed')}>Simulate failure</button></> :
+        <button disabled={busy} className="btn btn-primary" onClick={() => run(pay)}>{item.amount ? 'Pay ' + money(item.amount) : 'Confirm free entry'}</button>)}
+      {item.status === 'CONFIRMED' && <>
+        <button disabled={busy} className="btn btn-primary" onClick={() => run(() => download(item,'ticket'))}>Download ticket</button>
+        {leader && item.paymentId && <button disabled={busy} className="mx-link" onClick={() => run(() => download(item,'receipt'))}>Receipt</button>}
+      </>}
+    </div>
+  </article>
+}
+
+export default function Register() {
+  const [search, setSearch] = useSearchParams()
+  const id = search.get('event')
+  const [logged, setLogged] = useState(!!sessionStorage.getItem('mathrixSession'))
+  const [data, setData] = useState(null)
+  const [events, setEvents] = useState([])
+  const [archive, setArchive] = useState([])
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function refresh() {
+    const [result, catalog] = await Promise.all([api('/me/enrollments'), api('/events')])
+    setData(result)
+    setEvents(catalog.events)
+  }
+  useEffect(() => {
+    if (!logged) return
+    api('/me/legacy').then(setArchive).catch(() => setArchive([]))
+    const update = () => refresh().catch(err => {
+      setMessage(err.message)
+      if (!sessionStorage.getItem('mathrixSession')) setLogged(false)
+    })
+    update()
+    const timer = setInterval(update, 8000)
+    return () => clearInterval(timer)
+  }, [logged])
+
+  async function run(work) {
+    setBusy(true)
+    setMessage('')
+    try {
+      setMessage(await work() || '')
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      if (sessionStorage.getItem('mathrixSession')) await refresh().catch(err => setMessage(err.message))
+      setBusy(false)
+    }
+  }
+  const selected = events.find(e => e._id === id)
+  const active = data?.entries.find(e => e.eventId === id && !['EXPIRED','REFUNDED'].includes(e.status))
+  return <div className="container mx-auto px-4 mx-enroll">
+    <header className="route-title"><div>
+      <h1>{logged ? 'My Events' : 'Mathrix ID'}</h1>
+      <p>{logged ? 'Manage your teams, payments and tickets.' : 'Get your MID for free. Pay only for the events you join.'}</p>
+    </div><PageArt page="register"/></header>
+    {message && <p role="status" className="mx-notice">{message}</p>}
+    {!logged ? <Login onLogin={() => setLogged(true)}/> : !data ? <p>Loading your profile…</p> : <>
+      <div className="mx-panel mx-row">
+        <div><small>{data.student.fullName} · {data.student.email}</small><h2>{data.student._id}</h2></div>
+        <div className="mx-actions"><Link className="btn btn-primary" to="/events">Explore events</Link>
+          <button className="mx-link" onClick={async () => {
+            await api('/auth/logout', {}).catch(() => {})
+            saveToken(null); setLogged(false); setData(null); setArchive([]); setMessage(''); setSearch({})
+          }}>Sign out</button></div>
+      </div>
+      {data.mode !== 'live' && <p className="mx-notice">{data.mode === 'demo' ? 'Local demo' : 'Razorpay test mode'} · No real payments or valid tickets</p>}
+      {selected && !active && <Join key={id} event={selected} run={run} busy={busy}/>}
+      {id && !selected && !active && <p>This event is no longer available.</p>}
+      <div className="mx-grid">
+        {[...data.entries].sort((a,b) => Number(b._id === active?._id) - Number(a._id === active?._id)).map(item =>
+          <Entry key={item._id} item={item} student={data.student} busy={busy} run={run} refresh={refresh}/>)}
+      </div>
+      {!id && !data.entries.length && <p>Your MID is ready. Choose an event to get started.</p>}
+      {!!data.payments.length && <details className="mx-panel">
+        <summary>Payment history</summary>
+        {data.payments.map(payment => <div className="mx-row" key={payment._id}>
+          <span>{data.entries.find(row => row._id === payment.enrollmentId)?.name} · {payment._id}</span>
+          <strong>{money(payment.amount)} · {payment.status}
+            {payment.refunded > 0 && ' · Refunded ' + money(payment.refunded)}</strong>
+        </div>)}
+      </details>}
+      {archive.map(old => <button key={old.mathrixId} className="btn btn-outline" onClick={() => run(() => download(old, 'ticket'))}>
+        Archived ticket · {old.edition} · {old.mathrixId}
+      </button>)}
+    </>}
+  </div>
+}

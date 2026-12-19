@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { ArrowUpRight, CalendarDays, CodeXml, Handshake, Mail, Users } from 'lucide-react'
 import { animate } from 'animejs'
@@ -49,6 +49,12 @@ function PageLinks() {
 }
 
 export default function Navbar({ scroller }) {
+  const [signedIn, setSignedIn] = useState(!!sessionStorage.getItem('mathrixSession'))
+  useLayoutEffect(() => {
+    const update = () => setSignedIn(!!sessionStorage.getItem('mathrixSession'))
+    window.addEventListener('mathrix-session', update)
+    return () => window.removeEventListener('mathrix-session', update)
+  }, [])
   return (
     <nav aria-label="Main">
       <div className="nav-row">
@@ -58,7 +64,7 @@ export default function Navbar({ scroller }) {
         </NavLink>
         <PageLinks />
         <NavLink to="/register" className="register-direct">
-          Register Now <ArrowUpRight size={16} aria-hidden="true" />
+          {signedIn ? 'My Events' : 'Register Now'} <ArrowUpRight size={16} aria-hidden="true" />
         </NavLink>
       </div>
       <ScrollBar scroller={scroller} />
