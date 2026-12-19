@@ -77,7 +77,7 @@ const Home = () => {
             <Programme>
                 <header className="container" data-reveal>
                     <h2 className="text-4xl md:text-5xl font-bold mb-4">Scheduled Events</h2>
-                    <p>{eventList.length ? 'Compete, learn, and win in our flagship technical and non-technical events.' : 'Event details coming soon.'}</p>
+                    <Link to="/events" className="btn btn-outline">Browse events and fees</Link>
                 </header>
 
                 {eventList.length > 0 && <div className="tape">
