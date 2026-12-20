@@ -1,6 +1,8 @@
 import PageArt from '../components/PageArt';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { api, money } from '../checkout';
+import './enrollment.css';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, X, Info, Users, Trophy, FileText, CheckCircle, Lightbulb, Phone, Bot, ArrowRight, Sparkles } from 'lucide-react';
 import { eventList } from '../programme';
@@ -14,6 +16,11 @@ const formatCoordinator = (entry) => {
 const Events = () => {
     const [selectedEvent, setSelectedEvent] = useState(null);
     const navigate = useNavigate();
+    const [catalog, setCatalog] = useState(null);
+    const [error, setError] = useState('');
+    useEffect(() => {
+        api('/events').then(setCatalog).catch(err => setError(err.message));
+    }, []);
 
     useEffect(() => {
         if (!selectedEvent) return;
@@ -29,10 +36,25 @@ const Events = () => {
             <header className="route-title">
                 <div data-reveal>
                     <h1>Upcoming Events</h1>
-                    {!eventList.length && <p>Event details coming soon.</p>}
+                    {error && <p>{error}</p>}
+                    {catalog?.mode === 'demo' && <p>Local demo · Sample events and prices</p>}
+                    {catalog && !eventList.length && !catalog.events.length && <p>Event details coming soon.</p>}
                 </div>
                 <PageArt page="events" />
             </header>
+
+            <div className="mx-grid">
+                {catalog?.events.map(event => <article className="mx-panel" key={event._id}>
+                    <small>{event.size === 1 ? 'Individual' : 'Team of ' + event.size} · {event.remaining} places left</small>
+                    <h2>{event.name}</h2>
+                    <p>{event.fee ? money(event.fee) + (event.perMember ? ' per person' : event.size > 1 ? ' per team' : '') : 'Free entry'}</p>
+                    {event.cegFee != null && <p>Verified CEG fee · {money(event.cegFee)}</p>}
+                    {event.closesAt && <p>Closes {new Date(event.closesAt * 1000).toLocaleString()}</p>}
+                    <button disabled={!event.remaining} className="btn btn-primary" onClick={() => navigate('/register?event=' + encodeURIComponent(event._id))}>
+                        {event.remaining ? 'Participate' : 'Full'}
+                    </button>
+                </article>)}
+            </div>
 
             {/* Featured Upcoming Workshop (Jan 23, 2027) */}
             <div data-reveal className="w-full">
@@ -74,7 +96,6 @@ const Events = () => {
                     </div>
                 </div>
             </div>
-
             {/* Events Grid */}
             <div className="w-full">
                 <div className="event-directory">
@@ -300,8 +321,9 @@ const Events = () => {
 
                                             <button
                                                 onClick={() => {
+                                                    const eventId = selectedEvent.id;
                                                     setSelectedEvent(null);
-                                                    navigate('/register');
+                                                    navigate('/register?event=' + encodeURIComponent(eventId));
                                                 }}
                                                 className="w-full py-3.5 btn btn-primary text-lg font-bold shadow-lg"
                                             >

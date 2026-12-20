@@ -1,3 +1,5 @@
+import PaymentAdmin from './PaymentAdmin';
+import { apiBase } from '../checkout';
 import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
 import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
@@ -19,6 +21,18 @@ const Admin = () => {
     const [messageSearch, setMessageSearch] = useState('');
 
     const [selectedImage, setSelectedImage] = useState(null);
+    useEffect(() => () => {
+        if (selectedImage) URL.revokeObjectURL(selectedImage);
+    }, [selectedImage]);
+
+    async function viewScreenshot(url) {
+        const filename = url.split('/').pop();
+        const response = await fetch(apiBase + '/uploads/' + encodeURIComponent(filename), {
+            headers: {'X-Admin-Secret': password}
+        });
+        if (!response.ok) return alert('Screenshot unavailable');
+        setSelectedImage(URL.createObjectURL(await response.blob()));
+    }
     const [deleteId, setDeleteId] = useState(null);
     const [deletePasswordInput, setDeletePasswordInput] = useState("");
     const [showExportMenu, setShowExportMenu] = useState(false);
@@ -50,7 +64,7 @@ const Admin = () => {
     const fetchRegistrations = async (secret = password) => {
         setLoading(true);
         try {
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/registrations?secret=${secret}`);
+            const res = await fetch(`${apiBase}/registrations`, {headers: {'X-Admin-Secret': secret}});
             if (res.status === 401) throw new Error('Invalid Password');
             if (!res.ok) throw new Error('Failed to fetch data');
             const data = await res.json();
@@ -65,7 +79,7 @@ const Admin = () => {
 
     const fetchMessages = async (secret = password) => {
         try {
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/messages?secret=${secret}`);
+            const res = await fetch(`${apiBase}/messages`, {headers: {'X-Admin-Secret': secret}});
             if (res.status === 401) throw new Error('Invalid Password');
             if (!res.ok) throw new Error('Failed to fetch messages');
             const data = await res.json();
@@ -79,7 +93,7 @@ const Admin = () => {
     const handleDeleteMessage = async (messageId) => {
         if (!window.confirm("Delete this message permanently?")) return;
         try {
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/messages/${encodeURIComponent(messageId)}?secret=${password}`, {
+            const res = await fetch(`${apiBase}/messages/${encodeURIComponent(messageId)}`, { headers: {'X-Admin-Secret': password},
                 method: 'DELETE'
             });
             if (!res.ok) throw new Error('Failed to delete message');
@@ -215,7 +229,7 @@ const Admin = () => {
 
         // Proceed with deletion
         try {
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/registrations/${encodeURIComponent(deleteId)}?secret=${password}`, {
+            const res = await fetch(`${apiBase}/registrations/${encodeURIComponent(deleteId)}`, { headers: {'X-Admin-Secret': password},
                 method: 'DELETE'
             });
 
@@ -344,7 +358,7 @@ const Admin = () => {
                 </div>
             )}
 
-            {/* Section Tabs */}
+            <button className="btn btn-outline mb-4" onClick={() => setActiveTab("payments")}>Event payments</button>
             <div className="flex flex-wrap gap-3 mb-8 border-b border-white/10 pb-4">
                 <button
                     onClick={() => setActiveTab('registrations')}
@@ -360,7 +374,7 @@ const Admin = () => {
                 </button>
             </div>
 
-            {activeTab === 'messages' ? (
+            {activeTab === "payments" ? <PaymentAdmin password={password}/> : activeTab === 'messages' ? (
                 <div>
                     <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
                         <h1 className="text-3xl font-bold text-white">Contact Messages <span className="text-pink-400 text-lg tracking-normal ml-2">({messages.length})</span></h1>
@@ -592,7 +606,7 @@ const Admin = () => {
                                         <div className="flex items-center gap-3">
                                             {reg.screenshotUrl && (
                                                 <button
-                                                    onClick={() => setSelectedImage(reg.screenshotUrl)}
+                                                    onClick={() => viewScreenshot(reg.screenshotUrl)}
                                                     className="text-blue-400 hover:text-blue-300 text-sm font-medium"
                                                 >
                                                     View
