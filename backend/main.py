@@ -53,6 +53,7 @@ async def register_user(
     course: str = Form(...),
     specialization: str = Form(...),
     year: str = Form(...),
+    foodPreference: Optional[str] = Form(""),
     transactionId: Optional[str] = Form(None),
     events: str = Form(...), # Received as JSON string
     workshops: str = Form(...), # Received as JSON string
@@ -98,6 +99,7 @@ async def register_user(
             "course": course,
             "specialization": specialization,
             "year": year,
+            "foodPreference": foodPreference,
             "transactionId": final_transaction_id,
             "events": events_list,
             "workshops": workshops_list,
@@ -161,18 +163,33 @@ async def register_bulk(
         timestamp = datetime.datetime.now().isoformat()
         group_id = str(uuid.uuid4())
         
-        # 1. Event Constraints Validation (Per Team)
+        # 1. Event Constraints Validation (Per Team & Time Slots)
+        # Only team events have per-group participant limits; individual events can be chosen by any attendee.
         event_limits = {
-            "SQL – Query Quest": 1,
-            "MagicMatix": 2,
-            "Treasure Hunt": 3,
-            "Code Matrix": 2,
-            "Paper Presentation": 2,
-            "Math Wizz": 3,
-            "IPL Auction": 4,
-            "Mathkinator": 2
+            "Brain to Byte": 2,
+            "Math Quiz": 3,
+            "Crime Mystery": 3,
+            "Potpourri": 3,
+            "Math Treasure Hunt": 3,
+            "Magic Matix": 2,
+            "Fractal Factory": 3,
         }
 
+        time_slots = {
+            "10:30 – 11:30": {"Brain to Byte", "Math Quiz", "Crime Mystery"},
+            "11:45 – 12:45": {"SQL – Query Quest", "Potpourri", "Math Treasure Hunt", "Magic Matix"},
+            "2:00 – 3:00": {"Fractal Factory", "War of Wits (Shipwreck)"},
+        }
+
+        for idx, attendee in enumerate(attendees_list):
+            selected = set(attendee.get('events', []))
+            for slot_label, slot_events in time_slots.items():
+                clashing = selected.intersection(slot_events)
+                if len(clashing) > 1:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Attendee #{idx + 1}: Time clash in {slot_label} slot ({', '.join(sorted(clashing))}). Select only one event per time slot."
+                    )
 
         event_counts = {}
         for attendee in attendees_list:
@@ -182,34 +199,6 @@ async def register_bulk(
         for event, limit in event_limits.items():
             if event_counts.get(event, 0) > limit:
                 raise HTTPException(status_code=400, detail=f"Event '{event}' allows maximum {limit} participants per team. You selected {event_counts.get(event, 0)}.")
-
-        # 2. Global Event Limit Check (DB-based)
-        # Check if this is a CEG registration
-        first_attendee_college = attendees_list[0].get('college', '')
-        is_ceg = 'ceg' in first_attendee_college.lower() if first_attendee_college else False
-        
-        if is_ceg:
-            # Check availability
-            current_db_counts = db.get_event_counts(college_type='ceg')
-            global_limits = {
-                "IPL Auction": 12,  # 3 teams * 4 members
-                "Math Wizz": 6     # 3 teams * 2 members
-            }
-            
-            # Events being registered for in this batch
-            batch_events = {}
-            for attendee in attendees_list:
-                for event in attendee.get('events', []):
-                    batch_events[event] = batch_events.get(event, 0) + 1
-            
-            for event, new_count in batch_events.items():
-                limit = global_limits.get(event)
-                if limit is not None:
-                    # Current count from DB (participants)
-                    current_participants = current_db_counts.get(event, 0)
-                    
-                    if (current_participants + new_count) > limit:
-                         raise HTTPException(status_code=400, detail=f"Registration for '{event}' is full (Max {limit} participants reached for CEG).")
 
         for attendee in attendees_list:
             mathrix_id = str(random.randint(100000, 999999))
@@ -227,6 +216,7 @@ async def register_bulk(
                 "course": attendee.get('course'),
                 "specialization": attendee.get('specialization'),
                 "year": attendee.get('year'),
+                "foodPreference": attendee.get('foodPreference', ''),
                 "transactionId": txn_id,
                 "events": attendee.get('events', []),
                 "workshops": attendee.get('workshops', []),
@@ -263,14 +253,13 @@ async def get_event_availability(college: str = "other"):
         limits = {}
         if college == 'ceg':
             limits = {
-                "IPL Auction": 12,  # 3 teams * 4 members
                 "Math Wizz": 6     # 3 teams * 2 members
             }
         
         availability = {}
         all_events = [
             "SQL – Query Quest", "MagicMatix", "Code Matrix",
-            "IPL Auction", "Paper Presentation", "Math Wizz",
+            "Paper Presentation", "Math Wizz",
             "Mathkinator", "Treasure Hunt"
         ]
         

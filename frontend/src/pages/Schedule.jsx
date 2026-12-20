@@ -1,5 +1,4 @@
-import PageArt from '../components/PageArt';
-import { MapPin, Users } from 'lucide-react';
+import { Bot, Calendar, MapPin, Users } from 'lucide-react';
 import { eventSchedule } from '../programme';
 
 const Schedule = () => {
@@ -7,16 +6,51 @@ const Schedule = () => {
         <div className="min-h-screen pt-24 pb-20 relative overflow-hidden">
             <div className="container mx-auto px-4 relative z-10">
                 {/* Header */}
-                <header className="route-title"><div data-reveal
-                    className="text-center mb-20"
-                >
-                    <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400">
-                        Event Timeline
-                    </h1>
-                    <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-                        {eventSchedule.length ? 'A curated journey through knowledge, innovation, and fun.' : 'Schedule coming soon.'}
-                    </p>
-                </div><PageArt page="schedule" /></header>
+                <header className="route-title">
+                    <div data-reveal className="text-center mb-20">
+                        <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400">
+                            Event Timeline
+                        </h1>
+                        <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+                            {eventSchedule.length ? 'A curated journey through knowledge, innovation, and fun.' : 'Schedule coming soon.'}
+                        </p>
+                    </div>
+                </header>
+
+                {/* --- Section 0: Pre-Symposium Workshop --- */}
+                <div className="mb-16">
+                    <div data-reveal className="day-heading">
+                        <div className="h-12 w-2 bg-gradient-to-b from-[#A6D936] to-[#28351B] rounded-full"></div>
+                        <div>
+                            <h2 className="text-3xl font-bold text-white">Pre-Symposium Workshop</h2>
+                            <p className="text-[#A6D936]">January 23, 2027</p>
+                        </div>
+                    </div>
+
+                    <div data-reveal className="max-w-4xl mx-auto">
+                        <div className="glass-card p-6 sm:p-7 rounded-2xl border border-[#A6D936]/35 bg-[#151B11]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                            <div className="flex items-start gap-4">
+                                <div className="w-12 h-12 rounded-xl bg-[#A6D936]/15 border border-[#A6D936]/35 flex items-center justify-center flex-shrink-0">
+                                    <Bot className="text-[#A6D936]" size={24} />
+                                </div>
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
+                                            Workshop
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 text-xs font-mono text-gray-300">
+                                            <Calendar size={12} className="text-[#A6D936]" /> Jan 23, 2027
+                                        </span>
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-white mb-1">Agentic AI Workshop</h3>
+                                    <p className="text-gray-300 text-sm leading-relaxed">
+                                        Hands-on session on Agentic AI — autonomous reasoning, tool-using agents, and modern AI workflows.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 {/* --- Section 1: Main Event --- */}
                 <div>

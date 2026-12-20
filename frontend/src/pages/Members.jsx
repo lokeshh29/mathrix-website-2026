@@ -5,25 +5,25 @@ const Members = () => {
         {
             title: "PATRON",
             members: [
-                { name: "Dr. P. Loganathan", role: <><span className="whitespace-nowrap">Professor and Head</span><br /><span className="whitespace-nowrap">Department of Mathematics</span></> }
+                { name: "Dr. P. Loganathan", role: <><span className="whitespace-nowrap">Professor &amp; Head</span><br /><span className="whitespace-nowrap text-gray-400">Department of Mathematics</span></> }
             ]
         },
         {
             title: "PRESIDENT",
             members: [
-                { name: "Dr. K.V. Vijayashree", role: "Professor" }
+                { name: "Dr. K. V. Vijayashree", role: <><span className="whitespace-nowrap">Professor</span><br /><span className="whitespace-nowrap text-gray-400">Department of Mathematics</span></> }
             ]
         },
         {
             title: "STAFF ADVISOR",
             members: [
-                { name: "Dr. V. Vijayalakshmi", role: "Professor" }
+                { name: "Dr. V. Vijayalakshmi", role: <><span className="whitespace-nowrap">Professor</span><br /><span className="whitespace-nowrap text-gray-400">Department of Mathematics</span></> }
             ]
         },
         {
             title: "TREASURER",
             members: [
-                { name: "Mr. K. Kamala Kannan", role: "Teaching Fellow" }
+                { name: "Mr. K. Kamala Kannan", role: <><span className="whitespace-nowrap">Teaching Fellow</span><br /><span className="whitespace-nowrap text-gray-400">Department of Mathematics</span></> }
             ]
         },
         {

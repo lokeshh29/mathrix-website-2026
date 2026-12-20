@@ -150,6 +150,7 @@ const Admin = () => {
             { header: 'Course', dataKey: 'course' },
             { header: 'Year', dataKey: 'year' },
             { header: 'Specialization', dataKey: 'specialization' },
+            { header: 'Food', dataKey: 'foodPreference' },
             { header: 'Txn ID', dataKey: 'transactionId' },
             { header: 'Events', dataKey: 'events' },
         ];
@@ -165,8 +166,9 @@ const Admin = () => {
             course: reg.course || '-',
             year: reg.year || '-',
             specialization: reg.specialization,
+            foodPreference: reg.foodPreference || '-',
             transactionId: reg.transactionId,
-            events: (reg.events || []).join(', ')
+            events: [...(reg.events || []), ...(reg.workshops || [])].join(', ')
         }));
 
         // Generate Table
@@ -187,8 +189,9 @@ const Admin = () => {
                 6: { cellWidth: 12 },                   // Course
                 7: { cellWidth: 8, halign: 'center' },  // Year
                 8: { cellWidth: 15 },                   // Specialization
-                9: { cellWidth: 30 },                   // Txn ID
-                10: { cellWidth: 'auto' }               // Events
+                9: { cellWidth: 14, halign: 'center' }, // Food
+                10: { cellWidth: 26 },                  // Txn ID
+                11: { cellWidth: 'auto' }               // Events
             },
             margin: { top: 35, left: 10, right: 10 }
         });
@@ -534,6 +537,7 @@ const Admin = () => {
                                 <th className="p-4">Name</th>
                                 <th className="p-4">Contact</th>
                                 <th className="p-4">College/Dept</th>
+                                <th className="p-4">Food</th>
                                 <th className="p-4">Events</th>
                                 <th className="p-4">Transaction ID</th>
                                 <th className="p-4">Actions</th>
@@ -557,9 +561,27 @@ const Admin = () => {
                                         <div className="text-sm opacity-70">{reg.dept} • Year {reg.year}</div>
                                     </td>
                                     <td className="p-4">
+                                        {reg.foodPreference ? (
+                                            <span
+                                                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
+                                                    reg.foodPreference === 'Veg'
+                                                        ? 'bg-[#A6D936]/15 text-[#C4E875] border-[#A6D936]/30'
+                                                        : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+                                                }`}
+                                            >
+                                                {reg.foodPreference}
+                                            </span>
+                                        ) : (
+                                            <span className="text-gray-500 text-xs">-</span>
+                                        )}
+                                    </td>
+                                    <td className="p-4">
                                         <div className="flex flex-wrap gap-1">
                                             {(reg.events || []).map((ev, i) => (
                                                 <span key={i} className="px-2 py-0.5 bg-pink-500/20 text-pink-300 rounded text-xs border border-pink-500/20">{ev}</span>
+                                            ))}
+                                            {(reg.workshops || []).map((ws, i) => (
+                                                <span key={`ws-${i}`} className="px-2 py-0.5 bg-[#A6D936]/15 text-[#C4E875] rounded text-xs border border-[#A6D936]/30">{ws}</span>
                                             ))}
                                         </div>
                                     </td>
