@@ -81,7 +81,6 @@ def legacy_screenshot(filename: str):
     return StreamingResponse(image, media_type="application/octet-stream",
                              headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
-
 @app.get("/registrations")
 async def get_all_registrations(authorized=Depends(admin)):
 
