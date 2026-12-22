@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, CalendarDays, CodeXml, Handshake, Mail, Users } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, CodeXml, Handshake, Images, Mail, Users } from 'lucide-react'
 import { animate } from 'animejs'
 import ScrollBar from './ScrollBar'
 import './navigation.css'
@@ -11,6 +11,7 @@ const pages = [
   ['Schedule', '/schedule', CalendarDays],
   ['Sponsors', '/sponsors', Handshake],
   ['Members', '/members', Users],
+  ['Gallery', '/gallery', Images],
   ['Contact', '/contact', Mail],
 ]
 
