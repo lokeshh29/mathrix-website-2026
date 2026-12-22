@@ -2,24 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 
-const GALLERY_IMAGES = [
-    '/gallery/1A2A5785.webp',
-    '/gallery/1A2A5786.webp',
-    '/gallery/1A2A5905.webp',
-    '/gallery/1A2A5911.webp',
-    '/gallery/1A2A5987.webp',
-    '/gallery/1A2A5989.webp',
-    '/gallery/1A2A6017.webp',
-    '/gallery/1A2A6028.webp',
-    '/gallery/DSC08956.webp',
-    '/gallery/DSC09133.webp',
-    '/gallery/IMG_7146.webp',
-    '/gallery/IMG_7212.webp',
-    '/gallery/IMG_7213.webp',
-    '/gallery/IMG_7216.webp',
-    '/gallery/IMG_7219.webp',
-    '/gallery/IMG_7220.webp',
-];
+const galleryModules = import.meta.glob(
+    '../assets/gallery/*.{webp,jpg,jpeg,png,WEBP,JPG,JPEG,PNG}',
+    { eager: true, import: 'default' }
+);
+
+const GALLERY_IMAGES = Object.entries(galleryModules)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, url]) => url);
 
 const GallerySection = () => {
     const [activeIndex, setActiveIndex] = useState(null);
