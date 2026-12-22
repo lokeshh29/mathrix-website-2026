@@ -4,8 +4,12 @@ import logging
 import uuid
 from contextlib import asynccontextmanager
 
+from typing import List, Optional
+import json
+import random
+
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Form, HTTPException
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -147,6 +151,172 @@ async def delete_message(messageId: str, authorized=Depends(admin)):
     if db.delete_message(messageId):
         return {"status": "success", "message": "Message deleted"}
     raise HTTPException(status_code=404, detail="Message not found")
+
+@app.get("/events/availability")
+async def get_event_availability(college: str = "other"):
+    return {}
+
+
+EVENT_LIMITS = {
+    "Brain to Byte": 2,
+    "Math Quiz": 3,
+    "Crime Mystery": 3,
+    "Potpourri": 3,
+    "Math Treasure Hunt": 3,
+    "Magic Matix": 2,
+    "Fractal Factory": 3,
+}
+
+TIME_SLOTS = {
+    "10:30 – 11:30": {"Brain to Byte", "Math Quiz", "Crime Mystery"},
+    "11:45 – 12:45": {"SQL – Query Quest", "Potpourri", "Math Treasure Hunt", "Magic Matix"},
+    "2:00 – 3:00": {"Fractal Factory", "War of Wits (Shipwreck)"},
+}
+
+
+def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
+    if not attendees_list:
+        raise HTTPException(status_code=400, detail="At least one attendee is required.")
+
+    event_counts = {}
+    total_inr = 0
+
+    for idx, attendee in enumerate(attendees_list):
+        events = attendee.get("events", []) or []
+        workshops = attendee.get("workshops", []) or []
+        if not events and not workshops:
+            raise HTTPException(status_code=400, detail=f"Attendee #{idx + 1} must select at least one event or workshop.")
+        if len(events) > 3:
+            raise HTTPException(status_code=400, detail=f"Attendee #{idx + 1} can select at most 3 events.")
+
+        selected = set(events)
+        for slot_label, slot_events in TIME_SLOTS.items():
+            clashing = selected.intersection(slot_events)
+            if len(clashing) > 1:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Attendee #{idx + 1}: Time clash in {slot_label} slot ({', '.join(sorted(clashing))}).",
+                )
+
+        for ev in events:
+            event_counts[ev] = event_counts.get(ev, 0) + 1
+
+        is_ceg = college_type == "ceg" or "ceg" in (attendee.get("college") or "").lower()
+        if events:
+            total_inr += 60 if is_ceg else 150
+        if workshops:
+            total_inr += 150
+
+    for event_name, limit in EVENT_LIMITS.items():
+        if event_counts.get(event_name, 0) > limit:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Event '{event_name}' allows maximum {limit} participants per team. You selected {event_counts.get(event_name, 0)}.",
+            )
+
+    return total_inr * 100  # paise
+
+
+class BulkOrderRequest(BaseModel):
+    registrations: list
+    collegeType: str = "other"
+
+
+@app.post("/register/bulk/order")
+async def create_bulk_razorpay_order(payload: BulkOrderRequest):
+    amount_paise = _validate_and_price_bulk(payload.registrations, payload.collegeType)
+    if amount_paise == 0:
+        return {"mode": "free", "amount": 0}
+
+    if demo or payments.gateway is None:
+        return {
+            "mode": "demo",
+            "amount": amount_paise,
+            "currency": "INR",
+            "eventName": "Mathrix'27 Registration",
+        }
+
+    receipt_id = f"mx27_{uuid.uuid4().hex[:16]}"
+    order = payments.gateway.order.create(
+        {"amount": amount_paise, "currency": "INR", "receipt": receipt_id},
+        timeout=12,
+    )
+    return {
+        "mode": accounts.mode,
+        "keyId": payments.key,
+        "orderId": order["id"],
+        "amount": amount_paise,
+        "currency": "INR",
+        "eventName": "Mathrix'27 Registration",
+    }
+
+
+@app.post("/register/bulk")
+async def register_bulk(
+    registrations: str = Form(...),
+    collegeType: str = Form("other"),
+    razorpay_order_id: Optional[str] = Form(None),
+    razorpay_payment_id: Optional[str] = Form(None),
+    razorpay_signature: Optional[str] = Form(None),
+):
+    attendees_list = json.loads(registrations)
+    if not isinstance(attendees_list, list):
+        raise HTTPException(status_code=400, detail="Invalid registrations format")
+
+    amount_paise = _validate_and_price_bulk(attendees_list, collegeType)
+
+    if amount_paise > 0 and not demo and payments.gateway is not None:
+        if not (razorpay_order_id and razorpay_payment_id and razorpay_signature):
+            raise HTTPException(status_code=400, detail="Payment verification details are required.")
+        try:
+            payments.gateway.utility.verify_payment_signature(
+                {
+                    "razorpay_order_id": razorpay_order_id,
+                    "razorpay_payment_id": razorpay_payment_id,
+                    "razorpay_signature": razorpay_signature,
+                }
+            )
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid Razorpay payment signature.")
+
+    timestamp = datetime.datetime.now().isoformat()
+    group_id = str(uuid.uuid4())
+    generated_ids = []
+    db = None if demo else MongoDBService()
+
+    for attendee in attendees_list:
+        mathrix_id = str(random.randint(100000, 999999))
+        txn_id = razorpay_payment_id or (f"FREE-{mathrix_id}" if amount_paise == 0 else f"DEMO-{mathrix_id}")
+        data = {
+            "fullName": attendee.get("fullName"),
+            "email": attendee.get("email"),
+            "phone": attendee.get("phone"),
+            "college": attendee.get("college"),
+            "course": attendee.get("course"),
+            "specialization": attendee.get("specialization"),
+            "year": attendee.get("year"),
+            "foodPreference": attendee.get("foodPreference", ""),
+            "transactionId": txn_id,
+            "razorpayOrderId": razorpay_order_id or "",
+            "events": attendee.get("events", []),
+            "workshops": attendee.get("workshops", []),
+            "screenshotUrl": "",
+            "timestamp": timestamp,
+            "mathrixId": mathrix_id,
+            "isBulk": True,
+            "groupId": group_id,
+            "edition": "2027",
+        }
+        if demo:
+            accounts.db.registrations.insert_one(dict(data))
+            generated_ids.append(mathrix_id)
+        elif db.save_registration(data):
+            generated_ids.append(mathrix_id)
+        else:
+            raise HTTPException(status_code=500, detail=f"Failed to save registration for {attendee.get('email')}")
+
+    return {"status": "success", "message": "Registration successful", "ids": generated_ids}
+
 
 if __name__ == "__main__":
     import uvicorn

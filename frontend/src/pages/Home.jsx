@@ -1,4 +1,5 @@
 import Programme from '../components/Programme';
+import GallerySection from '../components/GallerySection';
 import EventArt from '../components/EventArt';
 import { eventList } from '../programme';
 import { Calendar } from 'lucide-react';
@@ -105,6 +106,7 @@ const Home = () => {
                 </div>}
             </Programme>
 
+            <GallerySection />
 
         </div >
     );
