@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { openCheckout } from '../checkout';
 import {
     CheckCircle,
     AlertCircle,
@@ -338,38 +337,13 @@ const Register = () => {
                 }
             }
 
-            const totalFee = calculateFee();
             const cleanAttendees = attendees.map(({ id, ...rest }) => ({
                 ...rest,
             }));
 
-            let paymentResult = null;
-            if (totalFee > 0) {
-                const orderRes = await fetch(`${import.meta.env.VITE_API_URL}/register/bulk/order`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ registrations: cleanAttendees, collegeType }),
-                });
-                const orderData = await orderRes.json();
-                if (!orderRes.ok) {
-                    throw new Error(orderData.detail || 'Could not initiate payment');
-                }
-                if (orderData.mode !== 'demo' && orderData.mode !== 'free' && orderData.orderId) {
-                    paymentResult = await openCheckout(orderData, cleanAttendees[0]);
-                    if (!paymentResult) {
-                        throw new Error('Payment cancelled. Please complete payment to finish registration.');
-                    }
-                }
-            }
-
             const submissionData = new FormData();
             submissionData.append('registrations', JSON.stringify(cleanAttendees));
             submissionData.append('collegeType', collegeType);
-            if (paymentResult) {
-                submissionData.append('razorpay_order_id', paymentResult.razorpay_order_id);
-                submissionData.append('razorpay_payment_id', paymentResult.razorpay_payment_id);
-                submissionData.append('razorpay_signature', paymentResult.razorpay_signature);
-            }
 
             const response = await fetch(`${import.meta.env.VITE_API_URL}/register/bulk`, {
                 method: 'POST',
@@ -962,7 +936,6 @@ const Register = () => {
                             })}
                         </div>
 
-                        {/* 4. Payment Summary (Razorpay) - Shown whenever total fee > 0 */}
                         {calculateFee() > 0 && (
                             <div
                                 className={`bg-[#151B11]/80 p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4 ${
@@ -971,7 +944,7 @@ const Register = () => {
                             >
                                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
                                     <span className="w-1 h-6 bg-[#A6D936] rounded-full" />
-                                    Step 3: Payment Summary
+                                    Step 3: Fee Summary
                                 </h3>
 
                                 <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between bg-black/30 p-6 rounded-xl border border-white/5">
@@ -995,9 +968,7 @@ const Register = () => {
                                             })}
                                         </div>
                                     </div>
-                                    <div className="text-xs sm:text-sm text-[#C4E875] bg-[#A6D936]/10 border border-[#A6D936]/30 px-4 py-3 rounded-xl">
-                                        Secure online payment via <strong className="text-white">Razorpay</strong>. No manual screenshot or transaction ID needed.
-                                    </div>
+
                                 </div>
                             </div>
                         )}
@@ -1045,7 +1016,7 @@ const Register = () => {
                             ) : calculateFee() === 0 ? (
                                 'Register for Free'
                             ) : (
-                                `Pay ₹${calculateFee()} & Register`
+                                'Register'
                             )}
                         </button>
                     </form>

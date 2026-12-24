@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react'
-import {api, money} from '../checkout'
+import {api} from '../api'
 import './enrollment.css'
 
-export default function PaymentAdmin({password}) {
+export default function EnrollmentAdmin({password}) {
   const [report, setReport] = useState(null)
   const [message, setMessage] = useState('')
   const [revision, setRevision] = useState(0)
@@ -15,7 +15,7 @@ export default function PaymentAdmin({password}) {
     } catch (err) { setMessage(err.message) }
   }
   useEffect(() => {
-    api('/admin/payments', null, {headers:{'X-Admin-Secret':password}})
+    api('/admin/enrollments', null, {headers:{'X-Admin-Secret':password}})
       .then(setReport).catch(e => setMessage(e.message))
   }, [password, revision])
 
@@ -35,7 +35,7 @@ export default function PaymentAdmin({password}) {
   }
 
   return <section className="mx-enroll">
-    <h2>Event payments · {report?.mode}</h2>
+    <h2>Event enrollments · {report?.mode}</h2>
     <button className="btn btn-outline" onClick={() => setRevision(n => n+1)}>Refresh report</button>
     <p role="status">{message}</p>
     <details className="mx-panel"><summary>Student directory and CEG eligibility</summary>
@@ -48,10 +48,8 @@ export default function PaymentAdmin({password}) {
     {report && [...report.events, {}].map(event => <article key={event._id || 'new'} className="mx-panel">
       {event._id && <>
         <h2>{event.name}</h2>
-        <p>Gross {money(event.gross)} · Refunded {money(event.refunded)} · Net {money(event.gross-event.refunded)}</p>
-        <details><summary>Roster and payments</summary>
+        <details><summary>Roster</summary>
           {event.entries.map(row => <p key={row._id}>{row.status} · {row.team} {row.members.join(', ')} · {row._id}</p>)}
-          {event.payments.map(p => <p key={p._id}>{p.review && 'REVIEW · '}{p.status} · {money(p.amount)} · {p._id} · {p.enrollmentId}</p>)}
         </details>
       </>}
       <details><summary>{event._id ? 'Edit event' : 'Add an event'}</summary>

@@ -155,7 +155,7 @@ export default function RelayBeam() {
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       uniforms.uPixelRatio.value = dpr;
@@ -182,13 +182,15 @@ export default function RelayBeam() {
     let last = performance.now();
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
+      // Leave frame budget for scrolling and foreground animations.
+      if (now - last < 1000 / 30 - 1) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       uniforms.uTime.value += dt;
-      currentScroll += (targetScroll - currentScroll) * 0.08;
+      currentScroll += (targetScroll - currentScroll) * (1 - Math.pow(0.92, dt * 60));
       uniforms.uScroll.value = currentScroll;
-      pointer.x += (targetPointer.x - pointer.x) * 0.06;
-      pointer.y += (targetPointer.y - pointer.y) * 0.06;
+      pointer.x += (targetPointer.x - pointer.x) * (1 - Math.pow(0.94, dt * 60));
+      pointer.y += (targetPointer.y - pointer.y) * (1 - Math.pow(0.94, dt * 60));
       renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(tick);

@@ -2,14 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 
-const galleryModules = import.meta.glob(
-    '../assets/gallery/*.{webp,jpg,jpeg,png,WEBP,JPG,JPEG,PNG}',
-    { eager: true, import: 'default' }
-);
-
-const GALLERY_IMAGES = Object.entries(galleryModules)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, url]) => url);
+import GALLERY_IMAGES from '../generated-gallery';
 
 const GallerySection = () => {
     const [activeIndex, setActiveIndex] = useState(null);
@@ -43,7 +36,7 @@ const GallerySection = () => {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {GALLERY_IMAGES.map((src, idx) => (
+                    {GALLERY_IMAGES.map(([src, large], idx) => (
                         <button
                             key={src}
                             type="button"
@@ -52,6 +45,9 @@ const GallerySection = () => {
                         >
                             <img
                                 src={src}
+                                srcSet={`${src} 360w, ${large} 720w`}
+                                sizes="auto, (min-width: 1024px) calc(25vw - 20px), (min-width: 640px) calc(33.33vw - 22px), calc(50vw - 24px)"
+                                decoding="async"
                                 alt={`Mathrix highlight ${idx + 1}`}
                                 loading="lazy"
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -64,7 +60,8 @@ const GallerySection = () => {
 
             {activeIndex !== null && createPortal(
                 <div
-                    className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center p-4"
+                    data-lenis-prevent
                     role="dialog"
                     aria-modal="true"
                 >
@@ -96,7 +93,10 @@ const GallerySection = () => {
 
                     <div className="relative z-10 max-w-5xl max-h-[85vh] flex flex-col items-center">
                         <img
-                            src={GALLERY_IMAGES[activeIndex]}
+                            src={GALLERY_IMAGES[activeIndex][2]}
+                            srcSet={`${GALLERY_IMAGES[activeIndex][1]} 720w, ${GALLERY_IMAGES[activeIndex][2]} 1600w`}
+                            sizes="(max-width: 1056px) calc(100vw - 32px), 1024px"
+                            decoding="async"
                             alt={`Mathrix highlight ${activeIndex + 1}`}
                             className="max-w-full max-h-[78vh] object-contain rounded-2xl border border-white/15 shadow-2xl"
                         />

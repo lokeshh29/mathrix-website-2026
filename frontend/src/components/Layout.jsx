@@ -4,7 +4,8 @@ import Navbar from './Navbar';
 import MotionProvider from './MotionProvider';
 
 import { useLocation, useNavigationType } from 'react-router-dom';
-import RelayBeam from './RelayBeam';
+
+const RelayBeam = React.lazy(() => import('./RelayBeam'));
 
 const Layout = ({ children }) => {
     const { pathname } = useLocation();
@@ -17,7 +18,9 @@ const Layout = ({ children }) => {
         <MotionProvider scroller={scroller}>
             <div className="min-h-screen flex flex-col relative" data-home={pathname === "/"} data-page={pathname.slice(1).toLowerCase().split("/")[0]}>
                 <Navbar scroller={scroller} />
-                <RelayBeam />
+                {pathname !== '/gallery' && (
+                    <React.Suspense fallback={null}><RelayBeam /></React.Suspense>
+                )}
                 <main className="flex-grow relative">
                     {children}
                 </main>

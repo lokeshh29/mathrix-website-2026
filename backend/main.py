@@ -1,10 +1,7 @@
-import asyncio
 import datetime
-import logging
 import uuid
 from contextlib import asynccontextmanager
 
-from typing import List, Optional
 import json
 import random
 
@@ -17,7 +14,6 @@ load_dotenv()
 from fastapi.middleware.cors import CORSMiddleware
 import accounts
 import enrollments
-import payments
 from accounts import demo, admin
 from utils.db_service import MongoDBService
 
@@ -25,31 +21,12 @@ from utils.db_service import MongoDBService
 @asynccontextmanager
 async def lifespan(app):
     accounts.setup()
-    stop = asyncio.Event()
-
-    async def worker():
-        while not stop.is_set():
-            try:
-                await asyncio.to_thread(payments.recover)
-            except Exception:
-                logging.exception("Payment recovery unavailable")
-            try:
-                await asyncio.wait_for(stop.wait(), timeout=15)
-            except asyncio.TimeoutError:
-                pass
-
-    task = asyncio.create_task(worker()) if accounts.mode != "disabled" else None
-    try:
-        yield
-    finally:
-        stop.set()
-        if task:
-            await task
+    yield
 
 
 app = FastAPI(title="Mathrix API", lifespan=lifespan)
 if accounts.mode != "disabled":
-    for module in (accounts, enrollments, payments):
+    for module in (accounts, enrollments):
         app.include_router(module.router)
 else:
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT"])
@@ -174,12 +151,11 @@ TIME_SLOTS = {
 }
 
 
-def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
+def _validate_bulk(attendees_list: list) -> None:
     if not attendees_list:
         raise HTTPException(status_code=400, detail="At least one attendee is required.")
 
     event_counts = {}
-    total_inr = 0
 
     for idx, attendee in enumerate(attendees_list):
         events = attendee.get("events", []) or []
@@ -201,12 +177,6 @@ def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
         for ev in events:
             event_counts[ev] = event_counts.get(ev, 0) + 1
 
-        is_ceg = college_type == "ceg" or "ceg" in (attendee.get("college") or "").lower()
-        if events:
-            total_inr += 60 if is_ceg else 150
-        if workshops:
-            total_inr += 150
-
     for event_name, limit in EVENT_LIMITS.items():
         if event_counts.get(event_name, 0) > limit:
             raise HTTPException(
@@ -214,70 +184,15 @@ def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
                 detail=f"Event '{event_name}' allows maximum {limit} participants per team. You selected {event_counts.get(event_name, 0)}.",
             )
 
-    return total_inr * 100  # paise
-
-
-class BulkOrderRequest(BaseModel):
-    registrations: list
-    collegeType: str = "other"
-
-
-@app.post("/register/bulk/order")
-async def create_bulk_razorpay_order(payload: BulkOrderRequest):
-    amount_paise = _validate_and_price_bulk(payload.registrations, payload.collegeType)
-    if amount_paise == 0:
-        return {"mode": "free", "amount": 0}
-
-    if demo or payments.gateway is None:
-        return {
-            "mode": "demo",
-            "amount": amount_paise,
-            "currency": "INR",
-            "eventName": "Mathrix'27 Registration",
-        }
-
-    receipt_id = f"mx27_{uuid.uuid4().hex[:16]}"
-    order = payments.gateway.order.create(
-        {"amount": amount_paise, "currency": "INR", "receipt": receipt_id},
-        timeout=12,
-    )
-    return {
-        "mode": accounts.mode,
-        "keyId": payments.key,
-        "orderId": order["id"],
-        "amount": amount_paise,
-        "currency": "INR",
-        "eventName": "Mathrix'27 Registration",
-    }
-
-
 @app.post("/register/bulk")
 async def register_bulk(
     registrations: str = Form(...),
-    collegeType: str = Form("other"),
-    razorpay_order_id: Optional[str] = Form(None),
-    razorpay_payment_id: Optional[str] = Form(None),
-    razorpay_signature: Optional[str] = Form(None),
 ):
     attendees_list = json.loads(registrations)
     if not isinstance(attendees_list, list):
         raise HTTPException(status_code=400, detail="Invalid registrations format")
 
-    amount_paise = _validate_and_price_bulk(attendees_list, collegeType)
-
-    if amount_paise > 0 and not demo and payments.gateway is not None:
-        if not (razorpay_order_id and razorpay_payment_id and razorpay_signature):
-            raise HTTPException(status_code=400, detail="Payment verification details are required.")
-        try:
-            payments.gateway.utility.verify_payment_signature(
-                {
-                    "razorpay_order_id": razorpay_order_id,
-                    "razorpay_payment_id": razorpay_payment_id,
-                    "razorpay_signature": razorpay_signature,
-                }
-            )
-        except Exception:
-            raise HTTPException(status_code=400, detail="Invalid Razorpay payment signature.")
+    _validate_bulk(attendees_list)
 
     timestamp = datetime.datetime.now().isoformat()
     group_id = str(uuid.uuid4())
@@ -286,7 +201,6 @@ async def register_bulk(
 
     for attendee in attendees_list:
         mathrix_id = str(random.randint(100000, 999999))
-        txn_id = razorpay_payment_id or (f"FREE-{mathrix_id}" if amount_paise == 0 else f"DEMO-{mathrix_id}")
         data = {
             "fullName": attendee.get("fullName"),
             "email": attendee.get("email"),
@@ -296,8 +210,7 @@ async def register_bulk(
             "specialization": attendee.get("specialization"),
             "year": attendee.get("year"),
             "foodPreference": attendee.get("foodPreference", ""),
-            "transactionId": txn_id,
-            "razorpayOrderId": razorpay_order_id or "",
+            "transactionId": f"REG-{mathrix_id}",
             "events": attendee.get("events", []),
             "workshops": attendee.get("workshops", []),
             "screenshotUrl": "",

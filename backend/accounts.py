@@ -17,9 +17,10 @@ from pymongo.errors import DuplicateKeyError
 
 from utils.db_service import get_mongo_client
 
-mode = os.getenv("PAYMENT_MODE", "disabled")
+# Keep existing deployments on their configured database and demo mode.
+mode = os.getenv("REGISTRATION_MODE", os.getenv("PAYMENT_MODE", "disabled"))
 if mode not in {"disabled", "demo", "test", "live"}:
-    raise RuntimeError("Invalid PAYMENT_MODE")
+    raise RuntimeError("Invalid REGISTRATION_MODE")
 demo = mode == "demo"
 if demo:
     import mongomock
@@ -48,12 +49,9 @@ def setup():
     if mode == "disabled":
         return
     if not demo:
-        for name in ["MONGO_URI", "SMTP_HOST", "SMTP_FROM", "ADMIN_SECRET",
-                     "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET"]:
+        for name in ["MONGO_URI", "SMTP_HOST", "SMTP_FROM", "ADMIN_SECRET"]:
             if not os.getenv(name):
                 raise RuntimeError(f"Missing {name}")
-        if not os.getenv("RAZORPAY_KEY_ID", "").startswith(f"rzp_{mode}_"):
-            raise RuntimeError("Razorpay key does not match PAYMENT_MODE")
         hello = db.client.admin.command("hello")
         if not (hello.get("setName") or hello.get("msg") == "isdbgrid"):
             raise RuntimeError("Enrollment requires MongoDB transactions")
@@ -61,10 +59,7 @@ def setup():
             [("eventId", 1), ("members", 1)], unique=True,
             partialFilterExpression={"active": True})
     db.students.create_index("email", unique=True)
-    db.orders.create_index("orderId", sparse=True, unique=True)
-    db.orders.create_index("enrollmentId", unique=True)
     db.enrollments.create_index("members")
-    db.payments.create_index("orderId")
     db.sessions.create_index("expires", expireAfterSeconds=0)
     db.codes.create_index("expires", expireAfterSeconds=0)
     db.limits.create_index("expires", expireAfterSeconds=0)

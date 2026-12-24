@@ -36,26 +36,3 @@ export async function download(entry, kind) {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 10000)
 }
-
-export async function openCheckout(order, student) {
-  if (!window.Razorpay) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-      script.onload = resolve
-      script.onerror = () => reject(new Error('Checkout could not load. Check your connection and retry.'))
-      document.head.appendChild(script)
-    })
-  }
-  return new Promise(resolve => {
-    const checkout = new window.Razorpay({
-      key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-      name: 'Mathrix', description: order.eventName,
-      prefill: {name: student.fullName, email: student.email, contact: student.phone},
-      theme: {color: '#394a24'},
-      handler: resolve,
-      modal: {ondismiss: () => resolve(null)},
-    })
-    checkout.open()
-  })
-}

@@ -1,7 +1,7 @@
 import PageArt from '../components/PageArt';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { api, money } from '../checkout';
+import { api, money } from '../api';
 import './enrollment.css';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, X, Info, Users, Trophy, FileText, CheckCircle, Lightbulb, Phone, Bot, ArrowRight, Sparkles } from 'lucide-react';

@@ -1,5 +1,5 @@
-import PaymentAdmin from './PaymentAdmin';
-import { apiBase } from '../checkout';
+import EnrollmentAdmin from './EnrollmentAdmin';
+import { apiBase } from '../api';
 import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
 import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
@@ -358,7 +358,7 @@ const Admin = () => {
                 </div>
             )}
 
-            <button className="btn btn-outline mb-4" onClick={() => setActiveTab("payments")}>Event payments</button>
+            <button className="btn btn-outline mb-4" onClick={() => setActiveTab("enrollments")}>Event enrollments</button>
             <div className="flex flex-wrap gap-3 mb-8 border-b border-white/10 pb-4">
                 <button
                     onClick={() => setActiveTab('registrations')}
@@ -374,7 +374,7 @@ const Admin = () => {
                 </button>
             </div>
 
-            {activeTab === "payments" ? <PaymentAdmin password={password}/> : activeTab === 'messages' ? (
+            {activeTab === "enrollments" ? <EnrollmentAdmin password={password}/> : activeTab === 'messages' ? (
                 <div>
                     <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
                         <h1 className="text-3xl font-bold text-white">Contact Messages <span className="text-pink-400 text-lg tracking-normal ml-2">({messages.length})</span></h1>
