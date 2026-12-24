@@ -96,8 +96,9 @@ function startMotion(scroller) {
   }
 }
 
-export default function MotionProvider({ children, scroller }) {
+export default function MotionProvider({ children, scroller, nativeScroll }) {
   useLayoutEffect(() => {
+    if (nativeScroll) return
     const preference = matchMedia('(prefers-reduced-motion: reduce)')
     let dispose
     function update() {
@@ -110,6 +111,6 @@ export default function MotionProvider({ children, scroller }) {
       preference.removeEventListener('change', update)
       dispose?.()
     }
-  }, [scroller])
+  }, [scroller, nativeScroll])
   return children
 }

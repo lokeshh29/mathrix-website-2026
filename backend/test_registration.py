@@ -2,6 +2,8 @@
 import os
 import unittest
 import json
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 os.environ.update(REGISTRATION_MODE="demo", ADMIN_SECRET="test-only")
 from fastapi.testclient import TestClient
@@ -37,15 +39,88 @@ class RegistrationTests(unittest.TestCase):
     def draft(self, event="sql", **kwargs):
         return self.post("enrollments", dict(eventId=event, **kwargs))["_id"]
 
+    def bulk(self, people, ref="AB12345678", college="other"):
+        return self.client.post("/register/bulk", data={
+            "registrations": json.dumps(people), "transactionId": ref, "collegeType": college,
+        })
+
+    def attendee(self, name="Alice"):
+        return dict(fullName=name, email=name.lower()+"@example.com", phone="1234567890",
+                    college="CEG, Anna University", year="1", course="BE", specialization="CS",
+                    foodPreference="Veg", events=["SQL – Query Quest"])
+
+    def test_food_preference_only_required_for_other_colleges(self):
+        attendee = self.attendee()
+        del attendee["foodPreference"]
+        self.assertEqual(self.bulk([attendee], college="other").status_code, 400)
+        result = self.bulk([attendee], college="ceg")
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(result.json()["amountDue"], 50)
+
+    def test_payment_quote(self):
+        alice = self.attendee()
+        bob = self.attendee("Bob")
+        bob["workshops"] = ["Agentic AI Workshop"]
+
+        def quote(people, college="other"):
+            return self.client.post("/register/bulk/quote", data={
+                "registrations": json.dumps(people), "collegeType": college,
+            }).json()
+
+        self.assertEqual(quote([alice], "ceg"), {"amountDue": 50, "demo": True})
+        with patch.object(accounts, "mode", "live"), patch("main.registration_groups"):
+            for people, college, total in [
+                ([alice], "ceg", 50), ([dict(bob, events=[])], "ceg", 100),
+                ([dict(bob, events=[])], "other", 100), ([bob], "other", 250),
+                ([alice], "other", 150), ([bob], "ceg", 150),
+                ([alice, bob], "ceg", 200), ([alice, bob], "other", 400),
+            ]:
+                result = quote(people, college)
+                self.assertEqual(result["amountDue"], total)
+                uri = urlsplit(result["uri"])
+                self.assertEqual((uri.scheme, uri.netloc), ("upi", "pay"))
+                params = parse_qs(uri.query)
+                self.assertEqual(params["pa"], ["10496975761@sbi"])
+                self.assertEqual(params["pn"], ["MATHEMATICS COLLOQUIUM"])
+                self.assertEqual(params["am"], [f"{total}.00"])
+                self.assertEqual(params["cu"], ["INR"])
+                self.assertTrue(result["qr"].startswith("data:image/png;base64,"))
+        self.assertEqual(db.registration_groups.count_documents({}), 0)
+
     def test_bulk_registration(self):
-        attendee = dict(fullName="Alice", email="alice@example.com", events=["Math Quiz"])
-        response = self.client.post("/register/bulk", data={"registrations": json.dumps([attendee])})
-        self.assertEqual(response.status_code, 200, response.text)
-        mid = response.json()["ids"][0]
-        self.assertEqual(db.registrations.find_one({"mathrixId": mid})["events"], attendee["events"])
-        attendee["events"].append("Brain to Byte")
-        response = self.client.post("/register/bulk", data={"registrations": json.dumps([attendee])})
-        self.assertEqual(response.status_code, 400)
+        attendee = self.attendee()
+        for ref in ("", "  ", "123", "ABCD 123"):
+            self.assertEqual(self.bulk([attendee], ref).status_code, 400)
+        attendee["events"].append("Potpourri")
+        self.assertEqual(self.bulk([attendee]).status_code, 400)
+        self.assertEqual(db.registration_groups.count_documents({}), 0)
+        attendee["events"].pop()
+        result = self.bulk([attendee])
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(result.json()["amountDue"], 150)
+        self.assertEqual(result.json()["status"], "pending")
+        self.assertEqual(self.bulk([attendee], "  ab12345678 ").status_code, 409)
+        self.assertEqual(db.registration_groups.count_documents({}), 1)
+
+    def test_group_payment_review(self):
+        people = [self.attendee(), self.attendee("Bob")]
+        people[0]["workshops"] = ["Agentic AI Workshop"]
+        result = self.bulk(people, college="ceg").json()
+        self.assertEqual(result["amountDue"], 200)
+        admin = {"X-Admin-Secret": "test-only"}
+        rows = self.client.get("/registrations", headers=admin).json()["registrations"]
+        self.assertEqual([row["mathrixId"] for row in rows], result["ids"])
+        self.assertEqual({row["transactionId"] for row in rows}, {"AB12345678"})
+        self.assertEqual({row["paymentStatus"] for row in rows}, {"pending"})
+        path = "/registration-groups/" + rows[0]["groupId"]
+        self.assertEqual(self.client.put(path + "/verify").status_code, 401)
+        self.assertEqual(self.client.put(path + "/verify", headers=admin).status_code, 200)
+        self.assertEqual(self.client.put(path + "/verify", headers=admin).status_code, 409)
+        self.assertEqual(self.client.delete(path + "/" + result["ids"][0], headers=admin).status_code, 200)
+        rows = self.client.get("/registrations", headers=admin).json()["registrations"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["fullName"], "Bob")
+        self.assertEqual(rows[0]["paymentStatus"], "verified")
 
     def test_confirmation_and_documents(self):
         eid = self.draft()

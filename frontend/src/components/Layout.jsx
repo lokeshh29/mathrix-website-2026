@@ -8,20 +8,22 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 const RelayBeam = React.lazy(() => import('./RelayBeam'));
 
 const Layout = ({ children }) => {
-    const { pathname } = useLocation();
+    const { pathname, key } = useLocation();
     const scroller = React.useRef(null);
     const navigation = useNavigationType();
     React.useLayoutEffect(() => {
-        if (navigation === "PUSH") window.scrollTo({ top: 0, behavior: "instant" });
-    }, [navigation, pathname]);
+        // Clicking Home again replaces the current history entry with a new key.
+        if (navigation === "PUSH" || (navigation === "REPLACE" && pathname === "/")) {
+            if (scroller.current) scroller.current.scrollTo(0, { immediate: true });
+            else window.scrollTo({ top: 0, behavior: "instant" });
+        }
+    }, [navigation, pathname, key]);
     return (
-        <MotionProvider scroller={scroller}>
+        <MotionProvider scroller={scroller} nativeScroll={/^\/(events|members|schedule|register)\/?$/i.test(pathname)}>
             <div className="min-h-screen flex flex-col relative" data-home={pathname === "/"} data-page={pathname.slice(1).toLowerCase().split("/")[0]}>
                 <Navbar scroller={scroller} />
-                {pathname !== '/gallery' && (
-                    <React.Suspense fallback={null}><RelayBeam /></React.Suspense>
-                )}
                 <main className="flex-grow relative">
+                    <React.Suspense fallback={null}><RelayBeam /></React.Suspense>
                     {children}
                 </main>
                 <footer className="glass border-t border-white/10 py-8 mt-20">

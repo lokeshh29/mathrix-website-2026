@@ -49,14 +49,18 @@ const vertexShader = `
     pos.x += uPointer.x * (0.45 + 0.25 * sin(t * 3.14159));
     pos.y -= uPointer.y * 0.35;
 
+    // Keep the ribbon in view on portrait screens without shrinking the dots.
+    float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
+    pos.x *= min(1.0, aspect / 1.4);
+
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
 
     float depth = max(1.0, -mvPos.z);
     gl_PointSize = clamp(aSize * uPixelRatio * (11.5 / depth), 1.0, 5.5);
 
-    float edgeFade = smoothstep(0.0, 0.12, t) * smoothstep(1.0, 0.88, t);
-    float depthFade = smoothstep(14.0, 3.0, depth);
+    float edgeFade = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.88, 1.0, t));
+    float depthFade = 1.0 - smoothstep(3.0, 14.0, depth);
     vAlpha = edgeFade * depthFade * (0.32 + 0.45 * aMix);
     vMix = aMix;
   }
@@ -71,10 +75,10 @@ const fragmentShader = `
     float d = length(uv) * 2.0;
     if (d > 1.0) discard;
     float glow = pow(1.0 - d, 1.85);
-    vec3 olive = vec3(0.286, 0.208, 0.122);    // #49351F warm brown glow
-    vec3 lime = vec3(0.651, 0.851, 0.212);     // #A6D936 neon lime
-    vec3 softLime = vec3(0.769, 0.910, 0.459); // #C4E875 secondary lime
-    vec3 col = vMix > 0.6 ? mix(lime, softLime, (vMix - 0.6) * 2.5) : mix(olive, lime, vMix / 0.6);
+    vec3 forest = vec3(0.09, 0.18, 0.15);    // #172e26 forest glow
+    vec3 emerald = vec3(0.573, 0.78, 0.667);     // #92c7aa sage
+    vec3 mint = vec3(0.753, 0.855, 0.796); // #c0dacb secondary emerald
+    vec3 col = vMix > 0.6 ? mix(emerald, mint, (vMix - 0.6) * 2.5) : mix(forest, emerald, vMix / 0.6);
     gl_FragColor = vec4(col, glow * vAlpha);
   }
 `;
@@ -85,10 +89,9 @@ export default function RelayBeam() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const compact = window.innerWidth < 768;
-    const COUNT = compact ? 14000 : 36000;
+    const COUNT = 36000;
 
     let renderer;
     try {
@@ -152,18 +155,21 @@ export default function RelayBeam() {
     points.frustumCulled = false;
     scene.add(points);
 
+    let frameInterval;
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5);
+      const compact = w < 768;
+      // Bound the cost of the full-screen transparent layer on high-DPI displays.
+      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5, Math.sqrt(2000000 / (w * h)));
+      geometry.setDrawRange(0, compact ? 14000 : COUNT);
+      frameInterval = 1000 / (compact ? 20 : 30);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       uniforms.uPixelRatio.value = dpr;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
-    resize();
-
     let targetScroll = 0;
     let currentScroll = 0;
     const onScroll = () => {
@@ -175,6 +181,7 @@ export default function RelayBeam() {
       targetPointer.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
 
+    resize();
     onScroll();
     currentScroll = targetScroll;
 
@@ -183,7 +190,7 @@ export default function RelayBeam() {
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       // Leave frame budget for scrolling and foreground animations.
-      if (now - last < 1000 / 30 - 1) return;
+      if (now - last < frameInterval - 1) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       uniforms.uTime.value += dt;
@@ -193,15 +200,39 @@ export default function RelayBeam() {
       pointer.y += (targetPointer.y - pointer.y) * (1 - Math.pow(0.94, dt * 60));
       renderer.render(scene, camera);
     };
-    raf = requestAnimationFrame(tick);
-
-    window.addEventListener('resize', resize, { passive: true });
+    // A focused form or open modal keeps the last frame, without a render loop.
+    const updatePlayback = () => {
+      cancelAnimationFrame(raf);
+      canvas.hidden = reduced.matches;
+      if (document.hidden || reduced.matches ||
+          document.activeElement?.matches('input, textarea, select, [contenteditable="true"]') ||
+          document.querySelector('dialog[open]')) return;
+      last = performance.now() - frameInterval;
+      raf = requestAnimationFrame(tick);
+    };
+    const onResize = () => {
+      resize();
+      onScroll();
+      updatePlayback();
+    };
+    updatePlayback();
+    reduced.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+    document.addEventListener('focusin', updatePlayback);
+    document.addEventListener('focusout', updatePlayback);
+    document.addEventListener('toggle', updatePlayback, true);
+    window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
+      reduced.removeEventListener('change', updatePlayback);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      document.removeEventListener('focusin', updatePlayback);
+      document.removeEventListener('focusout', updatePlayback);
+      document.removeEventListener('toggle', updatePlayback, true);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);
       geometry.dispose();

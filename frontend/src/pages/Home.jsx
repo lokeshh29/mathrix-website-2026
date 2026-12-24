@@ -1,6 +1,7 @@
 import Programme from '../components/Programme';
 import GallerySection from '../components/GallerySection';
 import EventArt from '../components/EventArt';
+import { workshopFee } from '../fees';
 import { eventList } from '../programme';
 import { Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -15,7 +16,7 @@ const Home = () => {
             {/* About Section */}
             <section className="container about">
                 <div className="story relative">
-                    
+
                     <div className="relative z-10 flex flex-col lg:flex-row items-center gap-10">
                         <div className="w-full lg:w-1/2">
                             <h2 data-reveal className="text-4xl font-bold mb-2">About Mathrix</h2>
@@ -40,23 +41,20 @@ const Home = () => {
                                             <div className="text-xs text-gray-500 ml-2 font-mono">user@mathrix:~/events</div>
                                         </div>
 
-                                        {/* Terminal Content */}
                                         <div className="font-mono text-sm space-y-2">
                                             <div className="flex items-center gap-2 text-green-400">
-                                                <span>➜</span>
-                                                <span className="text-pink-400">mathrix</span>
-                                                <span className="text-white">init --force</span>
+                                                <span aria-hidden="true">➜</span>
+                                                <span className="terminal-line">mathrix <span className="text-white">agenda</span></span>
                                             </div>
                                             <div className="output text-gray-300 pl-4">
-                                                <div className="">Loading modules...</div>
-                                                <div className="text-blue-400">Importing AI_Models...</div>
-                                                <div className="text-purple-400">Compiling logic...</div>
-                                                <div className="text-green-400 font-bold mt-2">Success! System Online.</div>
+                                                <div className="terminal-line">23 Jan 2027</div>
+                                                <div className="terminal-line">Agentic AI Workshop · ₹{workshopFee}</div>
+                                                <div className="terminal-line mt-2">05 Feb 2027</div>
+                                                <div className="terminal-line">{eventList.length} competitions</div>
                                             </div>
-                                            <div className="flex items-center gap-2 text-green-400">
-                                                <span>➜</span>
-                                                <span className="w-2 h-4 bg-gray-400 block" />
-                                            </div>
+                                            <Link to="/events" className="inline-flex text-green-400 hover:underline">
+                                                <span className="terminal-line"><span aria-hidden="true">➜</span> View full schedule</span>
+                                            </Link>
                                         </div>
                                     </div>
                                 </div>
@@ -106,7 +104,7 @@ const Home = () => {
                 </div>}
             </Programme>
 
-            <GallerySection />
+            <GallerySection preview />
 
         </div >
     );

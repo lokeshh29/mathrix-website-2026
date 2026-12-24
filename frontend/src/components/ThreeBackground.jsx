@@ -17,7 +17,6 @@ function direct(track) {
   const drawing = createProjection(stage.querySelector('.projection'))
   const layers = [...stage.querySelectorAll('[data-shot]')]
   const orbits = createOrbits(stage)
-  const fallback = stage.querySelector('.poster')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let frame, world, loading, visible = false, disposed = false
   let previousFrame=-1
@@ -54,10 +53,7 @@ function direct(track) {
     layers.forEach((layer,i) => {
       layer.inert = Math.abs(p-i) > .5
     })
-    if(!world){
-      fallback.style.opacity = clamp(1-p*1.55)
-      fallback.style.transform = 'rotate('+p*105+'deg) scale('+(1+.23*Math.sin(p*Math.PI))+')'
-    }
+
   }
 
   function render(now) {
@@ -70,7 +66,7 @@ function direct(track) {
     x+=(dx-x)*.08
     y+=(dy-y)*.08
     orbits.draw(controls.position,time,x,y)
-    drawing.draw(controls.position,time,x,y,!world)
+    drawing.draw(controls.position,time,x,y)
     world?.draw(controls.position,time,x,y)
     previousFrame=controls.position
     if(canvas.style.opacity!=='1') canvas.style.opacity=1
@@ -120,6 +116,7 @@ function direct(track) {
     scroll()
   })
   resize.observe(stage)
+  resize.observe(stage.querySelector('.opening'))
   window.addEventListener('scroll',scroll,{passive:true})
   stage.addEventListener('pointermove',pointer)
   document.addEventListener('visibilitychange',update)
@@ -129,6 +126,7 @@ function direct(track) {
     disposed=true
     cancelAnimationFrame(frame)
     if(intro) intro.revert()
+    drawing.dispose()
     orbits.dispose()
     film.revert()
     observer.disconnect()
@@ -142,17 +140,6 @@ function direct(track) {
   }
 }
 
-function VectorLoop(){
-  return (
-    <svg className="poster" viewBox="-150 -150 300 300" fill="none" aria-hidden="true">
-      {Array.from({length:72},(_,i)=>{
-        const t=i*Math.PI/36
-        return <ellipse key={i} rx="38" ry="27" cx={94+10*Math.cos(t*3)} transform={'rotate('+i*5+')'} stroke={i<36?'#e5a93c':'#d8c8ab'} />
-      })}
-    </svg>
-  )
-}
-
 export default function ThreeBackground(){
   const track = useRef(null)
   useLayoutEffect(()=>direct(track.current),[])
@@ -160,12 +147,12 @@ export default function ThreeBackground(){
     <section className="sequence" ref={track}>
       <div className="stage">
         <div className="world" aria-hidden="true">
-          <VectorLoop />
           <canvas />
           <canvas className="projection" />
           <Orbits />
         </div>
         <div className="opening shot" data-shot="">
+          <div className="logo-slot"><img className="poster" src="/symbol.webp" alt="" /></div>
           <h1>MATHRIX<span>'27</span></h1>
           <h2>Technical Symposium</h2>
           <p className="opening-date">February 5, 2027</p>

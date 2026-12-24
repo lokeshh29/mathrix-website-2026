@@ -1,5 +1,5 @@
 ﻿import { useLayoutEffect, useRef } from 'react'
-import { animate, createTimeline, stagger } from 'animejs'
+import { animate, createTimeline, steps } from 'animejs'
 
 const clamp = n => Math.max(0,Math.min(1,n))
 
@@ -8,10 +8,25 @@ function bindScroll(root) {
   const tape = root.querySelector('.tape')
   const story = root.previousElementSibling
   const terminal = story.querySelector('.console')
-  const lines = terminal.querySelectorAll('.output > div')
+  terminal.classList.add('animate-agenda')
+  const typing = createTimeline({
+    autoplay: false,
+    onComplete: () => terminal.classList.add('agenda-complete'),
+  })
+  terminal.querySelectorAll('.terminal-line').forEach((line, index) => {
+    const length = line.textContent.length
+    typing.add(line, {
+      '--typed': ['0%', '100%'],
+      duration: length * (index === 0 ? 65 : 26),
+      delay: index === 0 ? 0 : 135,
+      ease: steps(length),
+      onBegin: () => line.classList.add('typing'),
+      onComplete: () => line.classList.remove('typing'),
+    })
+  })
+  let started = false
   const run = createTimeline({autoplay:false,defaults:{ease:'linear'}})
   run.add(terminal, { rotateY:[-32,0],rotateX:[16,0],scale:[.8,1],opacity:[0,1], duration:430 },0)
-    .add(lines,{ opacity:[0,1],x:[12,0],duration:80,delay:stagger(100) },305)
     .add(story.querySelectorAll('code'),{rotate:[-20,12],y:[28,-45],duration:1000},0)
   let travel, scrub, visible = true
   const pause = 110
@@ -20,7 +35,12 @@ function bindScroll(root) {
     if(!visible) return
     const view = window.innerHeight
     const rect = terminal.parentElement.getBoundingClientRect()
-    run.seek(1000*clamp((view-rect.top)/(view*.62)))
+    const progress = clamp((view-rect.top)/(view*.62))
+    run.seek(1000*progress)
+    if (!started && progress >= .43 && rect.bottom > 0) {
+      started = true
+      typing.play()
+    }
     if(scrub) {
       const progress=clamp((-root.getBoundingClientRect().top-pause)/travel)
       scrub.seek(progress*1000)
@@ -70,6 +90,9 @@ function bindScroll(root) {
     window.removeEventListener('scroll',render)
     root.removeEventListener('focusin',focus)
     scrub?.revert()
+    typing.revert()
+    terminal.classList.remove('animate-agenda', 'agenda-complete')
+    terminal.querySelector('.typing')?.classList.remove('typing')
     run.revert()
     root.classList.remove('gallery')
     root.style.removeProperty('--travel')
