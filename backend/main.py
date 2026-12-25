@@ -86,9 +86,9 @@ def get_all_registrations(authorized=Depends(admin)):
     groups = local_store.groups() if local else registration_groups().find({}, {"_id": 0})
     for group in groups:
         group.pop("_id", None)
-        people = group.pop("attendees")
+        people = group.pop("attendees", None) or []
         registrations.extend({**group, **person} for person in people)
-    registrations.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
+    registrations.sort(key=lambda x: str(x.get("timestamp") or ""), reverse=True)
     return {"registrations": registrations}
 
 
