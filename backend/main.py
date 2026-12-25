@@ -274,8 +274,8 @@ PAYEE = "MATHEMATICS COLLOQUIUM"
 
 def payment_request(total: int):
     params = {
-        "pa": UPI_ID, "pn": PAYEE, "mc": "8220", "cu": "INR",
-        "am": f"{total}.00", "tn": "Mathrix 2027", "tr": "MX27" + uuid.uuid4().hex[:20],
+        "pa": UPI_ID, "pn": PAYEE, "cu": "INR",
+        "am": f"{total}.00", "tn": "Mathrix 2027",
     }
     uri = "upi://pay?" + urlencode(params, quote_via=quote)
     buffer = io.BytesIO()

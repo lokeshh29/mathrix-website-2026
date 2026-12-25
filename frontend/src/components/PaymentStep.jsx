@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { apiBase } from '../api'
+import qrCode from '../assets/qr_code.jpeg'
 
 function registrationForm(attendees, collegeType) {
   const form = new FormData()
@@ -78,8 +79,8 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
         {quote && <div className="signup-pay-grid">
           {quote.demo ? <p>Demo only. Use 012345678901 as the UPI Reference Number.</p> :
             <div className="signup-qr">
-              <img src={quote.qr} width="244" height="244" alt={`UPI QR for ₹${total} to ${quote.payee}`}/>
-              <a className="signup-action" href={quote.uri}>Open UPI app</a>
+              <img src={qrCode} width="244" height="244" alt={`UPI QR for ₹${total} to ${quote.payee}`}/>
+              <p className="text-sm font-semibold text-[#C4E875] mt-2">Scan &amp; enter ₹{total}</p>
             </div>}
           <div className="signup-reference">
             {!quote.demo && <>

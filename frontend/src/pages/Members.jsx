@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { Search } from 'lucide-react';
 import EditionTitle from '../components/EditionTitle';
 
 const team = [
@@ -86,27 +84,13 @@ const team = [
 ];
 
 export default function Members() {
-    const [query, setQuery] = useState('');
-    const term = query.trim().toLowerCase();
-    const sections = team.map(({ title, members }) => ({
-        title,
-        members: members.filter(({ name, names, role }) =>
-            [title, role, ...(names || [name])].join(' ').toLowerCase().includes(term))
-    })).filter(section => section.members.length);
-
     return (
         <div className="container members-book">
-            <EditionTitle tools={
-                <label className="member-search">
-                    <Search size={18} aria-hidden="true" />
-                    <input type="search" value={query} onChange={e => setQuery(e.target.value)}
-                        placeholder="Search by name or role" aria-label="Search by name or role" />
-                </label>
-            }>
+            <EditionTitle>
                 Meet the <em>team</em>
             </EditionTitle>
             <div className="roster">
-                {sections.map(({ title, members }) => (
+                {team.map(({ title, members }) => (
                     <section key={title}>
                         <h2>{title}</h2>
                         <ul>
@@ -119,7 +103,6 @@ export default function Members() {
                         </ul>
                     </section>
                 ))}
-                {!sections.length && <p role="status">No matches. Try a different name or role.</p>}
             </div>
         </div>
     );
