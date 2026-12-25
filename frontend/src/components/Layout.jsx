@@ -1,3 +1,4 @@
+import { useChangeMotion } from './useChangeMotion'
 import React from 'react';
 import { Instagram, Linkedin } from 'lucide-react';
 import Navbar from './Navbar';
@@ -9,6 +10,7 @@ const RelayBeam = React.lazy(() => import('./RelayBeam'));
 
 const Layout = ({ children }) => {
     const { pathname, key } = useLocation();
+    const page = useChangeMotion(pathname, { distance: 0 });
     const scroller = React.useRef(null);
     const navigation = useNavigationType();
     React.useLayoutEffect(() => {
@@ -22,13 +24,13 @@ const Layout = ({ children }) => {
         <MotionProvider scroller={scroller} nativeScroll={/^\/(events|members|schedule|register)\/?$/i.test(pathname)}>
             <div className="min-h-screen flex flex-col relative" data-home={pathname === "/"} data-page={pathname.slice(1).toLowerCase().split("/")[0]}>
                 <Navbar scroller={scroller} />
-                <main className="flex-grow relative">
+                <main ref={page} className="flex-grow relative">
                     <React.Suspense fallback={null}><RelayBeam /></React.Suspense>
                     {children}
                 </main>
                 <footer className="glass border-t border-white/10 py-8 mt-20">
                     <div className="container mx-auto px-4 text-center text-gray-400">
-                        <p>© 2027 Mathrix. All rights reserved.</p>
+                        <p>Â© 2027 Mathrix. All rights reserved.</p>
                         <div className="flex justify-center gap-6 mt-4">
                             <a href="https://www.instagram.com/mathrix_official/" target="_blank" rel="noopener noreferrer" className="hover:text-pink-400" aria-label="Instagram">
                                 <Instagram size={24} />

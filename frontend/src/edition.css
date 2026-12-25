@@ -362,19 +362,18 @@ dialog::backdrop { background:#020805e8 }
   .roster li p { font-size: 15px }
 }
 
-.registration-body {
-  max-width: 960px;
-  margin-inline: auto;
-  padding-top: clamp(22px, 3vw, 38px);
-  border-top: 1px solid var(--line-strong);
+.sliding-tabs { isolation:isolate }
+.sliding-tabs button[aria-pressed=true] { position:relative; background:transparent }
+.sliding-tabs button[aria-pressed=true]::before,
+.signup-people button[aria-pressed=true]::before {
+  content:'';
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:var(--tab-width,100%);
+  transform:translateX(var(--tab-offset,0px));
+  pointer-events:none;
+  background:#b9e3c9;
 }
-.registration .edition-title { max-width: 960px; margin-inline: auto }
-.registration-panel, .registration-guide {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: clamp(16px, 3vw, 32px);
-}
-.registration-guide { background: var(--bg-2) }
-.registration-panel h3, .registration-guide h4 { letter-spacing: -.01em }
-.registration-panel input, .registration-panel select { font-size: 16px }
+.sliding-tabs button[aria-pressed=true]::before { height:100%;border-radius:inherit;z-index:-1 }
+.signup-people button[aria-pressed=true]::before { height:2px;bottom:-2px }

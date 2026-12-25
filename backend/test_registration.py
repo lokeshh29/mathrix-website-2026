@@ -1,6 +1,8 @@
 """Run in a fresh process with python -m unittest test_registration."""
 import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import json
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -39,7 +41,7 @@ class RegistrationTests(unittest.TestCase):
     def draft(self, event="sql", **kwargs):
         return self.post("enrollments", dict(eventId=event, **kwargs))["_id"]
 
-    def bulk(self, people, ref="AB12345678", college="other"):
+    def bulk(self, people, ref="012345678901", college="other"):
         return self.client.post("/register/bulk", data={
             "registrations": json.dumps(people), "transactionId": ref, "collegeType": college,
         })
@@ -87,9 +89,18 @@ class RegistrationTests(unittest.TestCase):
                 self.assertTrue(result["qr"].startswith("data:image/png;base64,"))
         self.assertEqual(db.registration_groups.count_documents({}), 0)
 
+    def test_quote_from_local_frontend_ports(self):
+        people = [dict(self.attendee(name), events=["Brain to Byte"]) for name in ("Alice", "Bob")]
+        for origin in ("http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5174"):
+            response = self.client.post("/register/bulk/quote", headers={"Origin": origin},
+                                        data={"registrations": json.dumps(people), "collegeType": "other"})
+            self.assertEqual(response.headers.get("access-control-allow-origin"), origin)
+            self.assertEqual(response.json()["amountDue"], 300)
+        self.assertEqual(db.registration_groups.count_documents({}), 0)
+
     def test_bulk_registration(self):
         attendee = self.attendee()
-        for ref in ("", "  ", "123", "ABCD 123"):
+        for ref in ("", "  ", "123", "12345678901", "1234567890123", "A12345678901", "123456-89012", "１２３４５６７８９０１２"):
             self.assertEqual(self.bulk([attendee], ref).status_code, 400)
         attendee["events"].append("Potpourri")
         self.assertEqual(self.bulk([attendee]).status_code, 400)
@@ -99,10 +110,27 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(result.status_code, 200, result.text)
         self.assertEqual(result.json()["amountDue"], 150)
         self.assertEqual(result.json()["status"], "pending")
-        self.assertEqual(self.bulk([attendee], "  ab12345678 ").status_code, 409)
+        self.assertEqual(self.bulk([attendee], "  012345678901 ").status_code, 409)
         self.assertEqual(db.registration_groups.count_documents({}), 1)
 
+    def test_local_payment_review(self):
+        with TemporaryDirectory() as directory, patch("main.local", True), \
+                patch.object(accounts, "mode", "disabled"), \
+                patch("main.local_store.DB_PATH", Path(directory) / "test.db"):
+            attendee = self.attendee()
+            del attendee["foodPreference"]
+            quote = self.client.post("/register/bulk/quote", data={
+                "registrations": json.dumps([attendee]), "collegeType": "ceg",
+            }).json()
+            self.assertEqual(quote["amountDue"], 50)
+            self.assertIn("am=50.00", quote["uri"])
+            self.check_group_payment_review()
+            self.assertEqual(self.bulk([attendee], college="ceg").status_code, 409)
+
     def test_group_payment_review(self):
+        self.check_group_payment_review()
+
+    def check_group_payment_review(self):
         people = [self.attendee(), self.attendee("Bob")]
         people[0]["workshops"] = ["Agentic AI Workshop"]
         result = self.bulk(people, college="ceg").json()
@@ -110,7 +138,7 @@ class RegistrationTests(unittest.TestCase):
         admin = {"X-Admin-Secret": "test-only"}
         rows = self.client.get("/registrations", headers=admin).json()["registrations"]
         self.assertEqual([row["mathrixId"] for row in rows], result["ids"])
-        self.assertEqual({row["transactionId"] for row in rows}, {"AB12345678"})
+        self.assertEqual({row["transactionId"] for row in rows}, {"012345678901"})
         self.assertEqual({row["paymentStatus"] for row in rows}, {"pending"})
         path = "/registration-groups/" + rows[0]["groupId"]
         self.assertEqual(self.client.put(path + "/verify").status_code, 401)

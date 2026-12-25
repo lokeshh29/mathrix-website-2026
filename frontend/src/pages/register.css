@@ -1,0 +1,222 @@
+[data-page=register] footer.glass { display:none }
+.signup {
+  --space:clamp(14px,2.6vh,32px);
+  width:min(92%,1020px);
+  margin:auto;
+  min-height:calc(100svh - var(--nav));
+  display:grid;
+  align-content:start;
+  grid-template-columns:minmax(0,1fr);
+  padding:clamp(20px,calc(14svh - 72px),90px) 0 var(--space);
+  font:400 15px/1.35 'DM Sans',sans-serif;
+  color:#c2dacf;
+  color-scheme:dark;
+}
+.signup-heading,.signup-toolbar,.signup-people,.signup-bottom,.signup-date,.signup-workshop,.signup-review {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.signup-heading { margin-bottom:var(--space) }
+[data-page=register] main .signup h1 { font:500 clamp(32px,4vw,54px)/1.1 var(--display);letter-spacing:-.035em;color:white }
+.signup h1 em { font:italic 1.04em/1.1 Georgia,serif;color:#b9e3c9 }
+.signup-heading ol { display:flex;align-items:center;gap:14px;font-size:14px;color:var(--text-muted) }
+.signup-heading li { display:flex;align-items:center;gap:14px }
+.signup-heading li+li::before { content:'';width:clamp(14px,2vw,32px);height:1px;background:var(--line-strong) }
+.signup-heading [aria-current] { color:#c6efd6;font-weight:650 }
+.signup-sheet { border-block:1px solid var(--line-strong);background:linear-gradient(90deg,#0c1712bd,#101e17c9);padding-inline:var(--space) }
+.signup :focus-visible { outline:2px solid var(--emerald);outline-offset:2px }
+.signup-back,.signup-consent span,.signup-consent label { display:inline-flex;gap:9px;align-items:center }
+.signup-back:hover,.signup-people button:hover { color:white }
+.signup-toolbar { border-bottom:1px solid var(--line);min-height:58px }
+.signup button,.signup .mx-choice,.signup summary,.signup input[type=checkbox] { cursor:pointer }
+.signup button:disabled { opacity:.55;cursor:default }
+.signup-switch { display:flex;border:1px solid var(--line);border-radius:9px;padding:3px;white-space:nowrap }
+.signup-switch button { padding:6px 15px;border-radius:6px;font-size:14px }
+.signup-switch [aria-pressed=true],.signup .signup-action {color:var(--ink);font-weight:650 }
+.signup-people { justify-content:start;gap:20px;align-self:stretch }
+.signup-people button { align-self:stretch;padding:12px 0;display:flex;align-items:center;gap:4px;border-bottom:2px solid transparent }
+.signup-people [aria-pressed=true] { color:white;position:relative }
+.signup .signup-action { background:#b9e3c9 }
+.signup-people button[aria-label="Remove current attendee"] { margin-left:auto }
+.signup-columns,.signup-pay-grid { display:grid;grid-template-columns:1.15fr 1fr;gap:var(--space);padding:var(--space) 0 }
+.signup-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.7vh,20px) 16px;align-content:start }
+.signup-fields label,.signup-reference label { display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:14px }
+.signup input:not([type=checkbox]),.signup .mx-choice {
+  width:100%;min-width:0;height:clamp(40px,5.4vh,50px);padding:0 11px;
+  font-size:15px;background:var(--ink);border:1px solid var(--line-strong);border-radius:6px;color:white;
+}
+[data-page=register] main .signup input::placeholder { color:#80988c }
+.signup-events label:not(.signup-workshop) { font:13px var(--mono) }
+.signup-events .mx-choice { font-family:'DM Sans',sans-serif }
+.signup input[type=checkbox] { width:17px;height:17px;accent-color:#a6d8b9;vertical-align:middle;flex:none }
+.signup-events { display:grid;align-content:space-between;gap:10px;padding-left:var(--space);border-left:1px solid var(--line) }
+.signup-events label:not(.signup-workshop) { display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:6px;font-variant-numeric:tabular-nums }
+.signup-date strong,.signup-review>strong,.signup-bottom strong { font-size:20px;color:white }
+.signup-workshop { border-top:1px solid var(--line);padding-top:15px;cursor:pointer }
+.signup-workshop strong { margin-left:auto;color:#b9e3c9 }
+.signup-bottom { border-top:1px solid var(--line);padding:calc(var(--space)*.8) 0;gap:20px }
+.signup-bottom strong { margin-left:auto }
+.signup-action { padding:13px 22px;display:inline-flex;justify-content:center;align-items:center;gap:9px;border-radius:8px }
+.signup-action:enabled:hover { filter:brightness(1.1) }
+.signup [role=alert] { color:#ffcf9d;font-size:14px;padding:5px 0 }
+.signup-team-needs { color:#ffcf9d;font-size:14px;line-height:1.4 }
+.signup-team-needs:empty { display:none }
+@media(max-width:820px) {
+  .signup-team-needs { font-size:12px }
+}
+@media(max-width:820px) and (max-height:625px) {
+  .signup-events:has(.signup-team-needs p) { gap:2px }
+  .signup-team-needs { line-height:1.2 }
+}
+
+/* Keep the agreement in view as the guidelines scroll. */
+.signup-rules {
+  max-height:clamp(160px,calc(100svh - var(--nav) - 222px),540px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:var(--emerald) transparent;
+  scrollbar-width:thin;
+}
+.signup-rules[data-end=false] {
+  mask-image:linear-gradient(black calc(100% - 32px),transparent);
+}
+.signup-rules section {
+  display:grid;
+  grid-template-columns:30% 1fr;
+  gap:var(--space);
+  padding:var(--space) var(--space) var(--space) 0;
+  font-size:16px;
+  line-height:1.5;
+  color:var(--text-secondary);
+}
+.signup-rules section+section { border-top:1px solid var(--line) }
+.signup-rules h2 { font:500 21px/1.25 var(--display);letter-spacing:-.02em;color:white }
+.signup-rules time { display:block;margin-top:5px;font:14px/1.5 'DM Sans',sans-serif;color:var(--emerald) }
+.signup-rules p+p { margin-top:8px }
+.signup-rules strong { color:white;font-weight:600 }
+.signup-fees,.signup-fees div { display:flex;align-items:baseline;gap:12px }
+.signup-fees { margin:12px 0;gap:24px }
+.signup-fees div+div { padding-left:24px;border-left:1px solid var(--line-strong) }
+.signup-fees dt { font-size:14px }
+.signup-fees dd { font:500 22px var(--display);color:#b9e3c9 }
+.signup-consent { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--line-strong) }
+.signup-consent label { cursor:pointer }
+.signup-consent span { color:var(--mint) }
+.signup-consent .signup-action { min-width:155px }
+.signup-review { align-items:start;border-bottom:1px solid var(--line);padding:16px 0 }
+.signup-review strong { white-space:nowrap }
+.signup-review p { margin-top:8px }
+.signup-pay-grid { grid-template-columns:1fr 1.2fr;align-items:center }
+.signup-reference { padding-inline:var(--space);border-left:1px solid var(--line) }
+.signup-qr,.signup-reference,.signup-done { display:grid;gap:14px }
+.signup-qr,.signup-done { justify-items:center;text-align:center }
+.signup-qr img { border-radius:8px }
+.signup-qr a:hover { filter:brightness(1.1) }
+.signup-payment [role=status] { padding:30px 0 }
+@media(max-height:740px) {
+  .signup { --space:12px;padding-top:14px }
+  .signup-toolbar { min-height:50px }
+  .signup-rules { max-height:calc(100svh - var(--nav) - 166px) }
+  .signup-people button { padding:10px 0 }
+  .signup-action { padding:10px 16px }
+  [data-page=register] main .signup h1 { font-size:34px }
+}
+@media(max-width:820px) {
+  .signup { --space:12px;font-size:13px;width:min(95%,580px) }
+  .signup-heading { gap:4px }
+  .signup { padding-top:var(--space) }
+  .signup-heading ol { font-size:13px }
+  .signup-heading li:not([aria-current]),.signup-heading li+li::before { display:none }
+  .signup-heading li[aria-current] { font-weight:500;color:var(--emerald) }
+  .signup-toolbar { gap:5px;min-height:44px }
+  .signup-consent { flex-direction:column;align-items:stretch;padding:12px 0 }
+  .signup-rules { max-height:max(140px,calc(100svh - var(--nav) - 196px)) }
+  .signup-rules section { grid-template-columns:1fr;gap:8px;padding-block:15px;font-size:15px }
+  .signup-rules h2 { font-size:18px }
+  .signup-rules time { margin-top:2px;font-size:13px }
+  .signup-fees { gap:10px }
+  .signup-fees div { display:block }
+  .signup-fees div+div { padding-left:12px }
+  .signup-fees dd { font-size:19px }
+  .signup-switch button { font-size:12px }
+  .signup-reference { padding:0;border:0 }
+  .signup-payment .signup-bottom { display:flex }
+  .signup-payment button { font-size:12px }
+  .signup-payment button svg { display:none }
+  .signup input:not([type=checkbox]) { font-size:16px }
+  .signup .mx-choice { padding-right:5px;font-size:14px }
+  .signup-people button[aria-label="Remove current attendee"] { margin-left:0 }
+
+  [data-page=register] main .signup h1 { font-size:clamp(21px,5.9vw,30px) }
+  .signup-switch { padding:2px;font-size:12px }
+  .signup-switch button { padding:7px 9px }
+  .signup-people { gap:12px;font-size:12px }
+  .signup-people button { padding:10px 0 }
+  .signup-columns,.signup-pay-grid { grid-template-columns:minmax(0,1fr) }
+  .signup-fields { gap:8px 10px }
+  .signup-fields label { gap:2px;font-size:12px }
+  .signup input:not([type=checkbox]),.signup .mx-choice { height:38px;padding-left:6px }
+  .signup-events { border:0;padding:0;gap:6px }
+  .signup-date strong,.signup-review>strong,.signup-bottom strong { font-size:16px }
+  .signup-workshop { padding-top:9px;gap:7px }
+  .signup-bottom { display:grid;grid-template-columns:1fr auto;gap:8px }
+  .signup-action { padding:11px 12px }
+  .signup-bottom .signup-action { grid-column:1/-1 }
+  .signup-reference,.signup-qr { gap:8px }
+  .signup-qr img { width:clamp(155px,25svh,220px) }
+  .signup-review { padding:10px 0 }
+}
+@media(max-width:820px) and (max-height:790px) {
+  .signup { --space:7px }
+  .signup-fields { gap:4px 8px }
+  .signup input:not([type=checkbox]),.signup .mx-choice { height:34px }
+  .signup-people button { padding:7px 0 }
+  .signup-action { padding:8px }
+}
+
+.signup h1 em { margin-left:.09em }
+@media(max-width:480px) {
+  .signup-fields input::placeholder { font-size:clamp(10px,3vw,14px) }
+  .signup-events .mx-choice { text-overflow:ellipsis }
+  .signup-people button[aria-label="Add attendee"] { gap:3px }
+  .signup-people { gap:8px }
+  .signup-people button { white-space:nowrap }
+  .signup-switch button { padding:6px }
+  .signup-people button[aria-label="Remove current attendee"] svg { width:15px }
+   .signup-people:has(button:nth-child(3)) { gap:2px }
+  .signup-people:has(button:nth-child(3)) button { min-width:34px;justify-content:center }
+  .signup-people:has(button:nth-child(3)) button span { display:none }
+  .signup-people:has(button:nth-child(3)) [aria-pressed=true] { color:#b9e3c9;background:var(--forest) }
+  .signup-people:has(button:nth-child(3)) [aria-label="Add attendee"] { font-size:0;gap:0 }
+  .signup-sheet { padding-inline:10px }
+  .signup-rules { padding-left:4px }
+
+}
+@media(max-width:820px) and (max-height:710px) {
+  .signup-fields label { position:relative;display:block;min-width:0 }
+  .signup-fields label > span { position:absolute;left:8px;top:9px;pointer-events:none }
+  .signup-fields label:has(.mx-choice, input:not(:placeholder-shown), input:focus) > span {
+    clip-path:inset(50%);
+    width:1px;
+    height:1px;
+    overflow:hidden;
+  }
+  .signup-fields input:not(:focus)::placeholder { opacity:0 }
+  .signup-fields .mx-choice { font-size:14px }
+  .signup-payment .signup-reference { gap:5px }
+  .signup-payment .signup-qr { gap:4px }
+}
+@media(max-width:820px) and (max-height:625px) {
+  .signup { --space:4px;width:97%;font-size:12px }
+  .signup-sheet { padding-inline:8px }
+  .signup-events,.signup-bottom { gap:3px }
+  .signup-workshop { padding-top:4px }
+  .signup-people button { padding:5px 0 }
+  .signup input:not([type=checkbox]),.signup .mx-choice { height:31px }
+  .signup-fields label > span { top:8px }
+  [data-page=register] main .signup-heading h1 { font-size:18px }
+  .signup-switch button { padding:5px }
+  .signup-qr img { width:140px }
+}

@@ -1,8 +1,10 @@
+import Dropdown from '../components/Dropdown'
+import { useChangeMotion } from '../components/useChangeMotion'
 import EnrollmentAdmin from './EnrollmentAdmin';
 import { apiBase } from '../api';
 import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
-import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
+import { Search, Download, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -35,8 +37,14 @@ const Admin = () => {
     }
     const [deleteId, setDeleteId] = useState(null);
     const [deletePasswordInput, setDeletePasswordInput] = useState("");
+    const panel = useChangeMotion([activeTab, sortOrder, selectedEvent].join(':'))
+    const imageMotion = useChangeMotion(selectedImage, { distance: 0 })
+    const deleteMotion = useChangeMotion(deleteId, { distance: 0 })
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [showExcelMenu, setShowExcelMenu] = useState(false);
+
+    const exportMenu = useChangeMotion(showExportMenu)
+    const excelMenu = useChangeMotion(showExcelMenu)
 
     // Extract unique events for the filter dropdown
     const allEvents = ['All', ...new Set(registrations.flatMap(reg => reg.events || []))];
@@ -136,7 +144,8 @@ const Admin = () => {
         };
         const rows = filteredRegistrations.slice(start, end).map(reg =>
             fields.map(key => quote(reg[key])).join(','));
-        const file = new Blob(['\uFEFF', [fields.join(','), ...rows].join('\r\n')], {type: 'text/csv;charset=utf-8'});
+        const headers = fields.map(key => key === 'transactionId' ? 'UPI Reference Number' : key);
+        const file = new Blob(['\uFEFF', [headers.join(','), ...rows].join('\r\n')], {type: 'text/csv;charset=utf-8'});
         const link = document.createElement('a');
         link.href = URL.createObjectURL(file);
         link.download = `mathrix_${start + 1}_${end}.csv`;
@@ -185,7 +194,7 @@ const Admin = () => {
             { header: 'Year', dataKey: 'year' },
             { header: 'Specialization', dataKey: 'specialization' },
             { header: 'Food', dataKey: 'foodPreference' },
-            { header: 'Txn ID', dataKey: 'transactionId' },
+            { header: 'UPI Ref. No.', dataKey: 'transactionId' },
             { header: 'Events', dataKey: 'events' },
         ];
 
@@ -224,7 +233,7 @@ const Admin = () => {
                 7: { cellWidth: 8, halign: 'center' },  // Year
                 8: { cellWidth: 15 },                   // Specialization
                 9: { cellWidth: 14, halign: 'center' }, // Food
-                10: { cellWidth: 26 },                  // Txn ID
+                10: { cellWidth: 26 },                  // UPI Ref. No.
                 11: { cellWidth: 'auto' }               // Events
             },
             margin: { top: 35, left: 10, right: 10 }
@@ -236,7 +245,7 @@ const Admin = () => {
     };
 
     const verifyPayment = async (reg) => {
-        if (!window.confirm(`Confirm you received ₹${reg.amountDue} for transaction ${reg.transactionId}? This verifies the entire group.`)) return;
+        if (!window.confirm(`Confirm you received ₹${reg.amountDue} for UPI Reference Number ${reg.transactionId}? This verifies the entire group.`)) return;
         try {
             const res = await fetch(`${apiBase}/registration-groups/${reg.groupId}/verify`, {
                 method: 'PUT', headers: { 'X-Admin-Secret': password }
@@ -330,7 +339,7 @@ const Admin = () => {
         <div className="container mx-auto px-4 py-24 min-h-screen">
             {/* Image Modal */}
             {selectedImage && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
+                <div ref={imageMotion} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
                     <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
                         <button
                             className="absolute -top-12 right-0 text-white hover:text-pink-500 p-2"
@@ -360,7 +369,7 @@ const Admin = () => {
 
             {/* Delete Confirmation Modal */}
             {deleteId && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+                <div ref={deleteMotion} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
                     <div className="bg-[#15251e] border border-red-500/30 p-8 rounded-2xl max-w-sm w-full shadow-2xl">
                         <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                             <Trash2 className="text-red-500" /> Confirm Delete
@@ -409,6 +418,7 @@ const Admin = () => {
                 </button>
             </div>
 
+            <div ref={panel}>
             {activeTab === "enrollments" ? <EnrollmentAdmin password={password}/> : activeTab === 'messages' ? (
                 <div>
                     <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
@@ -480,7 +490,7 @@ const Admin = () => {
                             <Download size={18} /> Export Excel <ChevronDown size={16} />
                         </button>
                         {showExcelMenu && (
-                            <div className="absolute right-0 mt-2 w-56 bg-[#15251e] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
+                            <div ref={excelMenu} className="absolute right-0 mt-2 w-56 bg-[#15251e] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
                                 {(() => {
                                     const batchSize = 60;
                                     const total = filteredRegistrations.length;
@@ -514,7 +524,7 @@ const Admin = () => {
                         </button>
 
                         {showExportMenu && (
-                            <div className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
+                            <div ref={exportMenu} className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
                                 <button
                                     onClick={() => handleExport('current')}
                                     className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
@@ -544,36 +554,19 @@ const Admin = () => {
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                     <input
                         type="text"
-                        placeholder="Search by name, email, phone, or transaction ID..."
+                        placeholder="Search by name, email, phone, or UPI Reference Number..."
                         className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
                 <div className="relative w-full md:w-48">
-                    <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                    <select
-                        className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50 appearance-none cursor-pointer"
-                        value={sortOrder}
-                        onChange={(e) => setSortOrder(e.target.value)}
-                    >
-                        <option value="desc" className="bg-gray-900 text-white">Newest First</option>
-                        <option value="asc" className="bg-gray-900 text-white">Oldest First</option>
-                    </select>
+                    <Dropdown label="Sort registrations" value={sortOrder} onChange={setSortOrder}
+                        options={[{value:'desc',label:'Newest first'},{value:'asc',label:'Oldest first'}]} />
                 </div>
                 <div className="relative w-full md:w-64">
-                    <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                    <select
-                        className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50 appearance-none cursor-pointer"
-                        value={selectedEvent}
-                        onChange={(e) => setSelectedEvent(e.target.value)}
-                    >
-                        {allEvents.map((event, index) => (
-                            <option key={index} value={event} className="bg-gray-900 text-white">
-                                {event}
-                            </option>
-                        ))}
-                    </select>
+                    <Dropdown label="Filter by event" value={selectedEvent} onChange={setSelectedEvent}
+                        options={allEvents.map(value => ({value, label:value}))} />
                 </div>
             </div>
 
@@ -588,7 +581,7 @@ const Admin = () => {
                                 <th className="p-4">College/Dept</th>
                                 <th className="p-4">Food</th>
                                 <th className="p-4">Events</th>
-                                <th className="p-4">Transaction ID</th>
+                                <th className="p-4">UPI Reference Number</th>
                                 <th className="p-4">Actions</th>
                             </tr>
                         </thead>
@@ -681,6 +674,7 @@ const Admin = () => {
             </div>
             </>
             )}
+            </div>
         </div >
     );
 };

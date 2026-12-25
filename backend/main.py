@@ -55,6 +55,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "https://mathrix-website-2026.onrender.com",
         "https://www.mathrix.co.in",
         "https://mathrix.co.in"
@@ -305,9 +307,9 @@ def register_bulk(
     transactionId: str = Form(""),
     collegeType: str = Form("other"),
 ):
-    reference = transactionId.strip().upper()
-    if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{5,63}", reference):
-        raise HTTPException(400, "Enter a valid transaction ID or UTR.")
+    reference = transactionId.strip()
+    if not re.fullmatch(r"[0-9]{12}", reference):
+        raise HTTPException(400, "Enter a 12-digit UPI Reference Number.")
     attendees, total = prepare_registration(registrations, collegeType)
     for attendee in attendees:
         attendee["mathrixId"] = uuid.uuid4().hex[:12].upper()
@@ -332,7 +334,7 @@ def register_bulk(
         else:
             registration_groups().insert_one(group)
     except DuplicateKeyError:
-        raise HTTPException(409, "Transaction ID already submitted. Do not pay again. Contact the organizers with your receipt.")
+        raise HTTPException(409, "UPI Reference Number already submitted. Do not pay again. Contact the organizers with your receipt.")
     return {"status": "pending", "transactionId": reference, "amountDue": total,
             "ids": [person["mathrixId"] for person in attendees]}
 
