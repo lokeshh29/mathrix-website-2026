@@ -58,7 +58,7 @@ export const eventList = [
   },
   {
     id: 'math-quiz',
-    title: 'Math Quiz',
+    title: 'Math Wizz',
     category: 'Math',
     icon: Calculator,
     color: 'text-purple-400',
@@ -67,7 +67,7 @@ export const eventList = [
       'Competitive technical event testing mathematical knowledge, aptitude, speed, and logical reasoning.',
     details: {
       description:
-        "Math Quiz is a competitive and engaging technical event designed to test participants' aptitude, mathematical knowledge, speed, and logical reasoning across two rounds.",
+        "Math Wizz is a competitive and engaging technical event designed to test participants' aptitude, mathematical knowledge, speed, and logical reasoning across two rounds.",
       rounds: [
         {
           title: 'Round 1: Prelims (Written Test – MCQ)',

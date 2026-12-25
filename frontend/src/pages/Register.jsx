@@ -10,7 +10,7 @@ import mathrixLogo from '../assets/logo.png'
 import './register.css'
 
 const slots = [
-    ['10:30 AM', ['Brain to Byte', 'Math Quiz', 'Crime Mystery']],
+    ['10:30 AM', ['Brain to Byte', 'Math Wizz', 'Crime Mystery']],
     ['11:45 AM', ['SQL – Query Quest', 'Potpourri', 'Math Treasure Hunt', 'Magic Matix']],
     ['2:00 PM', ['Fractal Factory', 'War of Wits (Shipwreck)']],
 ]
@@ -25,11 +25,11 @@ const fields = [
     ['college', 'College name', 'Enter your college name'],
     ['foodPreference', 'Food preference', 'Select meal'],
 ]
-const options = { year: ['1','2','3','4','5'], foodPreference: ['Veg','Non-Veg'] }
+const options = { year: ['1', '2', '3', '4', '5'], foodPreference: ['Veg', 'Non-Veg'] }
 
 const EVENT_DETAILS_META = {
     'Brain to Byte': { time: '10:30 AM – 11:30 AM', venue: 'DOM LAB' },
-    'Math Quiz': { time: 'R1: 10:30–11:30 AM | R2: 3:15–4:00 PM', venue: 'R1: Drawing Hall 30 | R2: Vivekananda Auditorium' },
+    'Math Wizz': { time: 'R1: 10:30–11:30 AM | R2: 3:15–4:00 PM', venue: 'R1: Drawing Hall 30 | R2: Vivekananda Auditorium' },
     'Crime Mystery': { time: '10:30 AM – 11:30 AM', venue: 'Srinivasa Ramanujan Hall' },
     'SQL – Query Quest': { time: '11:45 AM – 12:45 PM', venue: 'DOM LAB' },
     'Potpourri': { time: '11:45 AM – 12:45 PM', venue: 'Drawing Hall 48' },
@@ -42,7 +42,7 @@ const EVENT_DETAILS_META = {
 
 const TEAM_RULES = {
     'Brain to Byte': { min: 2, max: 2, label: 'exactly 2 members' },
-    'Math Quiz': { min: 3, max: 3, label: 'exactly 3 members' },
+    'Math Wizz': { min: 3, max: 3, label: 'exactly 3 members' },
     'Crime Mystery': { min: 2, max: 3, label: '2–3 members' },
     'SQL – Query Quest': { individual: true, label: 'Individual' },
     'Potpourri': { min: 3, max: 3, label: 'exactly 3 members' },
@@ -115,10 +115,10 @@ function Guidelines({ onContinue }) {
             <div className="signup-consent">
                 <div aria-live="polite">
                     {reachedEnd || agreed ?
-                        <label><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}/> I have read and agree to the guidelines</label>
-                        : <span><ArrowDown size={16}/> Scroll to read all guidelines</span>}
+                        <label><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> I have read and agree to the guidelines</label>
+                        : <span><ArrowDown size={16} /> Scroll to read all guidelines</span>}
                 </div>
-                <button className="signup-action" disabled={!agreed} onClick={onContinue}>Continue <ArrowRight size={17}/></button>
+                <button className="signup-action" disabled={!agreed} onClick={onContinue}>Continue <ArrowRight size={17} /></button>
             </div>
         </div>
     </section>
@@ -223,7 +223,7 @@ export default function Register() {
 
     const registrations = attendees.map(a => ({
         ...a, fullName: a.fullName.trim(), email: a.email.trim(),
-        ...(ceg && {college: 'CEG, Anna University', foodPreference: undefined}),
+        ...(ceg && { college: 'CEG, Anna University', foodPreference: undefined }),
     }))
     const conflict = person.events.includes('Math Treasure Hunt') && slots[2][1].some(name => person.events.includes(name))
 
@@ -420,191 +420,193 @@ export default function Register() {
             </ol>
         </header>}
         <div ref={stepMotion}>
-        {status === 'guidelines' ? <Guidelines onContinue={() => setStatus('editing')} /> :
-        receipt ? <section className="signup-done max-w-3xl mx-auto text-left space-y-6">
-            <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-                <img src={colloquiumLogo} alt="Mathematics Colloquium" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-contain bg-white p-1" />
-                <div className="text-center">
-                    <div className="text-xs font-bold uppercase tracking-widest text-[#C4E875]">Mathematics Colloquium</div>
-                    <div className="text-[11px] text-gray-400">Department of Mathematics · CEG, Anna University</div>
-                    <h1 className="mt-1">Registration <em>Acknowledgement</em></h1>
-                </div>
-                <img src={mathrixLogo} alt="Mathrix 2027" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-contain bg-white/5 p-1" />
-            </div>
-
-            <div className="text-center space-y-1">
-                <p className="text-gray-300 text-sm">
-                    Paid Amount: <strong className="text-[#A6D936]">₹{receipt.amountDue}</strong> · UPI Ref:{' '}
-                    <strong className="font-mono text-white">{receipt.transactionId}</strong>
-                </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#A6D936]/15 border border-[#A6D936]/40 text-sm text-[#E9F8C8] flex items-start gap-3">
-                <MapPin size={18} className="text-[#A6D936] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                    <div>
-                        <strong className="text-white">First Reporting Point:</strong> Please report first at{' '}
-                        <strong className="text-[#A6D936]">Vivekananda Auditorium, CEG, Anna University</strong>{' '}
-                        <strong className="text-white">before 9:30 AM</strong> for verification before proceeding to your event venues.
+            {status === 'guidelines' ? <Guidelines onContinue={() => setStatus('editing')} /> :
+                receipt ? <section className="signup-done max-w-3xl mx-auto text-left space-y-6">
+                    <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+                        <img src={colloquiumLogo} alt="Mathematics Colloquium" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-contain bg-white p-1" />
+                        <div className="text-center">
+                            <div className="text-xs font-bold uppercase tracking-widest text-[#C4E875]">Mathematics Colloquium</div>
+                            <div className="text-[11px] text-gray-400">Department of Mathematics · CEG, Anna University</div>
+                            <h1 className="mt-1">Registration <em>Acknowledgement</em></h1>
+                        </div>
+                        <img src={mathrixLogo} alt="Mathrix 2027" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-contain bg-white/5 p-1" />
                     </div>
-                    <div className="font-semibold text-white">
-                        Please come with the hard copy of this receipt along with your College ID card.
+
+                    <div className="text-center space-y-1">
+                        <p className="text-gray-300 text-sm">
+                            Paid Amount: <strong className="text-[#A6D936]">₹{receipt.amountDue}</strong> · UPI Ref:{' '}
+                            <strong className="font-mono text-white">{receipt.transactionId}</strong>
+                        </p>
                     </div>
-                </div>
-            </div>
 
-            {attendees.some(p => p.workshops.length > 0) && (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs sm:text-sm text-amber-200">
-                    <strong className="text-amber-300">Workshop Note:</strong> Lunch/food will not be provided during the
-                    Agentic AI Workshop (Jan 23); <strong>tea and snacks will be provided</strong>.
-                </div>
-            )}
-
-            <div className="space-y-4">
-                {attendees.map((person, i) => {
-                    const evRate = eventFees[collegeType]
-                    const items = [
-                        ...person.events.map((name, idx) => ({
-                            name,
-                            feeLabel: idx === 0 ? `₹${evRate} (Covers ${person.events.length} event${person.events.length > 1 ? 's' : ''})` : 'Included',
-                        })),
-                        ...person.workshops.map(name => ({
-                            name,
-                            feeLabel: `₹${workshopFee}`,
-                        })),
-                    ]
-                    return (
-                        <div key={receipt.ids[i] || i} className="p-4 rounded-xl bg-white/[0.04] border border-white/10 space-y-3">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-bold text-white text-base">{person.fullName}</span>
-                                    {person.foodPreference && (
-                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-gray-200">
-                                            Food: {person.foodPreference}
-                                        </span>
-                                    )}
-                                </div>
-                                <span className="font-mono text-xs px-2.5 py-1 rounded bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
-                                    MID: {receipt.ids[i]}
-                                </span>
+                    <div className="p-4 rounded-xl bg-[#A6D936]/15 border border-[#A6D936]/40 text-sm text-[#E9F8C8] flex items-start gap-3">
+                        <MapPin size={18} className="text-[#A6D936] shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                            <div>
+                                <strong className="text-white">First Reporting Point:</strong> Please report first at{' '}
+                                <strong className="text-[#A6D936]">Vivekananda Auditorium, CEG, Anna University</strong>{' '}
+                                <strong className="text-white">before 9:30 AM</strong> for verification before proceeding to your event venues.
                             </div>
-                            <div className="space-y-2">
-                                {items.map(({ name, feeLabel }) => {
-                                    const meta = EVENT_DETAILS_META[name] || { time: 'TBA', venue: 'TBA' }
-                                    return (
-                                        <div key={name} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm bg-black/25 px-3 py-2 rounded-lg">
-                                            <div>
-                                                <span className="font-semibold text-white">{name}</span>
-                                                <span className="ml-2 text-xs font-mono text-[#A6D936]">{feeLabel}</span>
-                                            </div>
-                                            <span className="text-xs text-gray-300 font-mono">
-                                                {meta.time} · <span className="text-[#C4E875]">{meta.venue}</span>
-                                            </span>
-                                        </div>
-                                    )
-                                })}
+                            <div className="font-semibold text-white">
+                                Please come with the hard copy of this receipt along with your College ID card.
                             </div>
                         </div>
-                    )
-                })}
-            </div>
-
-            <div className="text-center text-xs text-gray-400">
-                Helpdesk: <a href="mailto:mathrix.ceg@gmail.com" className="text-[#C4E875] underline">mathrix.ceg@gmail.com</a>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button type="button" className="signup-action inline-flex items-center gap-2" onClick={() => downloadAcknowledgement()}>
-                    <Download size={16} /> Download Acknowledgement (PDF)
-                </button>
-                <button type="button" className="signup-back" onClick={() => window.location.reload()}>
-                    Register more
-                </button>
-            </div>
-        </section> : reviewing ?
-            <PaymentStep attendees={registrations} collegeType={collegeType} total={total}
-                onEdit={() => setStatus('editing')} onSubmitted={result => {
-                    setReceipt(result)
-                    setStatus('success')
-                    downloadAcknowledgement(result)
-                }} /> :
-        <form onSubmit={submit}>
-            <div className="signup-sheet">
-                <div className="signup-toolbar">
-                    <div ref={attendeeTabs} className="signup-people">
-                        {attendees.map((a,i) => <button type="button" key={i} aria-label={`Attendee ${i+1}`} aria-pressed={active === i}
-                            onClick={() => { setActive(i); setMessage('') }}><span>Attendee</span> {i+1}</button>)}
-                        {attendees.length < 3 && <button type="button" aria-label="Add attendee" onClick={() => {
-                            setAttendees([...attendees, newAttendee()])
-                            setActive(attendees.length)
-                            setMessage('')
-                        }}><Plus size={15}/> Add<span>attendee</span></button>}
-                        {attendees.length > 1 && <button type="button" aria-label="Remove current attendee"
-                            onClick={() => {
-                                setAttendees(attendees.filter((_,i) => i !== active))
-                                setActive(Math.max(0, active-1))
-                                setMessage('')
-                            }}><Trash2 size={16}/></button>}
                     </div>
-                    <div ref={collegeTabs} className="signup-switch sliding-tabs" role="group" aria-label="College type">
-                        {['ceg','other'].map(type => <button type="button" key={type}
-                            aria-pressed={collegeType === type} onClick={() => {
-                                setCollegeType(type)
-                                setMessage('')
-                            }}>{type === 'ceg' ? 'CEG' : 'Other college'}</button>)}
-                    </div>
-                </div>
-                <div className="signup-columns" ref={personMotion}>
-                    <div className="signup-fields" key={active}>
-                        {fields.map(([key, label, placeholder, type]) => {
-                            if (ceg && ['college','foodPreference'].includes(key)) return null
-                            const props = { required:true, name:key, value:person[key],
-                                onChange:e => update({[key]:e.target.value}) }
-                            return <label key={key}><span>{label}</span>
-                                {options[key] ? <Dropdown label={label} value={person[key]} required
-                                    placeholder={placeholder} options={options[key].map(value => ({ value, label: value }))}
-                                    onChange={value => update({[key]:value})}/> : <input {...props} type={type || 'text'} placeholder={placeholder}/>}
-                                {key === 'foodPreference' && (
-                                    <small className="text-[11px] text-gray-400 leading-snug mt-1 block">
-                                        Food is provided on Feb 5 (main event) only — not on Jan 23 (workshop; tea &amp; snacks provided).
-                                    </small>
-                                )}
-                            </label>
+
+                    {attendees.some(p => p.workshops.length > 0) && (
+                        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs sm:text-sm text-amber-200">
+                            <strong className="text-amber-300">Workshop Note:</strong> Lunch/food will not be provided during the
+                            Agentic AI Workshop (Jan 23); <strong>tea and snacks will be provided</strong>.
+                        </div>
+                    )}
+
+                    <div className="space-y-4">
+                        {attendees.map((person, i) => {
+                            const evRate = eventFees[collegeType]
+                            const items = [
+                                ...person.events.map((name, idx) => ({
+                                    name,
+                                    feeLabel: idx === 0 ? `₹${evRate} (Covers ${person.events.length} event${person.events.length > 1 ? 's' : ''})` : 'Included',
+                                })),
+                                ...person.workshops.map(name => ({
+                                    name,
+                                    feeLabel: `₹${workshopFee}`,
+                                })),
+                            ]
+                            return (
+                                <div key={receipt.ids[i] || i} className="p-4 rounded-xl bg-white/[0.04] border border-white/10 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-bold text-white text-base">{person.fullName}</span>
+                                            {person.foodPreference && (
+                                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-gray-200">
+                                                    Food: {person.foodPreference}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <span className="font-mono text-xs px-2.5 py-1 rounded bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
+                                            MID: {receipt.ids[i]}
+                                        </span>
+                                    </div>
+                                    <div className="space-y-2">
+                                        {items.map(({ name, feeLabel }) => {
+                                            const meta = EVENT_DETAILS_META[name] || { time: 'TBA', venue: 'TBA' }
+                                            return (
+                                                <div key={name} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm bg-black/25 px-3 py-2 rounded-lg">
+                                                    <div>
+                                                        <span className="font-semibold text-white">{name}</span>
+                                                        <span className="ml-2 text-xs font-mono text-[#A6D936]">{feeLabel}</span>
+                                                    </div>
+                                                    <span className="text-xs text-gray-300 font-mono">
+                                                        {meta.time} · <span className="text-[#C4E875]">{meta.venue}</span>
+                                                    </span>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            )
                         })}
                     </div>
-                    <div className="signup-events">
-                        <div className="signup-date"><strong>5 Feb · Events</strong><span>Up to 3 for ₹{fee}</span></div>
-                        {slots.map(([time,names]) => <label key={time}>{time}
-                            <Dropdown label={time + ' event'} value={person.events.find(name => names.includes(name)) || ''}
-                                onChange={value => selectEvent(names, value)}
-                                options={[{value:'', label:'No event'}, ...names.map(name => {
-                                    const rule = TEAM_RULES[name]
-                                    const full = closedEvents.includes(name) || (!rule.individual && !person.events.includes(name) && counts.get(name) >= rule.max)
-                                    return { value:name, label:name, disabled:full, note:full ? 'Full' : rule.label.replace('exactly ', '') }
-                                })]}/>
-                        </label>)}
-                        <div className="signup-team-needs" role="status" aria-live="polite" aria-atomic="true">
-                            {incompleteTeams.map(([name, count]) => {
-                                const needed = TEAM_RULES[name].min - count
-                                return <p key={name}><strong>{name}</strong> needs {needed} more {needed === 1 ? 'member' : 'members'}.</p>
-                            })}
-                        </div>
-                        <label className="signup-workshop">
-                            <input type="checkbox" checked={!!person.workshops.length}
-                                onChange={e => update({workshops:e.target.checked ? [workshop] : []})}/>
-                            <span>23 Jan · {workshop}</span><strong>₹{workshopFee}</strong>
-                        </label>
-                        {conflict && <p role="alert">Treasure Hunt round 2 overlaps your 2 PM event.</p>}
+
+                    <div className="text-center text-xs text-gray-400">
+                        Helpdesk: <a href="mailto:mathrix.ceg@gmail.com" className="text-[#C4E875] underline">mathrix.ceg@gmail.com</a>
                     </div>
-                </div>
-                {message && <p role="alert">Attendee {active+1} · {message}</p>}
-                <div className="signup-bottom">
-                    <button type="button" className="signup-back" onClick={() => setStatus('guidelines')}><ArrowLeft size={16}/> Guidelines</button>
-                    <strong aria-live="polite">Total ₹{total}</strong>
-                    <button className="signup-action" disabled={incompleteTeams.length > 0}>Review &amp; pay <ArrowRight size={17}/></button>
-                </div>
-            </div>
-        </form>}
+
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <button type="button" className="signup-action inline-flex items-center gap-2" onClick={() => downloadAcknowledgement()}>
+                            <Download size={16} /> Download Acknowledgement (PDF)
+                        </button>
+                        <button type="button" className="signup-back" onClick={() => window.location.reload()}>
+                            Register more
+                        </button>
+                    </div>
+                </section> : reviewing ?
+                    <PaymentStep attendees={registrations} collegeType={collegeType} total={total}
+                        onEdit={() => setStatus('editing')} onSubmitted={result => {
+                            setReceipt(result)
+                            setStatus('success')
+                            downloadAcknowledgement(result)
+                        }} /> :
+                    <form onSubmit={submit}>
+                        <div className="signup-sheet">
+                            <div className="signup-toolbar">
+                                <div ref={attendeeTabs} className="signup-people">
+                                    {attendees.map((a, i) => <button type="button" key={i} aria-label={`Attendee ${i + 1}`} aria-pressed={active === i}
+                                        onClick={() => { setActive(i); setMessage('') }}><span>Attendee</span> {i + 1}</button>)}
+                                    {attendees.length < 3 && <button type="button" aria-label="Add attendee" onClick={() => {
+                                        setAttendees([...attendees, newAttendee()])
+                                        setActive(attendees.length)
+                                        setMessage('')
+                                    }}><Plus size={15} /> Add<span>attendee</span></button>}
+                                    {attendees.length > 1 && <button type="button" aria-label="Remove current attendee"
+                                        onClick={() => {
+                                            setAttendees(attendees.filter((_, i) => i !== active))
+                                            setActive(Math.max(0, active - 1))
+                                            setMessage('')
+                                        }}><Trash2 size={16} /></button>}
+                                </div>
+                                <div ref={collegeTabs} className="signup-switch sliding-tabs" role="group" aria-label="College type">
+                                    {['ceg', 'other'].map(type => <button type="button" key={type}
+                                        aria-pressed={collegeType === type} onClick={() => {
+                                            setCollegeType(type)
+                                            setMessage('')
+                                        }}>{type === 'ceg' ? 'CEG' : 'Other college'}</button>)}
+                                </div>
+                            </div>
+                            <div className="signup-columns" ref={personMotion}>
+                                <div className="signup-fields" key={active}>
+                                    {fields.map(([key, label, placeholder, type]) => {
+                                        if (ceg && ['college', 'foodPreference'].includes(key)) return null
+                                        const props = {
+                                            required: true, name: key, value: person[key],
+                                            onChange: e => update({ [key]: e.target.value })
+                                        }
+                                        return <label key={key}><span>{label}</span>
+                                            {options[key] ? <Dropdown label={label} value={person[key]} required
+                                                placeholder={placeholder} options={options[key].map(value => ({ value, label: value }))}
+                                                onChange={value => update({ [key]: value })} /> : <input {...props} type={type || 'text'} placeholder={placeholder} />}
+                                            {key === 'foodPreference' && (
+                                                <small className="text-[11px] text-gray-400 leading-snug mt-1 block">
+                                                    Food is provided on Feb 5 (main event) only — not on Jan 23 (workshop; tea &amp; snacks provided).
+                                                </small>
+                                            )}
+                                        </label>
+                                    })}
+                                </div>
+                                <div className="signup-events">
+                                    <div className="signup-date"><strong>5 Feb · Events</strong><span>Up to 3 for ₹{fee}</span></div>
+                                    {slots.map(([time, names]) => <label key={time}>{time}
+                                        <Dropdown label={time + ' event'} value={person.events.find(name => names.includes(name)) || ''}
+                                            onChange={value => selectEvent(names, value)}
+                                            options={[{ value: '', label: 'No event' }, ...names.map(name => {
+                                                const rule = TEAM_RULES[name]
+                                                const full = closedEvents.includes(name) || (!rule.individual && !person.events.includes(name) && counts.get(name) >= rule.max)
+                                                return { value: name, label: name, disabled: full, note: full ? 'Full' : rule.label.replace('exactly ', '') }
+                                            })]} />
+                                    </label>)}
+                                    <div className="signup-team-needs" role="status" aria-live="polite" aria-atomic="true">
+                                        {incompleteTeams.map(([name, count]) => {
+                                            const needed = TEAM_RULES[name].min - count
+                                            return <p key={name}><strong>{name}</strong> needs {needed} more {needed === 1 ? 'member' : 'members'}.</p>
+                                        })}
+                                    </div>
+                                    <label className="signup-workshop">
+                                        <input type="checkbox" checked={!!person.workshops.length}
+                                            onChange={e => update({ workshops: e.target.checked ? [workshop] : [] })} />
+                                        <span>23 Jan · {workshop}</span><strong>₹{workshopFee}</strong>
+                                    </label>
+                                    {conflict && <p role="alert">Treasure Hunt round 2 overlaps your 2 PM event.</p>}
+                                </div>
+                            </div>
+                            {message && <p role="alert">Attendee {active + 1} · {message}</p>}
+                            <div className="signup-bottom">
+                                <button type="button" className="signup-back" onClick={() => setStatus('guidelines')}><ArrowLeft size={16} /> Guidelines</button>
+                                <strong aria-live="polite">Total ₹{total}</strong>
+                                <button className="signup-action" disabled={incompleteTeams.length > 0}>Review &amp; pay <ArrowRight size={17} /></button>
+                            </div>
+                        </div>
+                    </form>}
         </div>
     </div>
 }

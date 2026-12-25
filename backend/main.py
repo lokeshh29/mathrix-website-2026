@@ -184,7 +184,7 @@ async def get_event_availability(college: str = "other"):
 
 EVENT_LIMITS = {
     "Brain to Byte": 2,
-    "Math Quiz": 3,
+    "Math Wizz": 3,
     "Crime Mystery": 3,
     "Potpourri": 3,
     "Math Treasure Hunt": 3,
@@ -193,7 +193,7 @@ EVENT_LIMITS = {
 }
 
 TIME_SLOTS = {
-    "10:30 – 11:30": {"Brain to Byte", "Math Quiz", "Crime Mystery"},
+    "10:30 – 11:30": {"Brain to Byte", "Math Wizz", "Crime Mystery"},
     "11:45 – 12:45": {"SQL – Query Quest", "Potpourri", "Math Treasure Hunt", "Magic Matix"},
     "2:00 – 3:00": {"Fractal Factory", "War of Wits (Shipwreck)"},
 }
