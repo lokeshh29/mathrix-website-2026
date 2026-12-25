@@ -1,12 +1,12 @@
 import { workshopFee } from '../fees';
 import { useState } from 'react'
-import { ArrowUpRight, Bot, CalendarDays, MapPin } from 'lucide-react'
+import { ArrowUpRight, Bot, CalendarDays, MapPin, Sparkles } from 'lucide-react'
 import { eventSchedule, eventList } from '../programme'
 import ProgrammeHeader from '../components/ProgrammeHeader'
 import EventDetails from '../components/EventDetails'
 
 const workshop = {
-  title: 'Agentic AI Workshop', date: 'January 23, 2027', category: 'Pre-symposium workshop',
+  title: 'Agentic AI Workshop', date: 'January 23, 2027 · RCC Lab', category: 'Pre-symposium workshop',
   details: {
     fee: `₹${workshopFee} per person`,
     description: 'Explore autonomous reasoning, tool-using agents and modern AI workflows in a hands-on session ahead of Mathrix ’27. The workshop takes place on a separate day from the competitions.'
@@ -31,7 +31,7 @@ export default function Schedule() {
           <button className="session workshop-row" aria-haspopup="dialog" onClick={() => select({ event: workshop })}>
             <Bot aria-hidden="true" />
             <span>{workshop.title}</span>
-            <small>{workshop.details.fee}</small>
+            <small><MapPin size={15} aria-hidden="true" />RCC Lab · {workshop.details.fee}</small>
             <ArrowUpRight aria-hidden="true" />
           </button>
         </section>
@@ -45,11 +45,17 @@ export default function Schedule() {
               <h3>{time}</h3>
               <div className="session-list">
                 {slots.map(slot => {
-                  const event = byId.get(slot.eventId)
+                  const event = byId.get(slot.eventId) || {
+                    title: slot.title,
+                    category: slot.category,
+                    icon: Sparkles,
+                    details: { description: slot.description },
+                  }
+                  const Icon = event.icon || Sparkles
                   return (
-                    <button key={slot.eventId} className="session" aria-haspopup="dialog"
+                    <button key={slot.eventId + (slot.round || '')} className="session" aria-haspopup="dialog"
                       onClick={() => select({ event, slot })}>
-                      <event.icon aria-hidden="true" />
+                      <Icon aria-hidden="true" />
                       <span>{event.title}{slot.round && <b>Round {slot.round}</b>}</span>
                       <small><MapPin size={15} aria-hidden="true" />{slot.location}</small>
                       <ArrowUpRight aria-hidden="true" />

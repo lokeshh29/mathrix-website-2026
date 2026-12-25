@@ -37,7 +37,7 @@ const Events = () => {
 
             <section className="workshop-feature">
                 <div className="workshop-copy">
-                    <p><time dateTime="2027-01-23">23 January 2027</time> · ₹{workshopFee} per person</p>
+                    <p><time dateTime="2027-01-23">23 January 2027</time> · RCC Lab · ₹{workshopFee} per person</p>
                     <h2>Agentic AI Workshop</h2>
                     <p>Learn how AI agents reason, choose tools and carry out tasks in a hands-on session.</p>
                     <Link to="/register">Register for the workshop <ArrowUpRight size={18} /></Link>

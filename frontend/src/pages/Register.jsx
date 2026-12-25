@@ -29,7 +29,7 @@ const options = { year: ['1','2','3','4','5'], foodPreference: ['Veg','Non-Veg']
 
 const EVENT_DETAILS_META = {
     'Brain to Byte': { time: '10:30 AM – 11:30 AM', venue: 'DOM LAB' },
-    'Math Quiz': { time: 'R1: 10:30–11:30 AM | R2: 3:15–4:00 PM', venue: 'R1: Drawing Hall 30 | R2: Vivek Auditorium' },
+    'Math Quiz': { time: 'R1: 10:30–11:30 AM | R2: 3:15–4:00 PM', venue: 'R1: Drawing Hall 30 | R2: Vivekananda Auditorium' },
     'Crime Mystery': { time: '10:30 AM – 11:30 AM', venue: 'Srinivasa Ramanujan Hall' },
     'SQL – Query Quest': { time: '11:45 AM – 12:45 PM', venue: 'DOM LAB' },
     'Potpourri': { time: '11:45 AM – 12:45 PM', venue: 'Drawing Hall 48' },
@@ -37,7 +37,7 @@ const EVENT_DETAILS_META = {
     'Magic Matix': { time: '11:45 AM – 12:45 PM', venue: 'Lecture Hall 1' },
     'Fractal Factory': { time: '2:00 PM – 3:00 PM', venue: 'DOM LAB - EXT' },
     'War of Wits (Shipwreck)': { time: '2:00 PM – 3:00 PM', venue: 'Lecture Hall 2' },
-    'Agentic AI Workshop': { time: 'Jan 23, 2027', venue: 'CEG, Anna University' },
+    'Agentic AI Workshop': { time: 'Jan 23, 2027', venue: 'RCC Lab, CEG, Anna University' },
 }
 
 const TEAM_RULES = {
@@ -274,7 +274,7 @@ export default function Register() {
         doc.setFontSize(8.5)
         doc.setFont(undefined, 'bold')
         doc.setTextColor(20, 60, 20)
-        doc.text('REPORTING: Please report first at Vivek Auditorium, CEG, Anna University before 9:30 AM.', 105, 37.5, { align: 'center' })
+        doc.text('REPORTING: Please report first at Vivekananda Auditorium, CEG, Anna University before 9:30 AM.', 105, 37.5, { align: 'center' })
         doc.setFontSize(8)
         doc.text('Please come with the hard copy of this receipt along with your College ID card.', 105, 42.5, { align: 'center' })
 
@@ -444,7 +444,7 @@ export default function Register() {
                 <div className="space-y-1">
                     <div>
                         <strong className="text-white">First Reporting Point:</strong> Please report first at{' '}
-                        <strong className="text-[#A6D936]">Vivek Auditorium, CEG, Anna University</strong>{' '}
+                        <strong className="text-[#A6D936]">Vivekananda Auditorium, CEG, Anna University</strong>{' '}
                         <strong className="text-white">before 9:30 AM</strong> for verification before proceeding to your event venues.
                     </div>
                     <div className="font-semibold text-white">
