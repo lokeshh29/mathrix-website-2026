@@ -13,7 +13,8 @@ import re
 from pymongo.errors import DuplicateKeyError
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Form, HTTPException
+from typing import Optional
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -302,10 +303,12 @@ def registration_quote(registrations: str = Form(...), collegeType: str = Form("
 
 
 @app.post("/register/bulk")
-def register_bulk(
+async def register_bulk(
+    request: Request,
     registrations: str = Form(...),
     transactionId: str = Form(""),
     collegeType: str = Form("other"),
+    screenshot: Optional[UploadFile] = File(None),
 ):
     reference = transactionId.strip()
     if not re.fullmatch(r"[0-9]{12}", reference):
@@ -313,6 +316,19 @@ def register_bulk(
     attendees, total = prepare_registration(registrations, collegeType)
     for attendee in attendees:
         attendee["mathrixId"] = uuid.uuid4().hex[:12].upper()
+
+    screenshot_url = ""
+    is_live_db = not local and accounts.mode not in ("demo", "test")
+    if is_live_db and not screenshot:
+        raise HTTPException(400, "Please upload a screenshot of your payment.")
+    if screenshot and is_live_db:
+        ext = (screenshot.filename or "png").split(".")[-1]
+        filename = f"{reference}_{uuid.uuid4().hex[:8]}.{ext}"
+        file_content = await screenshot.read()
+        if not MongoDBService().save_file(file_content, filename, screenshot.content_type or "image/png"):
+            raise HTTPException(500, "Failed to save payment screenshot.")
+        base_url = str(request.base_url).rstrip("/")
+        screenshot_url = f"{base_url}/uploads/{filename}"
 
     # One atomic document per payment keeps teammates together and prevents
     # concurrent submissions from reusing the same transaction reference.
@@ -323,6 +339,7 @@ def register_bulk(
         "amountDue": total,
         "collegeType": collegeType,
         "groupId": uuid.uuid4().hex,
+        "screenshotUrl": screenshot_url,
         "timestamp": datetime.datetime.now().isoformat(),
         "isBulk": True,
         "edition": "2027",
