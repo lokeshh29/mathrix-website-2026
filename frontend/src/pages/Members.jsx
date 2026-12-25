@@ -60,7 +60,7 @@ const team = [
         members: [
             { name: "Nandhini M" },
             { name: "Ritheesh Kumar U R" },
-            { name: "A Jainaf Rizwana" },
+            { name: "Jainaf Rizwana A" },
             { name: "V Gurupriyan" }
         ]
     },
