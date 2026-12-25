@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 
 import json
 import re
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from dotenv import load_dotenv
 from typing import Optional
@@ -83,7 +83,10 @@ def registration_groups():
 @app.get("/registrations")
 def get_all_registrations(authorized=Depends(admin)):
     registrations = [] if local or accounts.mode in ("demo", "test") else MongoDBService().get_all_registrations()
-    groups = local_store.groups() if local else registration_groups().find({}, {"_id": 0})
+    try:
+        groups = local_store.groups() if local else list(registration_groups().find({}, {"_id": 0}))
+    except PyMongoError as e:
+        raise HTTPException(503, f"Database connection error: {e}")
     for group in groups:
         group.pop("_id", None)
         people = group.pop("attendees", None) or []
