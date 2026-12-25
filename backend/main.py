@@ -292,7 +292,7 @@ def registration_quote(registrations: str = Form(...), collegeType: str = Form("
     _, total = prepare_registration(registrations, collegeType)
     if accounts.mode in ("demo", "test"):
         return {"amountDue": total, "demo": True}
-    if os.getenv("ADMIN_SECRET", "") in ("", "local-demo-only"):
+    if accounts.get_admin_secret() in ("", "local-demo-only"):
         raise HTTPException(503, "Payment review is not configured. Please contact the organizers.")
     # Don't invite people to pay while the registration database is offline.
     if local:

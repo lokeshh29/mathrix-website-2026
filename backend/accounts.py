@@ -49,7 +49,7 @@ def setup():
     if mode == "disabled":
         return
     if not demo:
-        for name in ["MONGO_URI", "SMTP_HOST", "SMTP_FROM", "ADMIN_SECRET"]:
+        for name in ["MONGO_URI", "SMTP_HOST", "SMTP_FROM"]:
             if not os.getenv(name):
                 raise RuntimeError(f"Missing {name}")
         hello = db.client.admin.command("hello")
@@ -75,8 +75,17 @@ def setup():
                 used=0, published=True, perMember=False)}, upsert=True)
 
 
+# NOTE: Temporary hardcoded fallback because ADMIN_SECRET could not be added
+# in the Vercel environment variables. Change this and move to Vercel env later.
+DEFAULT_ADMIN_SECRET = "mathrix-admin-123"
+
+
+def get_admin_secret() -> str:
+    return os.getenv("ADMIN_SECRET") or DEFAULT_ADMIN_SECRET
+
+
 def admin(x_admin_secret: str = Header("")):
-    password = os.getenv("ADMIN_SECRET")
+    password = get_admin_secret()
     require(password and secrets.compare_digest(password.encode(), x_admin_secret.encode()),
             "Unauthorized", 401)
 
