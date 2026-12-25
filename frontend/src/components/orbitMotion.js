@@ -14,10 +14,17 @@ export function createOrbits(stage) {
   })
   const outer = []
   let width, height, compact, hidden, spacing
+  const opening = stage.querySelector('.opening')
+  const zones = [...opening.children].map(node => ({node}))
   function resize() {
     width = stage.clientWidth
     height = stage.clientHeight
     spacing = parseFloat(getComputedStyle(paths[0].nodes[0]).fontSize)
+    for (const zone of zones) {
+      zone.top = opening.offsetTop - opening.offsetHeight/2 + zone.node.offsetTop - height/2
+      zone.bottom = zone.top + zone.node.offsetHeight
+      zone.radius = zone.node.offsetWidth/2
+    }
     compact = width < 720 || height < 480
     paths.forEach(({nodes},index) => {
       const count = compact ? [14,10][index] : nodes.length
@@ -55,11 +62,12 @@ export function createOrbits(stage) {
           const node = nodes[i]
           // Keep the title and controls clear as a symbol crosses their edges.
           const row = top/height+.5
-          const clearance = Math.max(
-            (Math.abs(left)/width-.425)/.04,
-            (Math.abs(row-(portrait ? .45 : .49))-(portrait ? .065 : .126))/.055
-          )
-          let opacity = fade*(.14+.16*depth)*clamp(clearance)*clamp((row-.085)*19)*clamp((.873-row)*18)
+          let clearance = 1
+          for (const zone of zones) {
+            const distance = Math.max(Math.abs(left)-zone.radius,zone.top-top,top-zone.bottom)
+            clearance = Math.min(clearance,(distance-spacing*.42)/spacing)
+          }
+          let opacity = fade*(.22+.23*depth)*clamp(clearance)*clamp((row-.085)*19)*clamp((.873-row)*18)
           if (index === 0) {
             if (opacity > .12) outer.push({left,top})
           } else {

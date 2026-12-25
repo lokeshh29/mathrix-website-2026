@@ -1,40 +1,44 @@
 [data-home=false] {
   --paper: var(--ink);
   --type: #FFFFFF;
-  --secondary: #D5D8CE;
+  --secondary: #c2dacf;
   --rule: var(--line);
-  --berry: var(--pink);
-  --purple: var(--lavender);
+  --berry: var(--emerald);
+  --purple: var(--mint);
   color: var(--type);
   background: var(--paper);
 }
 
 [data-home=false] main {
   background:
-    linear-gradient(rgba(166, 217, 54, 0.035) 1px, transparent 1px) center top / 56px 56px,
-    linear-gradient(90deg, rgba(166, 217, 54, 0.035) 1px, transparent 1px) center top / 56px 56px,
-    radial-gradient(ellipse 65vw 45vh at 85% 6%, rgba(40, 53, 27, 0.38), transparent 65%),
-    radial-gradient(ellipse 50vw 40vh at 10% 35%, rgba(73, 53, 31, 0.28), transparent 68%),
+    linear-gradient(rgba(146,199,170, 0.035) 1px, transparent 1px) center top / 56px 56px,
+    linear-gradient(90deg, rgba(146,199,170, 0.035) 1px, transparent 1px) center top / 56px 56px,
+    radial-gradient(ellipse 65vw 45vh at 85% 6%, rgba(28,56,45, 0.38), transparent 65%),
+    radial-gradient(ellipse 50vw 40vh at 10% 35%, rgba(23,46,38, 0.28), transparent 68%),
     var(--paper);
 }
 
 [data-home=false] nav {
-  background: rgba(8, 10, 7, 0.9);
+  background: rgba(9,14,12, 0.9);
   border-bottom: 1px solid var(--rule);
   color: var(--type);
 }
 
 [data-home=false] .announcement {
-  color: #7d93ab
+  color: #91baaa
 }
 
 [data-home=false] footer.glass {
-  background: #0d1117;
+  background: #040f0b;
   color: #f2f4f7
 }
 
 [data-home=false] main> :is(.container, .min-h-screen) {
   padding-block: clamp(36px, 4vw, 72px) clamp(64px, 8vw, 140px)
+}
+
+.events > .mx-grid:not(:empty), .events > [role=status] {
+  margin-bottom: 2rem;
 }
 
 [data-home=false] .route-title {
@@ -85,7 +89,7 @@
 .page-art {
   width: 100%;
   overflow: visible;
-  filter: drop-shadow(0 12px 18px #e5a93c22)
+  filter: drop-shadow(0 12px 18px #a0d2b722)
 }
 
 [data-home=false] :is(h2, h3, h4) {
@@ -102,17 +106,17 @@
 }
 
 [data-home=false] .btn-primary {
-  background: var(--pink);
-  color: #080A07
+  background: var(--emerald);
+  color: #090e0c
 }
 
 [data-home=false] .btn-primary:hover {
-  background: var(--lavender);
-  color: #080A07
+  background: var(--mint);
+  color: #090e0c
 }
 
 [data-home=false] :focus-visible {
-  outline: 3px solid var(--pink)
+  outline: 3px solid var(--emerald)
 }
 
 .route-title h1 span {
@@ -131,7 +135,7 @@
 .page-art {
   width: 100%;
   overflow: visible;
-  filter: drop-shadow(0 12px 18px #e5a93c22)
+  filter: drop-shadow(0 12px 18px #a0d2b722)
 }
 
 [data-home=false] :is(h2, h3, h4) {
@@ -148,381 +152,17 @@
 }
 
 [data-home=false] .btn-primary {
-  background: var(--pink);
-  color: #10151c
+  background: var(--emerald);
+  color: #06140e
 }
 
 [data-home=false] .btn-primary:hover {
-  background: var(--lavender);
-  color: #10151c
+  background: var(--mint);
+  color: #06140e
 }
 
 [data-home=false] :focus-visible {
-  outline: 3px solid var(--pink)
-}
-
-/* The event directory keeps descriptions and times aligned in separate columns. */
-[data-home=false] .events {
-  gap: 0
-}
-
-.event-directory {
-  display: grid;
-  gap: 14px
-}
-
-.events .event-directory .glass-card {
-  display: grid;
-  grid-template-columns: 12% minmax(0, 1fr);
-  gap: 24px;
-  width: 100%;
-  align-items: center;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  padding: clamp(16px, 2.1vw, 32px);
-  border-radius: 24px
-}
-
-.events .event-directory .glass-card:hover {
-  border-color: #e5a93c88;
-  box-shadow: 0 14px 42px #00000055
-}
-
-.event-symbol {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 12px;
-  color: var(--berry);
-  font: 11px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .05em
-}
-
-.event-directory> :nth-child(even) .event-symbol {
-  color: var(--purple)
-}
-
-.event-directory .event-info {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(170px, 20%) auto;
-  column-gap: 22px;
-  align-items: center
-}
-
-.event-directory .event-info h3 {
-  font-size: clamp(23px, 2.1vw, 35px);
-  align-self: end
-}
-
-.events .event-directory .event-info p {
-  grid-column: 1;
-  align-self: start;
-  color: var(--secondary)
-}
-
-.event-meta {
-  grid-column: 2;
-  grid-row: 1/3;
-  color: var(--secondary);
-  font: 13px/1.7 var(--mono);
-  display: grid;
-  gap: 6px
-}
-
-.event-meta svg {
-  flex-shrink: 0
-}
-
-.events .event-info .btn {
-  grid-column: 3;
-  grid-row: 1/3;
-  margin: 0;
-  padding: 14px 18px;
-  font-size: 13px
-}
-
-.event-overlay {
-  color: #FFFFFF
-}
-
-.events .event-directory .glass-card:hover {
-  border-color: #e5a93c88;
-  box-shadow: 0 14px 42px #00000055
-}
-
-.event-symbol {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 12px;
-  color: var(--berry);
-  font: 11px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .05em
-}
-
-.event-directory> :nth-child(even) .event-symbol {
-  color: var(--purple)
-}
-
-.event-directory .event-info {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(170px, 20%) auto;
-  column-gap: 22px;
-  align-items: center
-}
-
-.event-directory .event-info h3 {
-  font-size: clamp(23px, 2.1vw, 35px);
-  align-self: end
-}
-
-.events .event-directory .event-info p {
-  grid-column: 1;
-  align-self: start;
-  color: var(--secondary)
-}
-
-.event-meta {
-  grid-column: 2;
-  grid-row: 1/3;
-  color: var(--secondary);
-  font: 13px/1.7 var(--mono);
-  display: grid;
-  gap: 6px
-}
-
-.event-meta svg {
-  flex-shrink: 0
-}
-
-.events .event-info .btn {
-  grid-column: 3;
-  grid-row: 1/3;
-  margin: 0;
-  padding: 14px 18px;
-  font-size: 13px
-}
-
-.event-overlay {
-  color: #f2f4f7
-}
-
-/* The timeline uses the time axis as the focal point. */
-.day-heading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 16px;
-  margin: 0 auto 55px
-}
-
-.day-heading> :first-child {
-  display: none
-}
-
-.day-heading h2,
-.agenda h3 {
-  color: var(--type)
-}
-
-.day-heading p,
-.agenda .text-purple-400 {
-  color: var(--purple)
-}
-
-.day-heading p {
-  font: 14px var(--mono);
-  text-transform: uppercase;
-  margin-top: 10px
-}
-
-.agenda .text-4xl {
-  font: 500 clamp(28px, 3.3vw, 56px)/1.1 var(--display);
-  letter-spacing: -.04em;
-  color: var(--type);
-  background: none
-}
-
-.agenda .glass-card {
-  border-radius: 6px 26px 26px 26px;
-  background: var(--panel);
-  border: 1px solid var(--rule)
-}
-
-.agenda> :nth-child(odd) .glass-card {
-  background: var(--panel);
-  border-color: #e5a93c33;
-  border-radius: 26px 6px 26px 26px
-}
-
-.agenda .glass-card:hover h3 {
-  color: var(--pink)
-}
-
-.agenda :is(.text-gray-400, .text-gray-500, .text-gray-600) {
-  color: var(--secondary)
-}
-
-.agenda .text-orange-400 {
-  color: var(--berry)
-}
-
-.agenda .text-xs .flex.gap-4 {
-  flex-wrap: wrap;
-  gap: 6px
-}
-
-.agenda .absolute.w-4 {
-  background: var(--pink);
-  border-color: var(--panel);
-  box-shadow: 0 0 0 1px rgba(166, 217, 54, 0.34)
-}
-
-.agenda .w-px {
-  background: linear-gradient(var(--pink), var(--lavender))
-}
-
-.day-heading> :first-child {
-  display: none
-}
-
-.day-heading h2,
-.agenda h3 {
-  color: var(--type)
-}
-
-.day-heading p,
-.agenda .text-purple-400 {
-  color: var(--purple)
-}
-
-.day-heading p {
-  font: 14px var(--mono);
-  text-transform: uppercase;
-  margin-top: 10px
-}
-
-.agenda .text-4xl {
-  font: 500 clamp(28px, 3.3vw, 56px)/1.1 var(--display);
-  letter-spacing: -.04em;
-  color: var(--type);
-  background: none
-}
-
-.agenda .glass-card {
-  border-radius: 6px 26px 26px 26px;
-  background: var(--panel);
-  border: 1px solid var(--rule)
-}
-
-.agenda> :nth-child(odd) .glass-card {
-  background: var(--panel);
-  border-color: #e5a93c33;
-  border-radius: 26px 6px 26px 26px
-}
-
-.agenda .glass-card:hover h3 {
-  color: var(--pink)
-}
-
-.agenda :is(.text-gray-400, .text-gray-500, .text-gray-600) {
-  color: var(--secondary)
-}
-
-.agenda .text-orange-400 {
-  color: var(--berry)
-}
-
-.agenda .text-xs .flex.gap-4 {
-  flex-wrap: wrap;
-  gap: 6px
-}
-
-.agenda .absolute.w-4 {
-  background: var(--pink);
-  border-color: var(--panel);
-  box-shadow: 0 0 0 1px #e6cfa355
-}
-
-.agenda .w-px {
-  background: linear-gradient(var(--pink), var(--lavender))
-}
-
-/* Role headings stay beside their team as the names move past. */
-.directory {
-  display: grid;
-  gap: clamp(36px, 6vw, 96px)
-}
-
-.directory>div {
-  display: grid;
-  grid-template-columns: 31% 1fr;
-  align-items: start;
-  gap: 5%
-}
-
-.directory>div h2 {
-  position: sticky;
-  top: calc(var(--nav) + 28px);
-  margin: 0;
-  text-align: left;
-  font-size: clamp(21px, 2.1vw, 32px);
-  color: var(--purple)
-}
-
-.directory>div h2 span {
-  padding: 0;
-  border: none
-}
-
-.people {
-  display: grid;
-  gap: 0
-}
-
-.people .glass-card {
-  padding: 22px 0;
-  min-width: 0;
-  border: none;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-  background: none;
-  align-items: start
-}
-
-.people .glass-card:first-child {
-  padding-top: 0
-}
-
-.people .glass-card>div.absolute {
-  display: none
-}
-
-.people .glass-card>div.text-center {
-  text-align: left;
-  margin-bottom: 0
-}
-
-.people .glass-card h3 {
-  white-space: normal;
-  color: var(--type);
-  font-size: clamp(24px, 2.65vw, 44px)
-}
-
-.people .glass-card p {
-  white-space: normal;
-  text-align: left;
-  color: var(--secondary);
-  font: clamp(15px, 1.15vw, 18px)/1.55 var(--mono);
-  margin-top: 10px;
-  text-transform: none
-}
-
-.people .glass-card p span {
-  white-space: normal
+  outline: 3px solid var(--emerald)
 }
 
 /* Contact information and a dark writing surface. */
@@ -569,17 +209,17 @@
 }
 
 .contact-layout form :is(input, textarea) {
-  background: #11160E;
-  border-color: rgba(196, 232, 117, 0.2);
+  background: #111c17;
+  border-color: rgba(192,218,203, 0.2);
   color: #FFFFFF
 }
 
 [data-home=false] main :is(input, textarea)::placeholder {
-  color: #858B7D
+  color: #91afa3
 }
 
 [data-home=false] main :is(input, textarea):focus {
-  border-color: var(--pink)
+  border-color: var(--emerald)
 }
 
 .contact-layout>div:first-child :is(.text-gray-400, .text-white\/90) {
@@ -612,35 +252,17 @@
 }
 
 .contact-layout form :is(input, textarea) {
-  background: #10151c;
-  border-color: #7d93ab33;
+  background: #06140e;
+  border-color: #91baaa33;
   color: #f2f4f7
 }
 
 [data-home=false] main :is(input, textarea)::placeholder {
-  color: #8a97a6
+  color: #9bcaba
 }
 
 [data-home=false] main :is(input, textarea):focus {
-  border-color: var(--pink)
-}
-
-[data-page=sponsors] main .glass-card {
-  background: transparent;
-  border: none;
-  padding: 16px 0;
-  text-align: center
-}
-
-[data-page=sponsors] main .glass-card span.text-pink-300 {
-  color: var(--purple);
-  font: 500 clamp(30px, 4vw, 58px) var(--display);
-  letter-spacing: -.04em
-}
-
-[data-page=sponsors] main .glass-card span.text-gray-400 {
-  color: var(--secondary);
-  font-size: 16px
+  border-color: var(--emerald)
 }
 
 [data-page=workshops] .route-title {
@@ -733,24 +355,6 @@
 }
 
 @media(max-width:1060px) {
-  .event-directory .event-info {
-    grid-template-columns: 1fr auto
-  }
-
-  .event-meta {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px
-  }
-
-  .events .event-info .btn {
-    grid-column: 2;
-    grid-row: 1/4
-  }
-
   .contact-layout {
     gap: 28px
   }
@@ -770,56 +374,6 @@
     margin-top: 14px;
     font-size: 15px;
     width: 100%
-  }
-
-  .events .event-directory .glass-card {
-    grid-template-columns: 1fr;
-    gap: 17px;
-    padding: 22px
-  }
-
-  .event-symbol {
-    display: flex;
-    align-items: center;
-    justify-content: space-between
-  }
-
-  .event-symbol svg {
-    width: 29px;
-    height: 29px
-  }
-
-  .event-directory .event-info {
-    display: block
-  }
-
-  .event-meta {
-    font-size: 12px;
-    gap: 8px 16px
-  }
-
-  .events .event-info .btn {
-    margin-top: 20px
-  }
-
-  .directory>div {
-    display: block
-  }
-
-  .directory>div h2 {
-    position: relative;
-    top: auto;
-    margin-bottom: 20px;
-    font-size: 18px
-  }
-
-  .people .glass-card h3 {
-    font-size: 24px
-  }
-
-  .agenda .glass-card {
-    text-align: left;
-    padding: 18px
   }
 
   .closed-registration {
@@ -856,55 +410,11 @@
   }
 }
 
-
 /* Page-specific compositions */
-[data-page=sponsors] .route-title {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  padding-bottom: 36px;
-  text-align: center
-}
-
-[data-page=sponsors] .route-title .page-art {
-  width: min(45vw, 260px);
-  margin-bottom: 24px
-}
-
-[data-page=sponsors] main .route-title h1,
-[data-page=sponsors] .route-title p {
-  text-align: center;
-  margin-inline: auto
-}
-
-[data-page=sponsors] .route-title p {
-  text-wrap: balance
-}
-
-[data-page=members] .directory>div {
-  gap: 4%
-}
 
 [data-page=contact] .route-title {
   border-bottom: none;
   margin-bottom: 0
-}
-
-[data-page=schedule] .route-title {
-  grid-template-columns: min(25%, 310px) 1fr;
-  gap: 7%
-}
-
-[data-page=schedule] .route-title .page-art {
-  grid-area: 1 / 1
-}
-
-[data-page=schedule] .agenda>.relative:last-child {
-  margin-bottom: 0
-}
-
-[data-page=schedule] .agenda>div.relative .glass-card {
-  box-shadow: 0 10px 26px #35215d08
 }
 
 [data-page=events] main .route-title {
@@ -922,7 +432,7 @@
 }
 
 [data-page=admin] main .glass-card input::placeholder {
-  color: #858B7D
+  color: #91afa3
 }
 
 [data-page=admin] main .glass-card input {
@@ -934,21 +444,9 @@
 }
 
 @media(max-width:767px) {
-  [data-page=schedule] .route-title {
-    grid-template-columns: 23% 1fr;
-    gap: 6%
-  }
 
   [data-page=contact] .route-title {
     margin-bottom: 20px
-  }
-
-  [data-page=members] .people .glass-card {
-    padding-block: 14px
-  }
-
-  [data-page=members] .directory h2 {
-    margin-bottom: 4px
   }
 
   [data-page=admin] main .glass-card {
@@ -959,4 +457,32 @@
     padding: 14px;
     font-size: 14px
   }
+}
+.page-heading {
+  text-align: center;
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+
+.page-heading h1 {
+  font: 550 clamp(34px, 5vw, 68px)/1.1 var(--display);
+  letter-spacing: -.05em;
+}
+
+.page-heading em {
+  font-family: Georgia, serif;
+  color: var(--mint);
+}
+
+.page-heading p {
+  margin: 12px auto 0;
+  max-width: 42em;
+  color: var(--secondary);
+  text-wrap: balance;
+}
+
+[data-page=sponsors] main .glass-card {
+  background: transparent;
+  border: none;
+  padding: 16px 0;
+  text-align: center
 }

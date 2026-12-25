@@ -1,9 +1,9 @@
 nav {
-  --surface: rgba(17, 22, 14, 0.88);
-  --edge: rgba(196, 232, 117, 0.16);
-  --accent: #A6D936;
-  --contrast: #080A07;
-  --action: #A6D936;
+  --surface: rgba(17,28,23, 0.88);
+  --edge: rgba(192,218,203, 0.16);
+  --accent: #92c7aa;
+  --contrast: #090e0c;
+  --action: #92c7aa;
 }
 
 .nav-row {
@@ -41,7 +41,7 @@ nav {
   font: 650 15px 'DM Sans', sans-serif;
   transition: background-color 180ms ease, color 180ms ease;
 }
-.register-direct:is(:hover,[aria-current]) { background:#C4E875; color:#080A07; box-shadow:0 0 20px rgba(166,217,54,.4) }
+.register-direct:is(:hover,[aria-current]) { background:#c0dacb; color:#090e0c; box-shadow:0 0 20px rgba(146,199,170,.4) }
 .page-links {
   position: relative;
   background: var(--surface);
@@ -95,6 +95,13 @@ nav .ruler {
   top: 72px;
   height: 30px;
   width: min(30vw, 360px)
+}
+
+@media(min-width:641px) and (max-width:1170px) {
+  nav .brand { font-size:24px }
+  nav .brand-icon { width:38px; height:36px }
+  nav .brand-icon img { height:44px }
+  .page-links a { padding-inline:11px }
 }
 
 @media(max-width:960px) {
@@ -170,8 +177,8 @@ nav .ruler {
   }
 
   nav .ruler {
-    left: 48%;
-    width: min(30vw, 100% - 284px)
+    left: 50%;
+    width: min(30vw, 100% - 306px)
   }
 }
 

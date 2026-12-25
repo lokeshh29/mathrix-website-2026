@@ -1,12 +1,16 @@
-import asyncio
+import base64
 import datetime
-import logging
+import io
+import os
+from urllib.parse import quote, urlencode
+
+import qrcode
 import uuid
 from contextlib import asynccontextmanager
 
-from typing import List, Optional
 import json
-import random
+import re
+from pymongo.errors import DuplicateKeyError
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, HTTPException
@@ -17,39 +21,22 @@ load_dotenv()
 from fastapi.middleware.cors import CORSMiddleware
 import accounts
 import enrollments
-import payments
 from accounts import demo, admin
 from utils.db_service import MongoDBService
+from utils import local_store
+
+local = accounts.mode == "disabled" and os.getenv("LOCAL_SQLITE") == "true"
 
 
 @asynccontextmanager
 async def lifespan(app):
     accounts.setup()
-    stop = asyncio.Event()
-
-    async def worker():
-        while not stop.is_set():
-            try:
-                await asyncio.to_thread(payments.recover)
-            except Exception:
-                logging.exception("Payment recovery unavailable")
-            try:
-                await asyncio.wait_for(stop.wait(), timeout=15)
-            except asyncio.TimeoutError:
-                pass
-
-    task = asyncio.create_task(worker()) if accounts.mode != "disabled" else None
-    try:
-        yield
-    finally:
-        stop.set()
-        if task:
-            await task
+    yield
 
 
 app = FastAPI(title="Mathrix API", lifespan=lifespan)
 if accounts.mode != "disabled":
-    for module in (accounts, enrollments, payments):
+    for module in (accounts, enrollments):
         app.include_router(module.router)
 else:
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT"])
@@ -68,6 +55,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "https://mathrix-website-2026.onrender.com",
         "https://www.mathrix.co.in",
         "https://mathrix.co.in"
@@ -79,29 +68,56 @@ app.add_middleware(
 
 @app.get("/uploads/{filename}", dependencies=[Depends(admin)])
 def legacy_screenshot(filename: str):
-    image = None if demo else MongoDBService().get_file(filename)
+    image = None if demo or local else MongoDBService().get_file(filename)
     if not image:
         raise HTTPException(404, "Screenshot unavailable")
     return StreamingResponse(image, media_type="application/octet-stream",
                              headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
+def registration_groups():
+    database = accounts.db if accounts.mode in ("demo", "test") else MongoDBService().db
+    return database.registration_groups
+
+
 @app.get("/registrations")
-async def get_all_registrations(authorized=Depends(admin)):
-
-    if demo:
-        return {"registrations": []}
-    db = MongoDBService()
-    registrations = db.get_all_registrations()
-
-    # Sort by timestamp descending
-    registrations.sort(key=lambda x: x.get('timestamp', ''), reverse=True)
-
+def get_all_registrations(authorized=Depends(admin)):
+    registrations = [] if local or accounts.mode in ("demo", "test") else MongoDBService().get_all_registrations()
+    groups = local_store.groups() if local else registration_groups().find({}, {"_id": 0})
+    for group in groups:
+        group.pop("_id", None)
+        people = group.pop("attendees")
+        registrations.extend({**group, **person} for person in people)
+    registrations.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
     return {"registrations": registrations}
+
+
+@app.put("/registration-groups/{group_id}/verify", dependencies=[Depends(admin)])
+def verify_payment(group_id: str):
+    verified_at = datetime.datetime.now().isoformat()
+    matched = local_store.update_group(group_id, verified_at=verified_at) if local else registration_groups().update_one(
+        {"groupId": group_id, "paymentStatus": "pending"},
+        {"$set": {"paymentStatus": "verified", "verifiedAt": verified_at}},
+    ).matched_count
+    if not matched:
+        raise HTTPException(409, "No pending registration found.")
+    return {"paymentStatus": "verified"}
+
+
+@app.delete("/registration-groups/{group_id}/{mid}", dependencies=[Depends(admin)])
+def remove_attendee(group_id: str, mid: str):
+    removed = local_store.update_group(group_id, remove_mid=mid) if local else registration_groups().update_one(
+        {"groupId": group_id, "attendees.mathrixId": mid},
+        {"$pull": {"attendees": {"mathrixId": mid}}},
+    ).modified_count
+    if not removed:
+        raise HTTPException(404, "Registration not found.")
+    return {"status": "success"}
+
 
 @app.delete("/registrations/{transactionId}")
 async def delete_registration(transactionId: str, authorized=Depends(admin)):
-    if demo:
-        raise HTTPException(404, "No legacy records in demo mode")
+    if demo or local:
+        raise HTTPException(404, "No legacy records available")
     db = MongoDBService()
     if db.delete_registration(transactionId):
         return {"status": "success", "message": "Registration deleted"}
@@ -126,6 +142,9 @@ async def save_contact_message(payload: ContactMessage):
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "edition": "2027"
     }
+    if local:
+        local_store.save_message(msg_doc)
+        return {"status": "success", "message": "Message saved successfully"}
     if demo:
         accounts.db.messages.insert_one(msg_doc)
         return {"status": "success", "message": "Demo message saved"}
@@ -136,7 +155,8 @@ async def save_contact_message(payload: ContactMessage):
 
 @app.get("/messages")
 async def get_all_messages(authorized=Depends(admin)):
-
+    if local:
+        return {"messages": local_store.messages()}
     if demo:
         return {"messages": list(accounts.db.messages.find({}, {"_id": 0}))}
     db = MongoDBService()
@@ -144,6 +164,10 @@ async def get_all_messages(authorized=Depends(admin)):
 
 @app.delete("/messages/{messageId}")
 async def delete_message(messageId: str, authorized=Depends(admin)):
+    if local:
+        if local_store.delete_message(messageId):
+            return {"status": "success"}
+        raise HTTPException(404, "Message not found")
     if demo:
         accounts.db.messages.delete_one({"id": messageId})
         return {"status": "success"}
@@ -174,12 +198,11 @@ TIME_SLOTS = {
 }
 
 
-def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
+def _validate_bulk(attendees_list: list) -> None:
     if not attendees_list:
         raise HTTPException(status_code=400, detail="At least one attendee is required.")
 
     event_counts = {}
-    total_inr = 0
 
     for idx, attendee in enumerate(attendees_list):
         events = attendee.get("events", []) or []
@@ -201,12 +224,6 @@ def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
         for ev in events:
             event_counts[ev] = event_counts.get(ev, 0) + 1
 
-        is_ceg = college_type == "ceg" or "ceg" in (attendee.get("college") or "").lower()
-        if events:
-            total_inr += 60 if is_ceg else 150
-        if workshops:
-            total_inr += 150
-
     for event_name, limit in EVENT_LIMITS.items():
         if event_counts.get(event_name, 0) > limit:
             raise HTTPException(
@@ -214,108 +231,112 @@ def _validate_and_price_bulk(attendees_list: list, college_type: str) -> int:
                 detail=f"Event '{event_name}' allows maximum {limit} participants per team. You selected {event_counts.get(event_name, 0)}.",
             )
 
-    return total_inr * 100  # paise
+def prepare_registration(registrations: str, college_type: str):
+    try:
+        people = json.loads(registrations)
+    except ValueError:
+        raise HTTPException(400, "Invalid registration data.")
+    if not isinstance(people, list) or not 1 <= len(people) <= 3:
+        raise HTTPException(400, "Register one to three attendees.")
+    if college_type not in ("ceg", "other"):
+        raise HTTPException(400, "Invalid college category.")
+    fields = ("fullName", "email", "phone", "college", "course", "specialization", "year")
+    if college_type == "other":
+        fields += ("foodPreference",)
+    attendees = []
+    total = 0
+    for person in people:
+        if not isinstance(person, dict):
+            raise HTTPException(400, "Invalid attendee details.")
+        attendee = {field: str(person.get(field) or "").strip() for field in fields}
+        if not all(attendee.values()):
+            raise HTTPException(400, "Complete all attendee details.")
+        for key in ("events", "workshops"):
+            choices = person.get(key, [])
+            if not isinstance(choices, list) or not all(isinstance(item, str) for item in choices):
+                raise HTTPException(400, "Invalid event selection.")
+            attendee[key] = choices
+        if attendee["events"]:
+            total += 50 if college_type == "ceg" else 150
+        if attendee["workshops"]:
+            total += 100
+        if college_type == "ceg" and attendee["college"] != "CEG, Anna University":
+            raise HTTPException(400, "Check the selected college category.")
+        attendees.append(attendee)
+    _validate_bulk(attendees)
+    return attendees, total
 
 
-class BulkOrderRequest(BaseModel):
-    registrations: list
-    collegeType: str = "other"
+# Payee and merchant category from the organizers' existing SBI QR.
+UPI_ID = "10496975761@sbi"
+PAYEE = "MATHEMATICS COLLOQUIUM"
 
 
-@app.post("/register/bulk/order")
-async def create_bulk_razorpay_order(payload: BulkOrderRequest):
-    amount_paise = _validate_and_price_bulk(payload.registrations, payload.collegeType)
-    if amount_paise == 0:
-        return {"mode": "free", "amount": 0}
-
-    if demo or payments.gateway is None:
-        return {
-            "mode": "demo",
-            "amount": amount_paise,
-            "currency": "INR",
-            "eventName": "Mathrix'27 Registration",
-        }
-
-    receipt_id = f"mx27_{uuid.uuid4().hex[:16]}"
-    order = payments.gateway.order.create(
-        {"amount": amount_paise, "currency": "INR", "receipt": receipt_id},
-        timeout=12,
-    )
+def payment_request(total: int):
+    params = {
+        "pa": UPI_ID, "pn": PAYEE, "cu": "INR",
+        "am": f"{total}.00", "tn": "Mathrix 2027",
+    }
+    uri = "upi://pay?" + urlencode(params, quote_via=quote)
+    buffer = io.BytesIO()
+    qrcode.make(uri).save(buffer, format="PNG")
     return {
-        "mode": accounts.mode,
-        "keyId": payments.key,
-        "orderId": order["id"],
-        "amount": amount_paise,
-        "currency": "INR",
-        "eventName": "Mathrix'27 Registration",
+        "upiId": UPI_ID, "payee": PAYEE, "uri": uri,
+        "qr": "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii"),
     }
 
 
+@app.post("/register/bulk/quote")
+def registration_quote(registrations: str = Form(...), collegeType: str = Form("other")):
+    _, total = prepare_registration(registrations, collegeType)
+    if accounts.mode in ("demo", "test"):
+        return {"amountDue": total, "demo": True}
+    if os.getenv("ADMIN_SECRET", "") in ("", "local-demo-only"):
+        raise HTTPException(503, "Payment review is not configured. Please contact the organizers.")
+    # Don't invite people to pay while the registration database is offline.
+    if local:
+        local_store.check_ready()
+    else:
+        registration_groups().database.command("ping")
+    return {"amountDue": total, **payment_request(total)}
+
+
 @app.post("/register/bulk")
-async def register_bulk(
+def register_bulk(
     registrations: str = Form(...),
+    transactionId: str = Form(""),
     collegeType: str = Form("other"),
-    razorpay_order_id: Optional[str] = Form(None),
-    razorpay_payment_id: Optional[str] = Form(None),
-    razorpay_signature: Optional[str] = Form(None),
 ):
-    attendees_list = json.loads(registrations)
-    if not isinstance(attendees_list, list):
-        raise HTTPException(status_code=400, detail="Invalid registrations format")
+    reference = transactionId.strip()
+    if not re.fullmatch(r"[0-9]{12}", reference):
+        raise HTTPException(400, "Enter a 12-digit UPI Reference Number.")
+    attendees, total = prepare_registration(registrations, collegeType)
+    for attendee in attendees:
+        attendee["mathrixId"] = uuid.uuid4().hex[:12].upper()
 
-    amount_paise = _validate_and_price_bulk(attendees_list, collegeType)
-
-    if amount_paise > 0 and not demo and payments.gateway is not None:
-        if not (razorpay_order_id and razorpay_payment_id and razorpay_signature):
-            raise HTTPException(status_code=400, detail="Payment verification details are required.")
-        try:
-            payments.gateway.utility.verify_payment_signature(
-                {
-                    "razorpay_order_id": razorpay_order_id,
-                    "razorpay_payment_id": razorpay_payment_id,
-                    "razorpay_signature": razorpay_signature,
-                }
-            )
-        except Exception:
-            raise HTTPException(status_code=400, detail="Invalid Razorpay payment signature.")
-
-    timestamp = datetime.datetime.now().isoformat()
-    group_id = str(uuid.uuid4())
-    generated_ids = []
-    db = None if demo else MongoDBService()
-
-    for attendee in attendees_list:
-        mathrix_id = str(random.randint(100000, 999999))
-        txn_id = razorpay_payment_id or (f"FREE-{mathrix_id}" if amount_paise == 0 else f"DEMO-{mathrix_id}")
-        data = {
-            "fullName": attendee.get("fullName"),
-            "email": attendee.get("email"),
-            "phone": attendee.get("phone"),
-            "college": attendee.get("college"),
-            "course": attendee.get("course"),
-            "specialization": attendee.get("specialization"),
-            "year": attendee.get("year"),
-            "foodPreference": attendee.get("foodPreference", ""),
-            "transactionId": txn_id,
-            "razorpayOrderId": razorpay_order_id or "",
-            "events": attendee.get("events", []),
-            "workshops": attendee.get("workshops", []),
-            "screenshotUrl": "",
-            "timestamp": timestamp,
-            "mathrixId": mathrix_id,
-            "isBulk": True,
-            "groupId": group_id,
-            "edition": "2027",
-        }
-        if demo:
-            accounts.db.registrations.insert_one(dict(data))
-            generated_ids.append(mathrix_id)
-        elif db.save_registration(data):
-            generated_ids.append(mathrix_id)
+    # One atomic document per payment keeps teammates together and prevents
+    # concurrent submissions from reusing the same transaction reference.
+    group = {
+        "_id": reference,
+        "transactionId": reference,
+        "paymentStatus": "pending",
+        "amountDue": total,
+        "collegeType": collegeType,
+        "groupId": uuid.uuid4().hex,
+        "timestamp": datetime.datetime.now().isoformat(),
+        "isBulk": True,
+        "edition": "2027",
+        "attendees": attendees,
+    }
+    try:
+        if local:
+            local_store.save_group(group)
         else:
-            raise HTTPException(status_code=500, detail=f"Failed to save registration for {attendee.get('email')}")
-
-    return {"status": "success", "message": "Registration successful", "ids": generated_ids}
+            registration_groups().insert_one(group)
+    except DuplicateKeyError:
+        raise HTTPException(409, "UPI Reference Number already submitted. Do not pay again. Contact the organizers with your receipt.")
+    return {"status": "pending", "transactionId": reference, "amountDue": total,
+            "ids": [person["mathrixId"] for person in attendees]}
 
 
 if __name__ == "__main__":

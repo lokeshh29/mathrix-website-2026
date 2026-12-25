@@ -81,7 +81,7 @@ def create(body: Draft, user: User):
     require(len(people) == len(members), "One or more MIDs are invalid")
     require(not db.enrollments.find_one({"members": {"$in": members}, "eventId": body.eventId,
                                           "status": {"$in": ["HELD", "CONFIRMED", "REVIEW"]}}),
-            "A member already has a reservation or payment under review")
+            "A member already has a reservation")
     doc = dict(_id=uuid.uuid4().hex, eventId=body.eventId, name=event["name"],
                edition=event["edition"], leader=mid, team=body.teamName.strip(),
                members=members, accepted=[mid], amount=price(event, people),
@@ -120,23 +120,24 @@ def reserve(item, session):
                                      {"$inc": {"used": 1}}, session=session).modified_count)
 
 
-def hold(eid, mid, expected):
+@router.post("/enrollments/{eid}/confirm")
+def confirm(eid: str, user: User):
+    mid = user["_id"]
+
     def run(session):
         item = entry(eid, mid, session)
-        require(item["leader"] == mid, "Only the leader can pay", 403)
-        require(item["amount"] == expected, "Review the updated total")
-        if item["status"] in ("HELD", "CONFIRMED"):
+        require(item["leader"] == mid, "Only the leader can confirm", 403)
+        if item["status"] == "CONFIRMED":
             return item
-        require(item["status"] == "DRAFT", "This entry is no longer payable")
+        require(item["status"] == "DRAFT", "This entry cannot be confirmed")
         require(set(item["members"]) == set(item["accepted"]), "Waiting for member acceptance")
         event = db.events.find_one({"_id": item["eventId"]}, session=session)
         people = list(db.students.find({"_id": {"$in": item["members"]}}, session=session))
         require(available(event) and event["edition"] == item["edition"] and
-                len(people) == len(item["members"]) and price(event, people) == expected,
+                len(people) == len(item["members"]) and price(event, people) == item["amount"],
                 "Event terms changed. Cancel the draft and select the event again.")
         require(reserve(item, session), "No places left or a member is already enrolled")
-        changes = dict(status="HELD" if expected else "CONFIRMED", active=True,
-                       expires=time.time() + 600 if expected else None)
+        changes = dict(status="CONFIRMED", active=True)
         db.enrollments.update_one({"_id": eid}, {"$set": changes}, session=session)
         return {**item, **changes}
     try:
@@ -149,10 +150,7 @@ def hold(eid, mid, expected):
 def dashboard(user: User):
     entries = list(db.enrollments.find({"members": user["_id"], "status": {"$ne": "CANCELLED"}})
                    .sort("created", -1))
-    paid_entries = [row["_id"] for row in entries if row["leader"] == user["_id"]]
-    history = list(db.payments.find({"enrollmentId": {"$in": paid_entries}},
-                                    {"enrollmentId": 1, "amount": 1, "status": 1, "refunded": 1}))
-    return {"student": user, "entries": entries, "mode": mode, "payments": history}
+    return {"student": user, "entries": entries, "mode": mode}
 
 
 @router.get("/me/legacy")
@@ -184,13 +182,7 @@ def document(eid: str, kind: str, user: User):
     item = entry(eid, mid)
     require(item["status"] == "CONFIRMED", "Enrollment not confirmed")
     lines = [item["name"], user["fullName"], mid, f"Entry {eid}"]
-    if kind == "receipt":
-        require(item["leader"] == mid and item.get("paymentId"), "No receipt available", 403)
-        payment = db.payments.find_one({"_id": item["paymentId"]})
-        lines += [f"Paid INR {payment['amount']/100:.2f}", payment["_id"],
-                  f"Refunded INR {payment['refunded']/100:.2f}"]
-    else:
-        require(kind == "ticket", "Unknown document", 404)
+    require(kind == "ticket", "Unknown document", 404)
     buf = io.BytesIO()
     pdf = canvas.Canvas(buf)
     pdf.setFont("Helvetica-Bold", 20)
@@ -200,24 +192,20 @@ def document(eid: str, kind: str, user: User):
         lines.append("TEST ONLY - NOT VALID FOR ADMISSION")
     for i, line in enumerate(lines):
         pdf.drawString(48, 710 - i * 26, line)
-    if kind == "ticket":
-        qr = qrcode.make(f"mathrix:{eid}:{mid}").convert("RGB")
-        pdf.drawImage(ImageReader(qr), 48, 300, 175, 175)
+    qr = qrcode.make(f"mathrix:{eid}:{mid}").convert("RGB")
+    pdf.drawImage(ImageReader(qr), 48, 300, 175, 175)
     pdf.save()
     return Response(buf.getvalue(), media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{kind}-{eid}.pdf"',
                              "Cache-Control": "no-store"})
 
 
-@router.get("/admin/payments", dependencies=[Depends(admin)])
+@router.get("/admin/enrollments", dependencies=[Depends(admin)])
 def report():
     events = []
     for event in db.events.find():
         rows = list(db.enrollments.find({"eventId": event["_id"]}))
-        payments = list(db.payments.find({"eventId": event["_id"]}))
-        events.append(dict(event, entries=rows, payments=payments,
-                           gross=sum(p["amount"] for p in payments if p["captured"]),
-                           refunded=sum(p["refunded"] for p in payments)))
+        events.append(dict(event, entries=rows))
     students = list(db.students.find({}, {"fullName": 1, "college": 1, "verifiedCEG": 1}))
     return {"events": events, "mode": mode, "students": students}
 

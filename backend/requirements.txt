@@ -9,4 +9,3 @@ pillow
 pymongo
 dnspython
 gunicorn
-razorpay==2.0.2

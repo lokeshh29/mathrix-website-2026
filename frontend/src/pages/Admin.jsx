@@ -1,8 +1,10 @@
-import PaymentAdmin from './PaymentAdmin';
-import { apiBase } from '../checkout';
+import Dropdown from '../components/Dropdown'
+import { useChangeMotion } from '../components/useChangeMotion'
+import EnrollmentAdmin from './EnrollmentAdmin';
+import { apiBase } from '../api';
 import PageArt from '../components/PageArt';
 import React, { useState, useEffect } from 'react';
-import { Search, Download, Filter, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
+import { Search, Download, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -35,8 +37,14 @@ const Admin = () => {
     }
     const [deleteId, setDeleteId] = useState(null);
     const [deletePasswordInput, setDeletePasswordInput] = useState("");
+    const panel = useChangeMotion([activeTab, sortOrder, selectedEvent].join(':'))
+    const imageMotion = useChangeMotion(selectedImage, { distance: 0 })
+    const deleteMotion = useChangeMotion(deleteId, { distance: 0 })
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [showExcelMenu, setShowExcelMenu] = useState(false);
+
+    const exportMenu = useChangeMotion(showExportMenu)
+    const excelMenu = useChangeMotion(showExcelMenu)
 
     // Extract unique events for the filter dropdown
     const allEvents = ['All', ...new Set(registrations.flatMap(reg => reg.events || []))];
@@ -53,7 +61,7 @@ const Admin = () => {
                 fetchMessages(password)
             ]);
             setIsAuthenticated(true);
-        } catch (err) {
+        } catch {
             setError('Invalid Password or Server Error');
             setIsAuthenticated(false);
         } finally {
@@ -114,7 +122,7 @@ const Admin = () => {
             reg.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
             reg.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
             reg.phone.includes(searchTerm) ||
-            reg.transactionId.includes(searchTerm);
+            reg.transactionId.toLowerCase().includes(searchTerm.toLowerCase());
 
         const matchesEvent = selectedEvent === 'All' || (reg.events || []).includes(selectedEvent);
 
@@ -124,6 +132,27 @@ const Admin = () => {
         const dateB = new Date(b.timestamp || 0);
         return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
     });
+
+    const handleExportCSV = (start, end) => {
+        const fields = ['mathrixId', 'fullName', 'email', 'phone', 'college', 'course', 'year',
+            'specialization', 'foodPreference', 'events', 'workshops', 'transactionId', 'groupId',
+            'amountDue', 'paymentStatus'];
+        const quote = value => {
+            const text = String(value ?? '').replaceAll('"', '""');
+            const prefix = /^[=+@\-\s]/.test(text) ? "'" : '';
+            return '"' + prefix + text + '"';
+        };
+        const rows = filteredRegistrations.slice(start, end).map(reg =>
+            fields.map(key => quote(reg[key])).join(','));
+        const headers = fields.map(key => key === 'transactionId' ? 'UPI Reference Number' : key);
+        const file = new Blob(['\uFEFF', [headers.join(','), ...rows].join('\r\n')], {type: 'text/csv;charset=utf-8'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = `mathrix_${start + 1}_${end}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        setShowExcelMenu(false);
+    };
 
     const handleExport = (targetEvent) => {
         let exportData = [];
@@ -165,7 +194,7 @@ const Admin = () => {
             { header: 'Year', dataKey: 'year' },
             { header: 'Specialization', dataKey: 'specialization' },
             { header: 'Food', dataKey: 'foodPreference' },
-            { header: 'Txn ID', dataKey: 'transactionId' },
+            { header: 'UPI Ref. No.', dataKey: 'transactionId' },
             { header: 'Events', dataKey: 'events' },
         ];
 
@@ -181,7 +210,7 @@ const Admin = () => {
             year: reg.year || '-',
             specialization: reg.specialization,
             foodPreference: reg.foodPreference || '-',
-            transactionId: reg.transactionId,
+            transactionId: [reg.transactionId, reg.paymentStatus].filter(Boolean).join(' '),
             events: [...(reg.events || []), ...(reg.workshops || [])].join(', ')
         }));
 
@@ -204,7 +233,7 @@ const Admin = () => {
                 7: { cellWidth: 8, halign: 'center' },  // Year
                 8: { cellWidth: 15 },                   // Specialization
                 9: { cellWidth: 14, halign: 'center' }, // Food
-                10: { cellWidth: 26 },                  // Txn ID
+                10: { cellWidth: 26 },                  // UPI Ref. No.
                 11: { cellWidth: 'auto' }               // Events
             },
             margin: { top: 35, left: 10, right: 10 }
@@ -215,8 +244,23 @@ const Admin = () => {
         setShowExportMenu(false);
     };
 
-    const initiateDelete = (transactionId) => {
-        setDeleteId(transactionId);
+    const verifyPayment = async (reg) => {
+        if (!window.confirm(`Confirm you received ₹${reg.amountDue} for UPI Reference Number ${reg.transactionId}? This verifies the entire group.`)) return;
+        try {
+            const res = await fetch(`${apiBase}/registration-groups/${reg.groupId}/verify`, {
+                method: 'PUT', headers: { 'X-Admin-Secret': password }
+            });
+            if (!res.ok) throw new Error('Could not verify payment. Refresh the registrations and retry.');
+            await fetchRegistrations();
+        } catch (err) {
+            alert(err.message);
+        }
+    };
+
+    const initiateDelete = (reg) => {
+        setDeleteId(reg.paymentStatus
+            ? '/registration-groups/' + reg.groupId + '/' + reg.mathrixId
+            : '/registrations/' + encodeURIComponent(reg.transactionId));
         setDeletePasswordInput("");
     };
 
@@ -229,7 +273,7 @@ const Admin = () => {
 
         // Proceed with deletion
         try {
-            const res = await fetch(`${apiBase}/registrations/${encodeURIComponent(deleteId)}`, { headers: {'X-Admin-Secret': password},
+            const res = await fetch(`${apiBase}${deleteId}`, { headers: {'X-Admin-Secret': password},
                 method: 'DELETE'
             });
 
@@ -238,7 +282,7 @@ const Admin = () => {
                 try {
                     const errorJson = JSON.parse(errorText);
                     throw new Error(errorJson.detail || 'Failed to delete');
-                } catch (e) {
+                } catch {
                     throw new Error(errorText || `Failed to delete (Status: ${res.status})`);
                 }
             }
@@ -295,7 +339,7 @@ const Admin = () => {
         <div className="container mx-auto px-4 py-24 min-h-screen">
             {/* Image Modal */}
             {selectedImage && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
+                <div ref={imageMotion} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
                     <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
                         <button
                             className="absolute -top-12 right-0 text-white hover:text-pink-500 p-2"
@@ -325,8 +369,8 @@ const Admin = () => {
 
             {/* Delete Confirmation Modal */}
             {deleteId && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
-                    <div className="bg-[#151B11] border border-red-500/30 p-8 rounded-2xl max-w-sm w-full shadow-2xl">
+                <div ref={deleteMotion} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+                    <div className="bg-[#15251e] border border-red-500/30 p-8 rounded-2xl max-w-sm w-full shadow-2xl">
                         <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                             <Trash2 className="text-red-500" /> Confirm Delete
                         </h3>
@@ -358,7 +402,7 @@ const Admin = () => {
                 </div>
             )}
 
-            <button className="btn btn-outline mb-4" onClick={() => setActiveTab("payments")}>Event payments</button>
+            <button className="btn btn-outline mb-4" onClick={() => setActiveTab("enrollments")}>Event enrollments</button>
             <div className="flex flex-wrap gap-3 mb-8 border-b border-white/10 pb-4">
                 <button
                     onClick={() => setActiveTab('registrations')}
@@ -374,7 +418,8 @@ const Admin = () => {
                 </button>
             </div>
 
-            {activeTab === "payments" ? <PaymentAdmin password={password}/> : activeTab === 'messages' ? (
+            <div ref={panel}>
+            {activeTab === "enrollments" ? <EnrollmentAdmin password={password}/> : activeTab === 'messages' ? (
                 <div>
                     <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
                         <h1 className="text-3xl font-bold text-white">Contact Messages <span className="text-pink-400 text-lg tracking-normal ml-2">({messages.length})</span></h1>
@@ -434,7 +479,7 @@ const Admin = () => {
             <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                 <h1 className="text-3xl font-bold text-white">Registrations <span className="text-pink-400 text-lg tracking-normal ml-2">({registrations.length})</span></h1>
                 <div className="flex gap-4">
-                    <button onClick={fetchRegistrations} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh">
+                    <button onClick={() => fetchRegistrations()} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh">
                         <RefreshCw size={20} className={loading ? "loading-spin" : ""} />
                     </button>
                     <div className="relative ml-2">
@@ -445,7 +490,7 @@ const Admin = () => {
                             <Download size={18} /> Export Excel <ChevronDown size={16} />
                         </button>
                         {showExcelMenu && (
-                            <div className="absolute right-0 mt-2 w-56 bg-[#151B11] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
+                            <div ref={excelMenu} className="absolute right-0 mt-2 w-56 bg-[#15251e] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
                                 {(() => {
                                     const batchSize = 60;
                                     const total = filteredRegistrations.length;
@@ -479,7 +524,7 @@ const Admin = () => {
                         </button>
 
                         {showExportMenu && (
-                            <div className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
+                            <div ref={exportMenu} className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
                                 <button
                                     onClick={() => handleExport('current')}
                                     className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
@@ -509,36 +554,19 @@ const Admin = () => {
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                     <input
                         type="text"
-                        placeholder="Search by name, email, phone, or transaction ID..."
+                        placeholder="Search by name, email, phone, or UPI Reference Number..."
                         className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
                 <div className="relative w-full md:w-48">
-                    <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                    <select
-                        className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50 appearance-none cursor-pointer"
-                        value={sortOrder}
-                        onChange={(e) => setSortOrder(e.target.value)}
-                    >
-                        <option value="desc" className="bg-gray-900 text-white">Newest First</option>
-                        <option value="asc" className="bg-gray-900 text-white">Oldest First</option>
-                    </select>
+                    <Dropdown label="Sort registrations" value={sortOrder} onChange={setSortOrder}
+                        options={[{value:'desc',label:'Newest first'},{value:'asc',label:'Oldest first'}]} />
                 </div>
                 <div className="relative w-full md:w-64">
-                    <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                    <select
-                        className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50 appearance-none cursor-pointer"
-                        value={selectedEvent}
-                        onChange={(e) => setSelectedEvent(e.target.value)}
-                    >
-                        {allEvents.map((event, index) => (
-                            <option key={index} value={event} className="bg-gray-900 text-white">
-                                {event}
-                            </option>
-                        ))}
-                    </select>
+                    <Dropdown label="Filter by event" value={selectedEvent} onChange={setSelectedEvent}
+                        options={allEvents.map(value => ({value, label:value}))} />
                 </div>
             </div>
 
@@ -553,7 +581,7 @@ const Admin = () => {
                                 <th className="p-4">College/Dept</th>
                                 <th className="p-4">Food</th>
                                 <th className="p-4">Events</th>
-                                <th className="p-4">Transaction ID</th>
+                                <th className="p-4">UPI Reference Number</th>
                                 <th className="p-4">Actions</th>
                             </tr>
                         </thead>
@@ -579,7 +607,7 @@ const Admin = () => {
                                             <span
                                                 className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
                                                     reg.foodPreference === 'Veg'
-                                                        ? 'bg-[#A6D936]/15 text-[#C4E875] border-[#A6D936]/30'
+                                                        ? 'bg-[#92c7aa]/15 text-[#c0dacb] border-[#92c7aa]/30'
                                                         : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
                                                 }`}
                                             >
@@ -595,12 +623,22 @@ const Admin = () => {
                                                 <span key={i} className="px-2 py-0.5 bg-pink-500/20 text-pink-300 rounded text-xs border border-pink-500/20">{ev}</span>
                                             ))}
                                             {(reg.workshops || []).map((ws, i) => (
-                                                <span key={`ws-${i}`} className="px-2 py-0.5 bg-[#A6D936]/15 text-[#C4E875] rounded text-xs border border-[#A6D936]/30">{ws}</span>
+                                                <span key={`ws-${i}`} className="px-2 py-0.5 bg-[#92c7aa]/15 text-[#c0dacb] rounded text-xs border border-[#92c7aa]/30">{ws}</span>
                                             ))}
                                         </div>
                                     </td>
                                     <td className="p-4">
                                         <div className="font-mono text-sm">{reg.transactionId}</div>
+                                        {reg.paymentStatus && (
+                                            <div className="mt-1 text-sm">
+                                                <p>Group total ₹{reg.amountDue} · {reg.paymentStatus}</p>
+                                                {reg.paymentStatus === 'pending' && (
+                                                    <button onClick={() => verifyPayment(reg)} className="text-pink-300 underline">
+                                                        Mark payment verified
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )}
                                     </td>
                                     <td className="p-4">
                                         <div className="flex items-center gap-3">
@@ -613,7 +651,7 @@ const Admin = () => {
                                                 </button>
                                             )}
                                             <button
-                                                onClick={() => initiateDelete(reg.transactionId)}
+                                                onClick={() => initiateDelete(reg)}
                                                 className="text-red-400 hover:text-red-300 p-1"
                                                 title="Delete Registration"
                                             >
@@ -636,6 +674,7 @@ const Admin = () => {
             </div>
             </>
             )}
+            </div>
         </div >
     );
 };

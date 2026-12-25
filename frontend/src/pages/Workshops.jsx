@@ -1,3 +1,4 @@
+import { workshopFee } from '../fees';
 import PageArt from '../components/PageArt';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -21,15 +22,15 @@ const Workshops = () => {
             <div className="max-w-3xl mx-auto">
                 <div
                     data-reveal
-                    className="glass-card p-6 sm:p-8 rounded-2xl border border-[#A6D936]/30 bg-[#151B11]/90 space-y-6"
+                    className="glass-card p-6 sm:p-8 rounded-2xl border border-[#92c7aa]/30 bg-[#15251e]/90 space-y-6"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-xl bg-[#A6D936]/15 border border-[#A6D936]/35 flex items-center justify-center">
-                                <Bot className="text-[#A6D936]" size={26} />
+                            <div className="w-12 h-12 rounded-xl bg-[#92c7aa]/15 border border-[#92c7aa]/35 flex items-center justify-center">
+                                <Bot className="text-[#92c7aa]" size={26} />
                             </div>
                             <div>
-                                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C4E875] bg-[#A6D936]/10 border border-[#A6D936]/30 px-2.5 py-0.5 rounded-full">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c0dacb] bg-[#92c7aa]/10 border border-[#92c7aa]/30 px-2.5 py-0.5 rounded-full">
                                     <Sparkles size={12} /> Pre-Symposium Workshop
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
@@ -39,12 +40,12 @@ const Workshops = () => {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <div className="inline-flex items-center gap-2 text-sm font-medium text-[#C4E875] bg-black/30 border border-white/10 px-3.5 py-1.5 rounded-full">
-                                <Calendar size={15} className="text-[#A6D936]" />
+                            <div className="inline-flex items-center gap-2 text-sm font-medium text-[#c0dacb] bg-black/30 border border-white/10 px-3.5 py-1.5 rounded-full">
+                                <Calendar size={15} className="text-[#92c7aa]" />
                                 January 23, 2027
                             </div>
-                            <span className="inline-flex items-center text-sm font-bold text-[#080A07] bg-[#A6D936] px-3.5 py-1.5 rounded-full">
-                                ₹150 / Person
+                            <span className="inline-flex items-center text-sm font-bold text-[#090e0c] bg-[#92c7aa] px-3.5 py-1.5 rounded-full">
+                                ₹{workshopFee} / Person
                             </span>
                         </div>
                     </div>

@@ -1,84 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { openCheckout } from '../checkout';
-import {
-    CheckCircle,
-    AlertCircle,
-    AlertTriangle,
-    Loader,
-    Plus,
-    Trash2,
-    UserPlus,
-    Users,
-    FileText,
-    Info,
-    Clock,
-    Bot,
-} from 'lucide-react';
+import Dropdown from '../components/Dropdown'
+import { useChangeMotion, useTabHighlight } from '../components/useChangeMotion'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowLeft, ArrowRight, Plus, Trash2, CheckCircle } from 'lucide-react'
+import { eventFees, workshopFee } from '../fees'
+import PaymentStep from '../components/PaymentStep'
+import { apiBase } from '../api'
+import './register.css'
 
-const EVENT_SLOTS = [
-    {
-        slotId: 'slot-1',
-        label: '10:30 AM – 11:30 AM',
-        hint: 'Choose at most 1 event',
-        exclusive: true,
-        events: [
-            {
-                name: 'Brain to Byte',
-                meta: 'Team of 2 • DOM LAB',
-            },
-            {
-                name: 'Math Quiz',
-                meta: 'Team of 3 • R1: 10:30 AM | R2: 3:15 PM',
-            },
-            {
-                name: 'Crime Mystery',
-                meta: 'Team of 2–3 • Srinivasa Ramanujan Hall',
-            },
-        ],
-    },
-    {
-        slotId: 'slot-2',
-        label: '11:45 AM – 12:45 PM',
-        hint: 'Choose at most 1 event',
-        exclusive: true,
-        events: [
-            {
-                name: 'SQL – Query Quest',
-                meta: 'Individual • DOM LAB',
-            },
-            {
-                name: 'Potpourri',
-                meta: 'Team of 3 • Drawing Hall 48',
-            },
-            {
-                name: 'Math Treasure Hunt',
-                meta: 'Team of 3 • R1: 11:45 AM | R2: 2:00 PM',
-            },
-            {
-                name: 'Magic Matix',
-                meta: 'Team of 2 • Lecture Hall 1',
-            },
-        ],
-    },
-    {
-        slotId: 'slot-3',
-        label: '2:00 PM – 3:00 PM',
-        hint: 'Choose at most 1 event',
-        exclusive: true,
-        events: [
-            {
-                name: 'Fractal Factory',
-                meta: 'Team of 2–3 • DOM LAB - EXT (45 mins)',
-                overlapsTreasureHuntR2: true,
-            },
-            {
-                name: 'War of Wits (Shipwreck)',
-                meta: 'Individual • Lecture Hall 2',
-                overlapsTreasureHuntR2: true,
-            },
-        ],
-    },
-];
+const slots = [
+    ['10:30 AM', ['Brain to Byte', 'Math Quiz', 'Crime Mystery']],
+    ['11:45 AM', ['SQL – Query Quest', 'Potpourri', 'Math Treasure Hunt', 'Magic Matix']],
+    ['2:00 PM', ['Fractal Factory', 'War of Wits (Shipwreck)']],
+]
+const workshop = 'Agentic AI Workshop'
+const fields = [
+    ['fullName', 'Full name', 'John Doe'],
+    ['phone', 'Phone', '98765 43210', 'tel'],
+    ['email', 'Email', 'john@example.com', 'email'],
+    ['year', 'Year', 'Select year'],
+    ['course', 'Course', 'B.E. / B.Tech / B. Sc. / M.Sc.'],
+    ['specialization', 'Specialization', 'e.g. Computer Science'],
+    ['college', 'College name', 'Enter your college name'],
+    ['foodPreference', 'Food preference', 'Select meal'],
+]
+const options = { year: ['1','2','3','4','5'], foodPreference: ['Veg','Non-Veg'] }
 
 const TEAM_RULES = {
     'Brain to Byte': { min: 2, max: 2, label: 'exactly 2 members' },
@@ -92,967 +37,277 @@ const TEAM_RULES = {
     'War of Wits (Shipwreck)': { individual: true, label: 'Individual' },
 };
 
-const WORKSHOP_OPTIONS = [
-    {
-        name: 'Agentic AI Workshop',
-        meta: 'January 23, 2027 • Pre-Symposium Workshop (No clash with Feb 5 events)',
-    },
-];
 
-const TREASURE_HUNT_R2_CONFLICTS = ['War of Wits (Shipwreck)', 'Fractal Factory'];
+function newAttendee() {
+    return { ...Object.fromEntries(fields.map(([key]) => [key, ''])), events: [], workshops: [] }
+}
 
-const getSlotForEvent = (eventName) =>
-    EVENT_SLOTS.find((slot) => slot.events.some((ev) => ev.name === eventName));
-
-const getSlotClash = (selectedEvents, candidateEvent) => {
-    const slot = getSlotForEvent(candidateEvent);
-    if (!slot || !slot.exclusive) return null;
-    return selectedEvents.find(
-        (ev) => ev !== candidateEvent && slot.events.some((slotEv) => slotEv.name === ev)
-    ) || null;
-};
-
-const Register = () => {
-    const [attendees, setAttendees] = useState([
-        {
-            id: 1,
-            fullName: '',
-            email: '',
-            phone: '',
-            college: '',
-            course: '',
-            specialization: '',
-            year: '',
-            foodPreference: '',
-            events: [],
-            workshops: [],
-        },
-    ]);
-
-    const [collegeType, setCollegeType] = useState('other');
-    const [status, setStatus] = useState('idle');
-    const [rulesAccepted, setRulesAccepted] = useState(false);
-    const [message, setMessage] = useState('');
-    const [responseIds, setResponseIds] = useState([]);
-    const [closedEvents, setClosedEvents] = useState([]);
+function Guidelines({ onContinue }) {
+    const panel = useRef(null)
+    const [reachedEnd, setReachedEnd] = useState(false)
+    const [agreed, setAgreed] = useState(false)
 
     useEffect(() => {
+        const node = panel.current
+        function checkEnd() {
+            setReachedEnd(node.scrollHeight - node.clientHeight - node.scrollTop <= 2)
+        }
+        const observer = new ResizeObserver(checkEnd)
+        observer.observe(node)
+        observer.observe(node.firstElementChild)
+        node.addEventListener('scroll', checkEnd)
+        return () => {
+            observer.disconnect()
+            node.removeEventListener('scroll', checkEnd)
+        }
+    }, [])
+
+    return <section className="signup-guide">
+        <div className="signup-sheet">
+            <div className="signup-rules" ref={panel} data-end={reachedEnd} role="region" aria-label="Registration guidelines" tabIndex={0}>
+                <div>
+                    <section>
+                        <h2>Symposium events <time dateTime="2027-02-05">5 February 2027</time></h2>
+                        <div>
+                            <p>Choose up to three events, one per time slot. One fee covers all your events.</p>
+                            <dl className="signup-fees">
+                                <div><dt>CEG students</dt><dd>₹{eventFees.ceg}</dd></div>
+                                <div><dt>Other colleges</dt><dd>₹{eventFees.other}</dd></div>
+                            </dl>
+                            <p>CEG students must bring their college ID.</p>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>Agentic AI Workshop <time dateTime="2027-01-23">23 January 2027</time></h2>
+                        <p>Attend on its own or alongside the symposium for <strong>₹{workshopFee} per person</strong>.</p>
+                    </section>
+                    <section>
+                        <h2>Teams &amp; timing</h2>
+                        <div>
+                            <p>Register up to three people from the same college category. Select the same team event for each teammate and check the required team size.</p>
+                            <p>If you qualify for Math Treasure Hunt round 2, you can’t attend another 2 PM event.</p>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>Payment &amp; confirmation</h2>
+                        <div>
+                            <p>Check the recipient and group total, then pay once by UPI. <strong>Fees are non-refundable.</strong></p>
+                            <p>Enter your 12-digit UPI Reference Number. Keep your receipt and Mathrix IDs until the organizers confirm your payment.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div className="signup-consent">
+                <div aria-live="polite">
+                    {reachedEnd || agreed ?
+                        <label><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}/> I have read and agree to the guidelines</label>
+                        : <span><ArrowDown size={16}/> Scroll to read all guidelines</span>}
+                </div>
+                <button className="signup-action" disabled={!agreed} onClick={onContinue}>Continue <ArrowRight size={17}/></button>
+            </div>
+        </div>
+    </section>
+}
+
+export default function Register() {
+    const [attendees, setAttendees] = useState([newAttendee()])
+    const [active, setActive] = useState(0)
+    const [collegeType, setCollegeType] = useState('other')
+    const [status, setStatus] = useState('guidelines')
+    const [message, setMessage] = useState('')
+    const [receipt, setReceipt] = useState(null)
+    const [closedEvents, setClosedEvents] = useState([])
+    const attendeeTabs = useTabHighlight(status + active)
+    const collegeTabs = useTabHighlight(status + collegeType)
+    const stepMotion = useChangeMotion(status)
+    const personMotion = useChangeMotion(active + ':' + collegeType + ':' + attendees.length)
+    const reviewing = status === 'payment'
+    const ceg = collegeType === 'ceg'
+    const person = attendees[active]
+    const fee = eventFees[collegeType]
+    const counts = new Map()
+    for (const attendee of attendees) {
+        for (const name of attendee.events) counts.set(name, (counts.get(name) ?? 0) + 1)
+    }
+    const incompleteTeams = [...counts].filter(([name, count]) => {
+        const rule = TEAM_RULES[name]
+        return !rule.individual && count < rule.min
+    })
+    const total = attendees.reduce((sum, a) =>
+        sum + (a.events.length ? fee : 0) + (a.workshops.length ? workshopFee : 0), 0)
+
+    useEffect(() => {
+        if (status !== 'editing') return;
+        const controller = new AbortController();
         const fetchAvailability = async () => {
             try {
                 const response = await fetch(
-                    `${import.meta.env.VITE_API_URL}/events/availability?college=${collegeType}`
+                    `${apiBase}/events/availability?college=${collegeType}`, { signal: controller.signal }
                 );
                 if (response.ok) {
                     const data = await response.json();
                     const fullEvents = Object.keys(data).filter((evt) => data[evt].isFull);
-                    setClosedEvents(fullEvents);
+                    setClosedEvents(old => old.length === fullEvents.length && old.every(ev => fullEvents.includes(ev)) ? old : fullEvents);
                 }
             } catch (error) {
-                console.error('Failed to fetch availability', error);
+                if (!controller.signal.aborted) console.error('Failed to fetch availability', error);
             }
         };
 
         fetchAvailability();
         const interval = setInterval(fetchAvailability, 30000);
-        return () => clearInterval(interval);
-    }, [collegeType]);
+        return () => {
+            controller.abort();
+            clearInterval(interval);
+        };
+    }, [collegeType, status]);
 
-    useEffect(() => {
-        setAttendees((prev) =>
-            prev.map((a) => ({
-                ...a,
-                college: collegeType === 'ceg' ? 'CEG, Anna University' : a.college === 'CEG, Anna University' ? '' : a.college,
-            }))
-        );
-    }, [collegeType]);
 
-    const addAttendee = () => {
-        const maxLimit = 3;
-        if (attendees.length >= maxLimit) {
-            alert(`Team registrations are limited to ${maxLimit} members per submission.`);
-            return;
-        }
-        setAttendees((prev) => [
-            ...prev,
-            {
-                id: Date.now(),
-                fullName: '',
-                email: '',
-                phone: '',
-                college: collegeType === 'ceg' ? 'CEG, Anna University' : '',
-                course: '',
-                specialization: '',
-                year: '',
-                foodPreference: '',
-                events: [],
-                workshops: [],
-            },
-        ]);
-    };
+    function update(changes) {
+        setMessage('')
+        setAttendees(attendees.map((a, index) => index === active ? { ...a, ...changes } : a))
+    }
 
-    const removeAttendee = (id) => {
-        if (attendees.length > 1) {
-            setAttendees((prev) => prev.filter((a) => a.id !== id));
-        }
-    };
+    function selectEvent(names, value) {
+        const events = person.events.filter(name => !names.includes(name))
+        if (value) events.push(value)
+        update({ events })
+    }
 
-    const handleAttendeeChange = (id, field, value) => {
-        if (status === 'error') {
-            setStatus('idle');
-            setMessage('');
-        }
-        setAttendees((prev) =>
-            prev.map((a) => (a.id === id ? { ...a, [field]: value } : a))
-        );
-    };
-
-    const handleEventChange = (id, eventName, checked) => {
-        if (status === 'error') {
-            setStatus('idle');
-            setMessage('');
-        }
-        setAttendees((prev) => {
-            const otherCount = prev.filter((a) => a.events.includes(eventName) && a.id !== id).length;
-
-            return prev.map((a) => {
-                if (a.id !== id) return a;
-
-                if (!checked) {
-                    return { ...a, events: a.events.filter((e) => e !== eventName) };
-                }
-
-                if (closedEvents.includes(eventName)) {
-                    alert('Registration for this event is full.');
-                    return a;
-                }
-
-                if (a.events.length >= 3) {
-                    alert('Maximum 3 events per person allowed.');
-                    return a;
-                }
-
-                const clashingEvent = getSlotClash(a.events, eventName);
-                if (clashingEvent) {
-                    const slot = getSlotForEvent(eventName);
-                    alert(
-                        `Time clash in ${slot.label}: "${eventName}" cannot be selected with "${clashingEvent}".`
-                    );
-                    return a;
-                }
-
-                const rule = TEAM_RULES[eventName];
-                if (rule && !rule.individual && rule.max && otherCount + 1 > rule.max) {
-                    alert(
-                        `"${eventName}" allows a maximum of ${rule.max} participant(s) per team. You already have ${otherCount} selected.`
-                    );
-                    return a;
-                }
-
-                return { ...a, events: [...a.events, eventName] };
-            });For 
-        });
-    };
-
-    const handleWorkshopChange = (id, workshopName, checked) => {
-        if (status === 'error') {
-            setStatus('idle');
-            setMessage('');
-        }
-        setAttendees((prev) =>
-            prev.map((a) => {
-                if (a.id !== id) return a;
-                const current = a.workshops || [];
-                if (checked) {
-                    if (current.includes(workshopName)) return a;
-                    return { ...a, workshops: [...current, workshopName] };
-                }
-                return { ...a, workshops: current.filter((w) => w !== workshopName) };
-            })
-        );
-    };
-
-    const getAttendeeFee = (attendee) => {
-        const hasEvents = attendee.events.length > 0;
-        const hasWorkshop = (attendee.workshops?.length || 0) > 0;
-        const eventsFee = hasEvents ? (collegeType === 'ceg' ? 60 : 150) : 0;
-        const workshopFee = hasWorkshop ? 150 : 0;
-        return eventsFee + workshopFee;
-    };
-
-    const calculateFee = () => {
-        return attendees.reduce((sum, attendee) => sum + getAttendeeFee(attendee), 0);
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setStatus('uploading');
-        setMessage('');
-
-        try {
-            if (!rulesAccepted) throw new Error('Please accept the instructions and guidelines.');
-
-            attendees.forEach((attendee, index) => {
-                const label = `Attendee #${index + 1} (${attendee.fullName || 'Unnamed'})`;
-                if (!attendee.foodPreference) {
-                    throw new Error(`${label}: please select a food preference (Veg or Non-Veg).`);
-                }
-                if (attendee.events.length === 0 && (!attendee.workshops || attendee.workshops.length === 0)) {
-                    throw new Error(`${label} must select at least one event or workshop.`);
-                }
-                if (attendee.events.length > 3) {
-                    throw new Error(`${label} can select at most 3 events.`);
-                }
-                for (const slot of EVENT_SLOTS) {
-                    if (!slot.exclusive) continue;
-                    const chosenInSlot = attendee.events.filter((ev) =>
-                        slot.events.some((slotEv) => slotEv.name === ev)
-                    );
-                    if (chosenInSlot.length > 1) {
-                        throw new Error(
-                            `${label} has a time clash in ${slot.label}: ${chosenInSlot.join(' & ')}.`
-                        );
-                    }
-                }
-            });
-
-            const eventCounts = {};
-            attendees.forEach((a) => {
-                a.events.forEach((ev) => {
-                    eventCounts[ev] = (eventCounts[ev] || 0) + 1;
-                });
-            });
-
-            for (const [eventName, count] of Object.entries(eventCounts)) {
-                const rule = TEAM_RULES[eventName];
-                if (rule && !rule.individual) {
-                    if (rule.min && count < rule.min) {
-                        throw new Error(
-                            `"${eventName}" requires ${rule.label}. You selected it for ${count} attendee(s) — add teammates below or adjust your selection.`
-                        );
-                    }
-                    if (rule.max && count > rule.max) {
-                        throw new Error(
-                            `"${eventName}" allows at most ${rule.max} participant(s) per team.`
-                        );
-                    }
+    function submit(e) {
+        e.preventDefault()
+        if (incompleteTeams.length) return
+        for (const [index, a] of attendees.entries()) {
+            const email = document.createElement('input')
+            email.type = 'email'
+            email.value = a.email
+            if (!email.validity.valid) {
+                setActive(index)
+                setMessage('Enter a valid email address.')
+                return
+            }
+            const missing = fields.find(([key]) =>
+                !(ceg && ['college', 'foodPreference'].includes(key)) && !a[key].trim())
+            if (missing || (!a.events.length && !a.workshops.length)) {
+                setActive(index)
+                setMessage(missing ? 'Complete the attendee details.' : 'Choose an event or the workshop.')
+                return
+            }
+            for (const name of a.events) {
+                const rule = TEAM_RULES[name]
+                if (closedEvents.includes(name) || (!rule.individual && counts.get(name) > rule.max)) {
+                    setActive(index)
+                    setMessage(closedEvents.includes(name) ? name + ' is full.' : name + ' needs ' + rule.label + '. Select it for each teammate.')
+                    return
                 }
             }
-
-            const totalFee = calculateFee();
-            const cleanAttendees = attendees.map(({ id, ...rest }) => ({
-                ...rest,
-            }));
-
-            let paymentResult = null;
-            if (totalFee > 0) {
-                const orderRes = await fetch(`${import.meta.env.VITE_API_URL}/register/bulk/order`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ registrations: cleanAttendees, collegeType }),
-                });
-                const orderData = await orderRes.json();
-                if (!orderRes.ok) {
-                    throw new Error(orderData.detail || 'Could not initiate payment');
-                }
-                if (orderData.mode !== 'demo' && orderData.mode !== 'free' && orderData.orderId) {
-                    paymentResult = await openCheckout(orderData, cleanAttendees[0]);
-                    if (!paymentResult) {
-                        throw new Error('Payment cancelled. Please complete payment to finish registration.');
-                    }
-                }
-            }
-
-            const submissionData = new FormData();
-            submissionData.append('registrations', JSON.stringify(cleanAttendees));
-            submissionData.append('collegeType', collegeType);
-            if (paymentResult) {
-                submissionData.append('razorpay_order_id', paymentResult.razorpay_order_id);
-                submissionData.append('razorpay_payment_id', paymentResult.razorpay_payment_id);
-                submissionData.append('razorpay_signature', paymentResult.razorpay_signature);
-            }
-
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/register/bulk`, {
-                method: 'POST',
-                body: submissionData,
-            });
-
-            const jsonResponse = await response.json();
-            if (!response.ok) {
-                throw new Error(jsonResponse.detail || 'Registration failed');
-            }
-
-            setStatus('success');
-            setResponseIds(jsonResponse.ids || []);
-            setMessage(`Successfully registered ${jsonResponse.ids?.length || attendees.length} attendee(s)!`);
-        } catch (error) {
-            console.error('Error submitting form:', error);
-            setStatus('error');
-            setMessage(error.message || 'An error occurred. Please try again.');
         }
-    };
+        setMessage('')
+        setStatus('payment')
+    }
 
-    const registrationSummary = React.useMemo(() => {
-        const teamMap = new Map();
-        const individualItems = [];
+    const registrations = attendees.map(a => ({
+        ...a, fullName: a.fullName.trim(), email: a.email.trim(),
+        ...(ceg && {college: 'CEG, Anna University', foodPreference: undefined}),
+    }))
+    const conflict = person.events.includes('Math Treasure Hunt') && slots[2][1].some(name => person.events.includes(name))
 
-        attendees.forEach((attendee, idx) => {
-            const displayName = attendee.fullName?.trim() || `Attendee #${idx + 1}`;
-            attendee.events.forEach((ev) => {
-                if (TEAM_RULES[ev]?.individual) {
-                    individualItems.push({
-                        key: `${ev}-${attendee.id}`,
-                        eventName: ev,
-                        members: [displayName],
-                        badge: 'Individual',
-                    });
-                } else {
-                    if (!teamMap.has(ev)) teamMap.set(ev, []);
-                    teamMap.get(ev).push(displayName);
-                }
-            });
-            (attendee.workshops || []).forEach((ws) => {
-                individualItems.push({
-                    key: `ws-${ws}-${attendee.id}`,
-                    eventName: ws,
-                    members: [displayName],
-                    badge: 'Workshop • Jan 23',
-                });
-            });
-        });
-
-        const teamItems = Array.from(teamMap.entries()).map(([eventName, members]) => ({
-            key: eventName,
-            eventName,
-            members,
-            badge: null,
-        }));
-
-        return [...teamItems, ...individualItems];
-    }, [attendees]);
-
-    return (
-        <div className="container mx-auto px-4 py-24 min-h-screen">
-            <div data-reveal className="max-w-4xl mx-auto glass-card p-6 md:p-8 border border-[#A6D936]/20">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 tracking-wide">
-                        Event <span className="text-[#A6D936]">Registration</span>
-                    </h1>
-                    <p className="text-gray-400">
-                        Register individually or as a team (up to 3 members). Time-slot clashes are checked automatically.
-                    </p>
-                </div>
-
-                {status === 'success' ? (
-                    <div className="text-center py-12">
-                        <CheckCircle size={64} className="text-[#A6D936] mx-auto mb-6" />
-                        <h2 className="text-3xl font-bold text-white mb-2">Registration Successful!</h2>
-                        <p className="text-gray-400 mb-6">{message}</p>
-
-                        <div className="space-y-4 mb-8">
-                            <p className="text-gray-300">Your Mathrix IDs & Tickets:</p>
-                            <div className="flex flex-wrap justify-center gap-4">
-                                {responseIds.map((id) => (
-                                    <div key={id} className="flex flex-col items-center gap-2">
-                                        <span className="bg-[#151B11] px-4 py-2 rounded-lg font-mono text-[#A6D936] font-bold border border-[#A6D936]/30">
-                                            {id}
-                                        </span>
-                                        <a
-                                            href={`${import.meta.env.VITE_API_URL}/ticket/${id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs flex items-center gap-1 text-gray-400 hover:text-white"
-                                        >
-                                            <FileText size={12} /> Download Ticket
-                                        </a>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {registrationSummary.length > 0 && (
-                            <div className="max-w-xl mx-auto text-left bg-[#151B11]/90 border border-[#A6D936]/25 rounded-2xl p-5 mb-8 space-y-3">
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-[#A6D936]">
-                                    Registration Summary
-                                </h3>
-                                <ol className="space-y-2 text-sm text-gray-200">
-                                    {registrationSummary.map((item, idx) => (
-                                        <li key={item.key} className="flex items-start gap-2">
-                                            <span className="font-mono text-[#C4E875] font-bold">{idx + 1}.</span>
-                                            <span>
-                                                <span className="font-semibold text-white">{item.eventName}</span>
-                                                {item.badge && (
-                                                    <span className="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
-                                                        {item.badge}
-                                                    </span>
-                                                )}
-                                                <span className="text-gray-400"> — {item.members.join(', ')}</span>
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </div>
-                        )}
-
-                        <button
-                            onClick={() => window.location.reload()}
-                            className="btn btn-primary px-8 py-3 rounded-xl font-bold"
-                        >
-                            Register More
-                        </button>
+    return <div className="signup">
+        {!receipt && <header className="signup-heading">
+            <h1>Event <em>registration</em></h1>
+            <ol aria-label="Registration progress">
+                {['Guidelines', 'Attendees', 'Payment'].map((label, index) =>
+                    <li key={label} aria-current={index === (reviewing ? 2 : status === 'editing' ? 1 : 0) ? 'step' : undefined}>
+                        {label}
+                    </li>)}
+            </ol>
+        </header>}
+        <div ref={stepMotion}>
+        {status === 'guidelines' ? <Guidelines onContinue={() => setStatus('editing')} /> :
+        receipt ? <section className="signup-done">
+            <CheckCircle size={38} />
+            <h1>Registration <em>submitted</em></h1>
+            <p>UPI Reference Number {receipt.transactionId} is awaiting verification. Keep your receipt and Mathrix IDs.</p>
+            {receipt.ids.map((id, i) => <p key={id}>{attendees[i].fullName} · <strong>{id}</strong></p>)}
+            <button className="signup-action" onClick={() => window.location.reload()}>Register more</button>
+        </section> : reviewing ?
+            <PaymentStep attendees={registrations} collegeType={collegeType} total={total}
+                onEdit={() => setStatus('editing')} onSubmitted={result => {
+                    setReceipt(result)
+                    setStatus('success')
+                }} /> :
+        <form onSubmit={submit}>
+            <div className="signup-sheet">
+                <div className="signup-toolbar">
+                    <div ref={attendeeTabs} className="signup-people">
+                        {attendees.map((a,i) => <button type="button" key={i} aria-label={`Attendee ${i+1}`} aria-pressed={active === i}
+                            onClick={() => { setActive(i); setMessage('') }}><span>Attendee</span> {i+1}</button>)}
+                        {attendees.length < 3 && <button type="button" aria-label="Add attendee" onClick={() => {
+                            setAttendees([...attendees, newAttendee()])
+                            setActive(attendees.length)
+                            setMessage('')
+                        }}><Plus size={15}/> Add<span>attendee</span></button>}
+                        {attendees.length > 1 && <button type="button" aria-label="Remove current attendee"
+                            onClick={() => {
+                                setAttendees(attendees.filter((_,i) => i !== active))
+                                setActive(Math.max(0, active-1))
+                                setMessage('')
+                            }}><Trash2 size={16}/></button>}
                     </div>
-                ) : (
-                    <form onSubmit={handleSubmit} className="space-y-8">
-                        {/* 1. College Category */}
-                        <div className="bg-[#151B11]/80 p-6 rounded-2xl border border-white/10">
-                            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                <Users className="text-[#A6D936]" size={20} />
-                                <span>Step 1: College Category</span>
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <label
-                                    className={`p-4 rounded-xl border cursor-pointer transition-all ${collegeType === 'ceg'
-                                            ? 'bg-[#A6D936]/15 border-[#A6D936] text-white shadow-[0_0_18px_rgba(166,217,54,0.16)]'
-                                            : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
-                                        }`}
-                                >
-                                    <input
-                                        type="radio"
-                                        name="collegeType"
-                                        value="ceg"
-                                        checked={collegeType === 'ceg'}
-                                        onChange={() => setCollegeType('ceg')}
-                                        className="hidden"
-                                    />
-                                    <div className="text-center font-bold text-lg">CEG Student</div>
-                                    <div className="text-center text-sm text-[#C4E875] mt-1">1–3 Events: ₹60 / Person</div>
-                                    <div className="text-center text-xs text-gray-300 mt-0.5">Workshop: ₹150 / Person (Separate)</div>
-                                </label>
-                                <label
-                                    className={`p-4 rounded-xl border cursor-pointer transition-all ${collegeType === 'other'
-                                            ? 'bg-[#A6D936]/15 border-[#A6D936] text-white shadow-[0_0_18px_rgba(166,217,54,0.16)]'
-                                            : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
-                                        }`}
-                                >
-                                    <input
-                                        type="radio"
-                                        name="collegeType"
-                                        value="other"
-                                        checked={collegeType === 'other'}
-                                        onChange={() => setCollegeType('other')}
-                                        className="hidden"
-                                    />
-                                    <div className="text-center font-bold text-lg">Other College</div>
-                                    <div className="text-center text-sm opacity-90 mt-1">1–3 Events: ₹150 / Person</div>
-                                    <div className="text-center text-xs text-[#C4E875] mt-1 font-medium">
-                                        Workshop: ₹150 / Person (Separate) • Lunch Provided
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
-                        {/* 2. Instructions */}
-                        <div className="bg-yellow-500/10 border border-yellow-500/25 p-6 rounded-2xl space-y-4">
-                            <h4 className="font-bold text-yellow-300 flex items-center gap-2 text-lg uppercase tracking-wide">
-                                <AlertCircle size={20} /> Important Instructions
-                            </h4>
-                            <ul className="list-disc list-inside text-sm text-gray-300 space-y-2 pl-1 leading-relaxed">
-                                <li>Each person can attend up to 3 events (Feb 5) + the Pre-Symposium Workshop (Jan 23).</li>
-                                <li>Only 1 event can be selected per time slot (10:30–11:30, 11:45–12:45, and 2:00–3:00).</li>
-                                <li>
-                                    <strong>Fees:</strong> Feb 5 symposium events (1–3 events) are <strong>₹60 per person</strong> for
-                                    CEG students and <strong>₹150 per person</strong> for other college participants. The Pre-Symposium
-                                    Workshop (Jan 23) is <strong>₹150 per person separately</strong>.
-                                </li>
-                                <li>
-                                    <strong>Round 2 Overlap Note:</strong> Math Treasure Hunt Round 2 (2:00 – 3:00 PM) overlaps with
-                                    2:00 PM events (War of Wits &amp; Fractal Factory). If you qualify for Treasure Hunt Round 2, you cannot attend the 2:00 PM event.
-                                </li>
-                                <li>For team events, add your teammates in Step 2 so the team size matches the event requirement.</li>
-                                <li>Participation certificates will be provided to all participants.</li>
-                                <li>Registration fee is non-refundable.</li>
-                                {collegeType === 'ceg' && (
-                                    <li className="text-[#C4E875] font-bold">
-                                        CEG students: ₹60 per person for 1–3 Feb 5 events (ID card verification required at the venue). Workshop fee is ₹150 per person separately.
-                                    </li>
-                                )}
-                            </ul>
-
-                            <label className="flex items-center gap-3 p-4 bg-black/30 rounded-xl cursor-pointer hover:bg-black/40 border border-white/10 select-none text-white group">
-                                <input
-                                    type="checkbox"
-                                    checked={rulesAccepted}
-                                    onChange={(e) => setRulesAccepted(e.target.checked)}
-                                    className="h-5 w-5 accent-[#A6D936] rounded cursor-pointer"
-                                />
-                                <span className="font-medium text-sm sm:text-base">
-                                    I have read the instructions and agree to follow the schedule and guidelines.
-                                </span>
+                    <div ref={collegeTabs} className="signup-switch sliding-tabs" role="group" aria-label="College type">
+                        {['ceg','other'].map(type => <button type="button" key={type}
+                            aria-pressed={collegeType === type} onClick={() => {
+                                setCollegeType(type)
+                                setMessage('')
+                            }}>{type === 'ceg' ? 'CEG' : 'Other college'}</button>)}
+                    </div>
+                </div>
+                <div className="signup-columns" ref={personMotion}>
+                    <div className="signup-fields" key={active}>
+                        {fields.map(([key, label, placeholder, type]) => {
+                            if (ceg && ['college','foodPreference'].includes(key)) return null
+                            const props = { required:true, name:key, value:person[key],
+                                onChange:e => update({[key]:e.target.value}) }
+                            return <label key={key}><span>{label}</span>
+                                {options[key] ? <Dropdown label={label} value={person[key]} required
+                                    placeholder={placeholder} options={options[key].map(value => ({ value, label: value }))}
+                                    onChange={value => update({[key]:value})}/> : <input {...props} type={type || 'text'} placeholder={placeholder}/>}
                             </label>
-                        </div>
-
-                        {/* 3. Attendees List */}
-                        <div className={`space-y-6 ${!rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <UserPlus className="text-[#A6D936]" size={20} />
-                                    Step 2: Attendee Details
-                                </h3>
-                                {attendees.length < 3 && (
-                                    <button
-                                        type="button"
-                                        onClick={addAttendee}
-                                        className="btn btn-outline text-sm px-4 py-2 flex items-center gap-2 hover:bg-white/10"
-                                    >
-                                        <Plus size={16} /> Add Teammate ({attendees.length}/3)
-                                    </button>
-                                )}
-                            </div>
-
-                            {attendees.map((attendee, index) => {
-                                const hasTreasureHunt = attendee.events.includes('Math Treasure Hunt');
-                                const treasureHuntR2Conflicts = hasTreasureHunt
-                                    ? attendee.events.filter((ev) => TREASURE_HUNT_R2_CONFLICTS.includes(ev))
-                                    : [];
-
-                                return (
-                                    <div
-                                        key={attendee.id}
-                                        className="bg-[#151B11]/90 p-6 rounded-2xl border border-white/10 relative overflow-hidden"
-                                    >
-                                        <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#A6D936] to-[#28351B]" />
-
-                                        <div className="flex justify-between items-center mb-6">
-                                            <div className="flex items-center gap-3">
-                                                <h4 className="text-lg font-bold text-white">Attendee #{index + 1}</h4>
-                                                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
-                                                    {attendee.events.length}/3 events
-                                                </span>
-                                            </div>
-                                            {attendees.length > 1 && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeAttendee(attendee.id)}
-                                                    className="text-red-400 hover:text-red-300 p-2 hover:bg-red-400/10 rounded-lg"
-                                                    aria-label={`Remove Attendee #${index + 1}`}
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Full Name</label>
-                                                <input
-                                                    required
-                                                    type="text"
-                                                    value={attendee.fullName}
-                                                    onChange={(e) => handleAttendeeChange(attendee.id, 'fullName', e.target.value)}
-                                                    className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60"
-                                                    placeholder="John Doe"
-                                                />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Email</label>
-                                                <input
-                                                    required
-                                                    type="email"
-                                                    value={attendee.email}
-                                                    onChange={(e) => handleAttendeeChange(attendee.id, 'email', e.target.value)}
-                                                    className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60"
-                                                    placeholder="john@example.com"
-                                                />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Phone</label>
-                                                <input
-                                                    required
-                                                    type="tel"
-                                                    value={attendee.phone}
-                                                    onChange={(e) => handleAttendeeChange(attendee.id, 'phone', e.target.value)}
-                                                    className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60"
-                                                    placeholder="+91 98765 43210"
-                                                />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Year</label>
-                                                <select
-                                                    required
-                                                    value={attendee.year}
-                                                    onChange={(e) => handleAttendeeChange(attendee.id, 'year', e.target.value)}
-                                                    style={{ colorScheme: 'dark' }}
-                                                    className="w-full bg-[#151B11] border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60 [&>option]:bg-[#151B11] [&>option]:text-white"
-                                                >
-                                                    <option value="" disabled>Select Year</option>
-                                                    <option value="1">1st Year</option>
-                                                    <option value="2">2nd Year</option>
-                                                    <option value="3">3rd Year</option>
-                                                    <option value="4">4th Year</option>
-                                                    <option value="5">5th Year</option>
-                                                </select>
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Course</label>
-                                                <input
-                                                    required
-                                                    type="text"
-                                                    value={attendee.course}
-                                                    onChange={(e) => handleAttendeeChange(attendee.id, 'course', e.target.value)}
-                                                    className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60"
-                                                    placeholder="B.E. / B.Tech / M.Sc."
-                                                />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">Specialization</label>
-                                                <input
-                                                    required
-                                                    type="text"
-                                                    value={attendee.specialization}
-                                                    onChange={(e) => handleAttendeeChange(attendee.id, 'specialization', e.target.value)}
-                                                    className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60"
-                                                    placeholder="CSE / Mathematics"
-                                                />
-                                            </div>
-                                            {collegeType === 'other' && (
-                                                <div className="space-y-1 md:col-span-2">
-                                                    <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">College Name</label>
-                                                    <input
-                                                        required
-                                                        type="text"
-                                                        value={attendee.college}
-                                                        onChange={(e) => handleAttendeeChange(attendee.id, 'college', e.target.value)}
-                                                        className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[#A6D936]/60"
-                                                        placeholder="Enter your college name"
-                                                    />
-                                                </div>
-                                            )}
-                                            <div className="space-y-1 md:col-span-2">
-                                                <label className="text-xs text-gray-400 uppercase font-bold tracking-wider ml-1">
-                                                    Food Preference
-                                                </label>
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    {['Veg', 'Non-Veg'].map((option) => {
-                                                        const active = attendee.foodPreference === option;
-                                                        return (
-                                                            <button
-                                                                key={option}
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleAttendeeChange(attendee.id, 'foodPreference', option)
-                                                                }
-                                                                className={`py-2.5 px-4 rounded-lg border text-sm font-semibold transition-all cursor-pointer ${active
-                                                                        ? 'bg-[#A6D936]/15 border-[#A6D936] text-white'
-                                                                        : 'bg-black/30 border-white/10 text-gray-400 hover:bg-white/5'
-                                                                    }`}
-                                                            >
-                                                                {option === 'Veg' ? 'Veg' : 'Non-Veg'}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Event Selection Grouped by Time Slot */}
-                                        <div className="space-y-4">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <label className="text-gray-200 text-sm font-semibold">
-                                                    Select Events (Max 3 • 1 per time slot)
-                                                </label>
-                                                <span className="text-xs text-gray-400">
-                                                    Conflicting events in the same slot lock automatically
-                                                </span>
-                                            </div>
-
-                                            {/* Conditional Round 2 Warning Banner */}
-                                            {treasureHuntR2Conflicts.length > 0 && (
-                                                <div className="p-3.5 bg-amber-500/15 border border-amber-400/40 rounded-xl text-xs sm:text-sm text-amber-200 flex items-start gap-2.5">
-                                                    <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
-                                                    <div>
-                                                        <span className="font-bold text-amber-300">Round 2 Schedule Note: </span>
-                                                        You have selected <strong>Math Treasure Hunt</strong> along with{' '}
-                                                        <strong>{treasureHuntR2Conflicts.join(' & ')}</strong>. Math Treasure Hunt Round 2
-                                                        runs from <strong>2:00 – 3:00 PM</strong> — you will{' '}
-                                                        <strong>not be able to attend {treasureHuntR2Conflicts.join(' / ')}</strong> if you are
-                                                        selected for Math Treasure Hunt Round 2.
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Team size hints for selected events */}
-                                            {attendee.events.length > 0 && (
-                                                <div className="flex flex-wrap gap-2">
-                                                    {attendee.events.map((ev) => {
-                                                        const rule = TEAM_RULES[ev];
-                                                        const groupCount = attendees.filter((a) => a.events.includes(ev)).length;
-                                                        const needsMore = rule && !rule.individual && groupCount < rule.min;
-                                                        return (
-                                                            <span
-                                                                key={ev}
-                                                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border ${needsMore
-                                                                        ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-200'
-                                                                        : 'bg-[#A6D936]/10 border-[#A6D936]/30 text-[#C4E875]'
-                                                                    }`}
-                                                            >
-                                                                <Info size={12} />
-                                                                {rule?.individual
-                                                                    ? `${ev}: Individual`
-                                                                    : `${ev}: ${groupCount}/${rule?.max} selected (${rule?.label})`}
-                                                            </span>
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
-
-                                            <div className="space-y-4">
-                                                {/* Pre-Symposium Workshop (Jan 23) */}
-                                                <div className="bg-black/25 border border-[#A6D936]/25 rounded-xl p-3.5 space-y-2.5">
-                                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
-                                                        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C4E875]">
-                                                            <Bot size={13} className="text-[#A6D936]" />
-                                                            Pre-Symposium Workshop • Jan 23, 2027
-                                                        </span>
-                                                        <span className="text-[11px] text-[#C4E875] font-semibold">
-                                                            ₹150 / person (fixed) • Separate date
-                                                        </span>
-                                                    </div>
-                                                    <div className="grid grid-cols-1 gap-2.5">
-                                                        {WORKSHOP_OPTIONS.map((ws) => {
-                                                            const isSelected = (attendee.workshops || []).includes(ws.name);
-                                                            return (
-                                                                <label
-                                                                    key={ws.name}
-                                                                    className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition-all cursor-pointer ${isSelected
-                                                                            ? 'bg-[#A6D936]/15 border-[#A6D936] text-white'
-                                                                            : 'border-white/10 bg-white/[0.03] text-gray-300 hover:bg-white/[0.07] hover:border-white/20'
-                                                                        }`}
-                                                                >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        checked={isSelected}
-                                                                        onChange={(e) =>
-                                                                            handleWorkshopChange(attendee.id, ws.name, e.target.checked)
-                                                                        }
-                                                                        className="hidden"
-                                                                    />
-                                                                    <div
-                                                                        className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isSelected
-                                                                                ? 'bg-[#A6D936] border-[#A6D936]'
-                                                                                : 'border-gray-500'
-                                                                            }`}
-                                                                    >
-                                                                        {isSelected && (
-                                                                            <CheckCircle size={12} className="text-[#080A07]" />
-                                                                        )}
-                                                                    </div>
-                                                                    <div className="min-w-0 flex-1">
-                                                                        <div className="font-semibold leading-snug">{ws.name}</div>
-                                                                        <div className="text-[11px] text-gray-400 mt-0.5">{ws.meta}</div>
-                                                                    </div>
-                                                                </label>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                </div>
-
-                                                {EVENT_SLOTS.map((slot) => (
-                                                    <div
-                                                        key={slot.slotId}
-                                                        className="bg-black/25 border border-white/10 rounded-xl p-3.5 space-y-2.5"
-                                                    >
-                                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
-                                                            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C4E875]">
-                                                                <Clock size={13} className="text-[#A6D936]" />
-                                                                {slot.label}
-                                                            </span>
-                                                            <span className="text-[11px] text-gray-400">{slot.hint}</span>
-                                                        </div>
-
-                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                                            {slot.events.map((evObj) => {
-                                                                const eventName = evObj.name;
-                                                                const isSelected = attendee.events.includes(eventName);
-                                                                const isFull = closedEvents.includes(eventName);
-                                                                const clashingEvent = getSlotClash(attendee.events, eventName);
-                                                                const isMaxReached = attendee.events.length >= 3;
-                                                                const otherCount = attendees.filter(
-                                                                    (a) => a.events.includes(eventName) && a.id !== attendee.id
-                                                                ).length;
-                                                                const rule = TEAM_RULES[eventName];
-                                                                const teamLimit = rule && !rule.individual ? rule.max : null;
-                                                                const isTeamLimitReached = Boolean(
-                                                                    !isSelected && teamLimit && otherCount + 1 > teamLimit
-                                                                );
-
-                                                                const isDisabled =
-                                                                    !isSelected &&
-                                                                    (isFull ||
-                                                                        Boolean(clashingEvent) ||
-                                                                        isMaxReached ||
-                                                                        isTeamLimitReached);
-
-                                                                return (
-                                                                    <label
-                                                                        key={eventName}
-                                                                        className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition-all ${isSelected
-                                                                                ? 'bg-[#A6D936]/15 border-[#A6D936] text-white cursor-pointer'
-                                                                                : isDisabled
-                                                                                    ? 'border-white/5 bg-black/30 text-gray-500 opacity-55 cursor-not-allowed'
-                                                                                    : 'border-white/10 bg-white/[0.03] text-gray-300 hover:bg-white/[0.07] hover:border-white/20 cursor-pointer'
-                                                                            }`}
-                                                                    >
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            value={eventName}
-                                                                            checked={isSelected}
-                                                                            onChange={(e) =>
-                                                                                handleEventChange(attendee.id, eventName, e.target.checked)
-                                                                            }
-                                                                            disabled={isDisabled}
-                                                                            className="hidden"
-                                                                        />
-                                                                        <div
-                                                                            className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isSelected
-                                                                                    ? 'bg-[#A6D936] border-[#A6D936]'
-                                                                                    : 'border-gray-500'
-                                                                                }`}
-                                                                        >
-                                                                            {isSelected && (
-                                                                                <CheckCircle size={12} className="text-[#080A07]" />
-                                                                            )}
-                                                                        </div>
-                                                                        <div className="min-w-0 flex-1">
-                                                                            <div className="font-semibold leading-snug flex flex-wrap items-center gap-1.5">
-                                                                                <span className={isFull ? 'line-through' : ''}>{eventName}</span>
-                                                                                {isFull && (
-                                                                                    <span className="text-[11px] text-orange-400 font-bold">(Full)</span>
-                                                                                )}
-                                                                            </div>
-                                                                            <div className="text-[11px] text-gray-400 mt-0.5">
-                                                                                {evObj.meta}
-                                                                            </div>
-                                                                            {clashingEvent && (
-                                                                                <div className="text-[11px] text-red-400 mt-1 font-medium">
-                                                                                    Unavailable: clashes with {clashingEvent}
-                                                                                </div>
-                                                                            )}
-                                                                            {!clashingEvent && isTeamLimitReached && (
-                                                                                <div className="text-[11px] text-orange-300 mt-1 font-medium">
-                                                                                    Team limit ({teamLimit}) reached in this group
-                                                                                </div>
-                                                                            )}
-                                                                            {!clashingEvent &&
-                                                                                hasTreasureHunt &&
-                                                                                evObj.overlapsTreasureHuntR2 && (
-                                                                                    <div className="text-[11px] text-amber-300 mt-1 font-medium">
-                                                                                        ⚠ Overlaps with Treasure Hunt R2 (2:00–3:00 PM)
-                                                                                    </div>
-                                                                                )}
-                                                                        </div>
-                                                                    </label>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
+                        })}
+                    </div>
+                    <div className="signup-events">
+                        <div className="signup-date"><strong>5 Feb · Events</strong><span>Up to 3 for ₹{fee}</span></div>
+                        {slots.map(([time,names]) => <label key={time}>{time}
+                            <Dropdown label={time + ' event'} value={person.events.find(name => names.includes(name)) || ''}
+                                onChange={value => selectEvent(names, value)}
+                                options={[{value:'', label:'No event'}, ...names.map(name => {
+                                    const rule = TEAM_RULES[name]
+                                    const full = closedEvents.includes(name) || (!rule.individual && !person.events.includes(name) && counts.get(name) >= rule.max)
+                                    return { value:name, label:name, disabled:full, note:full ? 'Full' : rule.label.replace('exactly ', '') }
+                                })]}/>
+                        </label>)}
+                        <div className="signup-team-needs" role="status" aria-live="polite" aria-atomic="true">
+                            {incompleteTeams.map(([name, count]) => {
+                                const needed = TEAM_RULES[name].min - count
+                                return <p key={name}><strong>{name}</strong> needs {needed} more {needed === 1 ? 'member' : 'members'}.</p>
                             })}
                         </div>
-
-                        {/* 4. Payment Summary (Razorpay) - Shown whenever total fee > 0 */}
-                        {calculateFee() > 0 && (
-                            <div
-                                className={`bg-[#151B11]/80 p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4 ${
-                                    !rulesAccepted ? 'opacity-50 pointer-events-none grayscale' : ''
-                                }`}
-                            >
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <span className="w-1 h-6 bg-[#A6D936] rounded-full" />
-                                    Step 3: Payment Summary
-                                </h3>
-
-                                <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between bg-black/30 p-6 rounded-xl border border-white/5">
-                                    <div className="space-y-2">
-                                        <p className="text-gray-400 text-sm uppercase tracking-wider">
-                                            Total Registration Fee
-                                        </p>
-                                        <p className="text-5xl font-mono font-bold text-[#A6D936]">₹{calculateFee()}</p>
-                                        <div className="text-xs text-gray-400 space-y-1 pt-1">
-                                            {attendees.map((a, idx) => {
-                                                const fee = getAttendeeFee(a);
-                                                if (fee === 0) return null;
-                                                const parts = [];
-                                                if (a.events.length > 0) parts.push(`${a.events.length} event(s): ₹${collegeType === 'ceg' ? 60 : 150}`);
-                                                if ((a.workshops?.length || 0) > 0) parts.push('Workshop: ₹150');
-                                                return (
-                                                    <div key={a.id}>
-                                                        {a.fullName?.trim() || `Attendee #${idx + 1}`}: {parts.join(' + ')} = <span className="text-white font-mono">₹{fee}</span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                    <div className="text-xs sm:text-sm text-[#C4E875] bg-[#A6D936]/10 border border-[#A6D936]/30 px-4 py-3 rounded-xl">
-                                        Secure online payment via <strong className="text-white">Razorpay</strong>. No manual screenshot or transaction ID needed.
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {registrationSummary.length > 0 && (
-                            <div className="bg-[#151B11]/80 border border-[#A6D936]/25 rounded-2xl p-5 space-y-3">
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-[#A6D936]">
-                                    Registration Summary
-                                </h3>
-                                <ol className="space-y-1.5 text-sm text-gray-200">
-                                    {registrationSummary.map((item, idx) => (
-                                        <li key={item.key} className="flex items-start gap-2">
-                                            <span className="font-mono text-[#C4E875] font-bold">{idx + 1}.</span>
-                                            <span>
-                                                <span className="font-semibold text-white">{item.eventName}</span>
-                                                {item.badge && (
-                                                    <span className="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
-                                                        {item.badge}
-                                                    </span>
-                                                )}
-                                                <span className="text-gray-400"> — {item.members.join(', ')}</span>
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </div>
-                        )}
-
-                        {status === 'error' && (
-                            <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-4 rounded-xl border border-red-400/20">
-                                <AlertCircle size={20} className="shrink-0" />
-                                <p>{message}</p>
-                            </div>
-                        )}
-
-                        <button
-                            disabled={status === 'uploading' || status === 'submitting' || !rulesAccepted}
-                            type="submit"
-                            className="w-full btn btn-primary py-4 text-xl font-bold shadow-[0_0_24px_rgba(166,217,54,0.22)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:scale-[1.01] active:scale-[0.99]"
-                        >
-                            {status === 'uploading' ? (
-                                <span className="flex items-center justify-center gap-2">
-                                    <Loader className="loading-spin" /> Submitting Registration...
-                                </span>
-                            ) : calculateFee() === 0 ? (
-                                'Register for Free'
-                            ) : (
-                                `Pay ₹${calculateFee()} & Register`
-                            )}
-                        </button>
-                    </form>
-                )}
+                        <label className="signup-workshop">
+                            <input type="checkbox" checked={!!person.workshops.length}
+                                onChange={e => update({workshops:e.target.checked ? [workshop] : []})}/>
+                            <span>23 Jan · {workshop}</span><strong>₹{workshopFee}</strong>
+                        </label>
+                        {conflict && <p role="alert">Treasure Hunt round 2 overlaps your 2 PM event.</p>}
+                    </div>
+                </div>
+                {message && <p role="alert">Attendee {active+1} · {message}</p>}
+                <div className="signup-bottom">
+                    <button type="button" className="signup-back" onClick={() => setStatus('guidelines')}><ArrowLeft size={16}/> Guidelines</button>
+                    <strong aria-live="polite">Total ₹{total}</strong>
+                    <button className="signup-action" disabled={incompleteTeams.length > 0}>Review &amp; pay <ArrowRight size={17}/></button>
+                </div>
             </div>
+        </form>}
         </div>
-    );
-};
-
-export default Register;
+    </div>
+}
