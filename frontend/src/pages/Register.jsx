@@ -1,10 +1,12 @@
 import Dropdown from '../components/Dropdown'
 import { useChangeMotion, useTabHighlight } from '../components/useChangeMotion'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, Plus, Trash2, CheckCircle } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, Plus, Trash2, CheckCircle, Download, MapPin } from 'lucide-react'
 import { eventFees, workshopFee } from '../fees'
 import PaymentStep from '../components/PaymentStep'
 import { apiBase } from '../api'
+import colloquiumLogo from '../assets/mathematics_colloquium_logo.jpeg'
+import mathrixLogo from '../assets/logo.png'
 import './register.css'
 
 const slots = [
@@ -24,6 +26,19 @@ const fields = [
     ['foodPreference', 'Food preference', 'Select meal'],
 ]
 const options = { year: ['1','2','3','4','5'], foodPreference: ['Veg','Non-Veg'] }
+
+const EVENT_DETAILS_META = {
+    'Brain to Byte': { time: '10:30 AM – 11:30 AM', venue: 'DOM LAB' },
+    'Math Quiz': { time: 'R1: 10:30–11:30 AM | R2: 3:15–4:00 PM', venue: 'R1: Drawing Hall 30 | R2: Vivek Auditorium' },
+    'Crime Mystery': { time: '10:30 AM – 11:30 AM', venue: 'Srinivasa Ramanujan Hall' },
+    'SQL – Query Quest': { time: '11:45 AM – 12:45 PM', venue: 'DOM LAB' },
+    'Potpourri': { time: '11:45 AM – 12:45 PM', venue: 'Drawing Hall 48' },
+    'Math Treasure Hunt': { time: 'R1: 11:45–12:45 PM | R2: 2:00–3:00 PM', venue: 'Drawing Hall 30' },
+    'Magic Matix': { time: '11:45 AM – 12:45 PM', venue: 'Lecture Hall 1' },
+    'Fractal Factory': { time: '2:00 PM – 3:00 PM', venue: 'DOM LAB - EXT' },
+    'War of Wits (Shipwreck)': { time: '2:00 PM – 3:00 PM', venue: 'Lecture Hall 2' },
+    'Agentic AI Workshop': { time: 'Jan 23, 2027', venue: 'CEG, Anna University' },
+}
 
 const TEAM_RULES = {
     'Brain to Byte': { min: 2, max: 2, label: 'exactly 2 members' },
@@ -212,6 +227,188 @@ export default function Register() {
     }))
     const conflict = person.events.includes('Math Treasure Hunt') && slots[2][1].some(name => person.events.includes(name))
 
+    async function loadLogoDataUrl(src) {
+        return new Promise((resolve) => {
+            const img = new Image()
+            img.crossOrigin = 'anonymous'
+            img.onload = () => {
+                const canvas = document.createElement('canvas')
+                canvas.width = img.naturalWidth
+                canvas.height = img.naturalHeight
+                canvas.getContext('2d').drawImage(img, 0, 0)
+                resolve(canvas.toDataURL('image/png'))
+            }
+            img.onerror = () => resolve(null)
+            img.src = src
+        })
+    }
+
+    async function downloadAcknowledgement(targetReceipt = receipt) {
+        if (!targetReceipt) return
+        const { default: jsPDF } = await import('jspdf')
+        const { default: autoTable } = await import('jspdf-autotable')
+        const doc = new jsPDF({ orientation: 'landscape', format: 'a5' })
+        const [leftLogo, rightLogo] = await Promise.all([
+            loadLogoDataUrl(colloquiumLogo),
+            loadLogoDataUrl(mathrixLogo),
+        ])
+
+        if (leftLogo) doc.addImage(leftLogo, 'PNG', 12, 8, 16, 16)
+        if (rightLogo) doc.addImage(rightLogo, 'PNG', 182, 8, 16, 16)
+
+        doc.setFontSize(12)
+        doc.setFont(undefined, 'bold')
+        doc.text('MATHEMATICS COLLOQUIUM', 105, 13, { align: 'center' })
+        doc.setFontSize(9)
+        doc.text('Department of Mathematics · Anna University, Chennai - 600 025', 105, 18, { align: 'center' })
+        doc.setFontSize(10.5)
+        doc.text("MATHRIX '27 - Registration Acknowledgement", 105, 24, { align: 'center' })
+
+        doc.setFont(undefined, 'normal')
+        doc.setFontSize(7.5)
+        doc.setTextColor(90)
+        doc.text(`Issued: ${new Date().toLocaleString()}`, 105, 29, { align: 'center' })
+
+        doc.setFillColor(240, 248, 225)
+        doc.rect(12, 32, 186, 13, 'F')
+        doc.setFontSize(8.5)
+        doc.setFont(undefined, 'bold')
+        doc.setTextColor(20, 60, 20)
+        doc.text('REPORTING: Please report first at Vivek Auditorium, CEG, Anna University before 9:30 AM.', 105, 37.5, { align: 'center' })
+        doc.setFontSize(8)
+        doc.text('Please come with the hard copy of this receipt along with your College ID card.', 105, 42.5, { align: 'center' })
+
+        doc.setFont(undefined, 'normal')
+        doc.setTextColor(30)
+        doc.setFontSize(9.5)
+        doc.text(`Total Paid: Rs. ${targetReceipt.amountDue}`, 12, 51)
+        doc.text(`UPI Reference Number: ${targetReceipt.transactionId}`, 198, 51, { align: 'right' })
+
+        const evRate = eventFees[collegeType]
+        const hasAnyWorkshop = attendees.some(p => p.workshops.length > 0)
+        const rows = []
+        attendees.forEach((person, i) => {
+            const mid = targetReceipt.ids[i] || '-'
+            const hasEvents = person.events.length > 0
+            const hasWorkshop = person.workshops.length > 0
+            const feeParts = []
+            if (hasEvents) feeParts.push(`Events: Rs.${evRate}`)
+            if (hasWorkshop) feeParts.push(`Workshop: Rs.${workshopFee}`)
+            const personFeeLabel = feeParts.join(' + ')
+            const foodLabel = person.foodPreference ? `\nFood: ${person.foodPreference}` : ''
+
+            const items = [
+                ...person.events.map(name => ({ name, fee: `Rs. ${evRate} (All Events)` })),
+                ...person.workshops.map(name => ({ name, fee: `Rs. ${workshopFee}` })),
+            ]
+            items.forEach((entry, idx) => {
+                const meta = EVENT_DETAILS_META[entry.name] || { time: 'TBA', venue: 'TBA' }
+                rows.push([
+                    idx === 0 ? `${person.fullName}\nMID: ${mid}\n(${personFeeLabel})${foodLabel}` : '',
+                    entry.name,
+                    meta.time,
+                    meta.venue,
+                    idx === 0 || entry.name === workshop ? entry.fee : 'Included',
+                ])
+            })
+        })
+
+        autoTable(doc, {
+            head: [['Participant & MID', 'Event / Workshop', 'Timing', 'Venue', 'Fee']],
+            body: rows,
+            startY: 55,
+            margin: { left: 12, right: 12 },
+            styles: { fontSize: 7.5, cellPadding: 2 },
+            headStyles: { fillColor: [40, 53, 27], textColor: 255 },
+        })
+
+        let endY = (doc.lastAutoTable?.finalY || 110) + 6
+        if (hasAnyWorkshop) {
+            doc.setFontSize(8)
+            doc.setFont(undefined, 'bold')
+            doc.setTextColor(80, 50, 0)
+            doc.text('Workshop Note: Lunch/food will not be provided during the workshop (Jan 23); tea and snacks will be provided.', 12, endY)
+            endY += 5
+        }
+        doc.setFont(undefined, 'normal')
+        doc.setFontSize(8)
+        doc.setTextColor(90)
+        doc.text('Helpdesk: mathrix.ceg@gmail.com', 12, endY)
+
+        // Append individual receipt pages (Page 2..N: one full-width A5 landscape receipt per participant)
+        attendees.forEach((person, i) => {
+            doc.addPage('a5', 'landscape')
+            const mid = targetReceipt.ids[i] || '-'
+            const personAmount = (person.events.length ? evRate : 0) + (person.workshops.length ? workshopFee : 0)
+            const pad = 16
+            const pageW = 210
+            const cx = pageW / 2
+
+            // Subtle outer receipt border
+            doc.setDrawColor(210)
+            doc.rect(8, 8, pageW - 16, 132)
+
+            if (leftLogo) doc.addImage(leftLogo, 'PNG', pad, 13, 20, 20)
+            if (rightLogo) doc.addImage(rightLogo, 'PNG', pageW - pad - 20, 13, 20, 20)
+
+            doc.setTextColor(20)
+            doc.setFont(undefined, 'bold')
+            doc.setFontSize(14)
+            doc.text('MATHEMATICS COLLOQUIUM', cx, 18, { align: 'center' })
+            doc.setFontSize(10.5)
+            doc.text('Department of Mathematics · Anna University, Chennai - 600 025', cx, 24, { align: 'center' })
+            doc.setFontSize(12)
+            doc.text("MATHRIX '27 — Payment Receipt", cx, 31, { align: 'center' })
+
+            doc.setDrawColor(200)
+            doc.line(pad, 38, pageW - pad, 38)
+
+            let cy = 52
+            const maxW = pageW - 2 * pad
+            doc.setFont(undefined, 'normal')
+            doc.setFontSize(12)
+            doc.setTextColor(30)
+            doc.text(`Received with thanks a sum of Rupees ${personAmount}/-`, pad, cy)
+            cy += 11
+
+            doc.setFont(undefined, 'bold')
+            doc.setFontSize(13)
+            doc.text(`from ${person.fullName},`, pad, cy)
+            cy += 9
+
+            doc.setFont(undefined, 'normal')
+            doc.setFontSize(11.5)
+            const collegeLines = doc.splitTextToSize(`${person.college},`, maxW)
+            doc.text(collegeLines, pad, cy)
+            cy += collegeLines.length * 6.5 + 4
+
+            const chosen = [...person.events, ...person.workshops].join(', ')
+            const purposeLines = doc.splitTextToSize(
+                `towards Registration fee for Mathrix '27 (${chosen}).`,
+                maxW
+            )
+            doc.text(purposeLines, pad, cy)
+
+            const footerY = 122
+            doc.setFontSize(9.5)
+            doc.setTextColor(70)
+            doc.text(`MID: ${mid}`, pad, footerY)
+            doc.text(`UPI Ref: ${targetReceipt.transactionId}`, pad, footerY + 5.5)
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, pad, footerY + 11)
+
+            doc.setFont(undefined, 'bold')
+            doc.setFontSize(10)
+            doc.setTextColor(20)
+            doc.text("Mathrix '27 Organizing Committee", pageW - pad, footerY + 5, { align: 'right' })
+            doc.setFont(undefined, 'italic')
+            doc.setFontSize(7.5)
+            doc.setTextColor(100)
+            doc.text('System-generated receipt · No signature required', pageW - pad, footerY + 10, { align: 'right' })
+        })
+
+        doc.save(`Mathrix_Acknowledgement_${targetReceipt.transactionId}.pdf`)
+    }
+
     return <div className="signup">
         {!receipt && <header className="signup-heading">
             <h1>Event <em>registration</em></h1>
@@ -224,17 +421,112 @@ export default function Register() {
         </header>}
         <div ref={stepMotion}>
         {status === 'guidelines' ? <Guidelines onContinue={() => setStatus('editing')} /> :
-        receipt ? <section className="signup-done">
-            <CheckCircle size={38} />
-            <h1>Registration <em>submitted</em></h1>
-            <p>UPI Reference Number {receipt.transactionId} is awaiting verification. Keep your receipt and Mathrix IDs.</p>
-            {receipt.ids.map((id, i) => <p key={id}>{attendees[i].fullName} · <strong>{id}</strong></p>)}
-            <button className="signup-action" onClick={() => window.location.reload()}>Register more</button>
+        receipt ? <section className="signup-done max-w-3xl mx-auto text-left space-y-6">
+            <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <img src={colloquiumLogo} alt="Mathematics Colloquium" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-contain bg-white p-1" />
+                <div className="text-center">
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#C4E875]">Mathematics Colloquium</div>
+                    <div className="text-[11px] text-gray-400">Department of Mathematics · CEG, Anna University</div>
+                    <h1 className="mt-1">Registration <em>Acknowledgement</em></h1>
+                </div>
+                <img src={mathrixLogo} alt="Mathrix 2027" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-contain bg-white/5 p-1" />
+            </div>
+
+            <div className="text-center space-y-1">
+                <p className="text-gray-300 text-sm">
+                    Paid Amount: <strong className="text-[#A6D936]">₹{receipt.amountDue}</strong> · UPI Ref:{' '}
+                    <strong className="font-mono text-white">{receipt.transactionId}</strong>
+                </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#A6D936]/15 border border-[#A6D936]/40 text-sm text-[#E9F8C8] flex items-start gap-3">
+                <MapPin size={18} className="text-[#A6D936] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                    <div>
+                        <strong className="text-white">First Reporting Point:</strong> Please report first at{' '}
+                        <strong className="text-[#A6D936]">Vivek Auditorium, CEG, Anna University</strong>{' '}
+                        <strong className="text-white">before 9:30 AM</strong> for verification before proceeding to your event venues.
+                    </div>
+                    <div className="font-semibold text-white">
+                        Please come with the hard copy of this receipt along with your College ID card.
+                    </div>
+                </div>
+            </div>
+
+            {attendees.some(p => p.workshops.length > 0) && (
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs sm:text-sm text-amber-200">
+                    <strong className="text-amber-300">Workshop Note:</strong> Lunch/food will not be provided during the
+                    Agentic AI Workshop (Jan 23); <strong>tea and snacks will be provided</strong>.
+                </div>
+            )}
+
+            <div className="space-y-4">
+                {attendees.map((person, i) => {
+                    const evRate = eventFees[collegeType]
+                    const items = [
+                        ...person.events.map((name, idx) => ({
+                            name,
+                            feeLabel: idx === 0 ? `₹${evRate} (Covers ${person.events.length} event${person.events.length > 1 ? 's' : ''})` : 'Included',
+                        })),
+                        ...person.workshops.map(name => ({
+                            name,
+                            feeLabel: `₹${workshopFee}`,
+                        })),
+                    ]
+                    return (
+                        <div key={receipt.ids[i] || i} className="p-4 rounded-xl bg-white/[0.04] border border-white/10 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-bold text-white text-base">{person.fullName}</span>
+                                    {person.foodPreference && (
+                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-gray-200">
+                                            Food: {person.foodPreference}
+                                        </span>
+                                    )}
+                                </div>
+                                <span className="font-mono text-xs px-2.5 py-1 rounded bg-[#A6D936]/15 text-[#C4E875] border border-[#A6D936]/30">
+                                    MID: {receipt.ids[i]}
+                                </span>
+                            </div>
+                            <div className="space-y-2">
+                                {items.map(({ name, feeLabel }) => {
+                                    const meta = EVENT_DETAILS_META[name] || { time: 'TBA', venue: 'TBA' }
+                                    return (
+                                        <div key={name} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm bg-black/25 px-3 py-2 rounded-lg">
+                                            <div>
+                                                <span className="font-semibold text-white">{name}</span>
+                                                <span className="ml-2 text-xs font-mono text-[#A6D936]">{feeLabel}</span>
+                                            </div>
+                                            <span className="text-xs text-gray-300 font-mono">
+                                                {meta.time} · <span className="text-[#C4E875]">{meta.venue}</span>
+                                            </span>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    )
+                })}
+            </div>
+
+            <div className="text-center text-xs text-gray-400">
+                Helpdesk: <a href="mailto:mathrix.ceg@gmail.com" className="text-[#C4E875] underline">mathrix.ceg@gmail.com</a>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button type="button" className="signup-action inline-flex items-center gap-2" onClick={() => downloadAcknowledgement()}>
+                    <Download size={16} /> Download Acknowledgement (PDF)
+                </button>
+                <button type="button" className="signup-back" onClick={() => window.location.reload()}>
+                    Register more
+                </button>
+            </div>
         </section> : reviewing ?
             <PaymentStep attendees={registrations} collegeType={collegeType} total={total}
                 onEdit={() => setStatus('editing')} onSubmitted={result => {
                     setReceipt(result)
                     setStatus('success')
+                    downloadAcknowledgement(result)
                 }} /> :
         <form onSubmit={submit}>
             <div className="signup-sheet">
@@ -272,6 +564,11 @@ export default function Register() {
                                 {options[key] ? <Dropdown label={label} value={person[key]} required
                                     placeholder={placeholder} options={options[key].map(value => ({ value, label: value }))}
                                     onChange={value => update({[key]:value})}/> : <input {...props} type={type || 'text'} placeholder={placeholder}/>}
+                                {key === 'foodPreference' && (
+                                    <small className="text-[11px] text-gray-400 leading-snug mt-1 block">
+                                        Food is provided on Feb 5 (main event) only — not on Jan 23 (workshop; tea &amp; snacks provided).
+                                    </small>
+                                )}
                             </label>
                         })}
                     </div>
