@@ -87,9 +87,11 @@ def get_all_registrations(authorized=Depends(admin)):
     for group in groups:
         group.pop("_id", None)
         people = group.pop("attendees", None) or []
-        registrations.extend({**group, **person} for person in people)
+        for person in people:
+            if isinstance(person, dict):
+                registrations.append({**group, **person})
     registrations.sort(key=lambda x: str(x.get("timestamp") or ""), reverse=True)
-    return {"registrations": registrations}
+    return json.loads(json.dumps({"registrations": registrations}, default=str))
 
 
 @app.put("/registration-groups/{group_id}/verify", dependencies=[Depends(admin)])
