@@ -123,7 +123,7 @@ export const eventList = [
       teamSize: '2–3 Members',
       prize: 'Exciting Cash Prizes',
       coordinators: [
-        'S. Dhwaraka (9363472880)',
+        'Dhwaraka S (9363472880)',
         'Kaviyarasi P (+91 89036 63770)',
         'Harshan Vishal U (8807755027)',
       ],
@@ -316,8 +316,8 @@ export const eventList = [
       teamSize: '2–3 Members',
       prize: 'Exciting Cash Prizes',
       coordinators: [
-        'S.J. Sanjana (9487614469)',
-        'K. Rajendra Marudhu (99435 76613)',
+        'Sanjana S J (9487614469)',
+        'Rajendra Marudhu K (99435 76613)',
       ],
     },
   },
@@ -420,7 +420,7 @@ export const eventSchedule = [
     category: 'Tech + Math',
     location: 'Srinivasa Ramanujan Hall (TBC)',
     description: 'Escalating sub-rounds & crime case evidence investigation.',
-    coordinator: 'S. Dhwaraka (9363472880), Kaviyarasi P (+91 89036 63770), Harshan Vishal U (8807755027)',
+    coordinator: 'Dhwaraka S (9363472880), Kaviyarasi P (+91 89036 63770), Harshan Vishal U (8807755027)',
   },
   {
     time: '11:45 AM – 12:45 PM',
@@ -461,7 +461,7 @@ export const eventSchedule = [
     category: 'Tech',
     location: 'DOM LAB - EXT (TBC)',
     description: '45-minute fractal quiz, creation, and innovation challenge.',
-    coordinator: 'S.J. Sanjana (9487614469), K. Rajendra Marudhu (99435 76613)',
+    coordinator: 'Sanjana S J (9487614469), Rajendra Marudhu K (99435 76613)',
   },
   {
     time: '2:00 – 3:00 PM',
