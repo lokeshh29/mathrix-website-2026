@@ -1,8 +1,9 @@
 import Dropdown from '../components/Dropdown'
 import { useChangeMotion, useTabHighlight } from '../components/useChangeMotion'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, Plus, Trash2, Clock3, Info } from 'lucide-react'
-import { eventFees, workshopFee } from '../fees'
+import { ArrowDown, ArrowLeft, ArrowRight, Plus, Trash2, CheckCircle, Clock3, Info } from 'lucide-react'
+import { attendeeFee, eventFees, workshopFee } from '../fees'
+import AcknowledgementDownload from '../components/AcknowledgementDownload'
 import PaymentStep from '../components/PaymentStep'
 import { apiBase } from '../api'
 import { Link } from 'react-router-dom'
@@ -70,9 +71,9 @@ function Guidelines({ onContinue }) {
                     <section>
                         <h2>Symposium events <time dateTime="2027-02-05">5 February 2027</time></h2>
                         <div>
-                            <p>Choose up to three events, one per time slot. One fee covers all your events.</p>
+                            <p>Choose up to three events, one per time slot. The price covers all your events.</p>
                             <dl className="signup-fees">
-                                <div><dt>CEG students</dt><dd>₹{eventFees.ceg}</dd></div>
+                                <div><dt>CEG students</dt><dd>{eventFees.ceg ? '₹' + eventFees.ceg : 'Free'}</dd></div>
                                 <div><dt>Other colleges</dt><dd>₹{eventFees.other}</dd></div>
                             </dl>
                             <p>CEG students must bring their college ID.</p>
@@ -92,8 +93,8 @@ function Guidelines({ onContinue }) {
                     <section>
                         <h2>Payment &amp; confirmation</h2>
                         <div>
-                            <p>Check the recipient and group total, then pay once by UPI. <strong>Fees are non-refundable.</strong></p>
-                            <p>Enter your 12-digit UPI Reference Number. Save your MID after submitting. Your acknowledgement will be available once payment is verified.</p>
+                            <p>If your group owes a fee, pay once by UPI and enter the 12-digit reference number. <strong>Fees are non-refundable.</strong></p>
+                            <p>Free groups can download acknowledgements immediately. Paid groups can download them after payment verification. Save your MID for later.</p>
                         </div>
                     </section>
                 </div>
@@ -137,8 +138,7 @@ export default function Register() {
         const rule = TEAM_RULES[name]
         return !rule.individual && count < rule.min
     })
-    const total = attendees.reduce((sum, a) =>
-        sum + (a.events.length ? fee : 0) + (a.workshops.length ? workshopFee : 0), 0)
+    const total = attendees.reduce((sum, a) => sum + attendeeFee(a, collegeType), 0)
 
     useEffect(() => {
         if (status !== 'editing') return;
@@ -216,18 +216,25 @@ export default function Register() {
     }))
     const conflict = person.events.includes('Math Treasure Hunt') && slots[2][1].some(name => person.events.includes(name))
 
+    const confirmed = submission?.status === 'verified'
     if (submission) return <div className="signup ack">
-        <header className="signup-heading"><h1>Registration <em>submitted</em></h1></header>
+        <header className="signup-heading"><h1>Registration <em>{confirmed ? 'confirmed' : 'submitted'}</em></h1></header>
         <section className="signup-sheet ack-panel">
-            <p className="ack-label"><Clock3 size={16} /> Payment pending verification</p>
-            <p>Save each Mathrix ID (MID) below. After the organizers verify your payment, each attendee can use their MID to download their acknowledgement.</p>
+            <p className="ack-label">{confirmed
+                ? <><CheckCircle size={16} /> Free entry · No payment required</>
+                : <><Clock3 size={16} /> Payment pending verification</>}</p>
+            <p>Save each Mathrix ID (MID) below. {confirmed
+                ? 'Download your acknowledgement now or use your MID to get another copy later.'
+                : 'Each attendee can download their acknowledgement by MID after payment verification.'}</p>
             <div>{submission.ids.map((mid, i) =>
                 <div className="ack-row" key={mid}>
                     <strong>{attendees[i].fullName}</strong>
                     <code>{mid}</code>
-                    <Link to="/register/acknowledgement" state={{ mid }}>Check status <ArrowRight size={16} /></Link>
+                    {confirmed ? <AcknowledgementDownload mid={mid} /> :
+                        <Link to="/register/acknowledgement" state={{ mid }}>Check status <ArrowRight size={16} /></Link>}
                 </div>)}</div>
-            <p>Group total ₹{submission.amountDue} · UPI reference {submission.transactionId}</p>
+            {submission.amountDue > 0 ? <p>Group total ₹{submission.amountDue} · UPI reference {submission.transactionId}</p>
+                : <p>Bring your CEG ID on the event day.</p>}
         </section>
     </div>
 
@@ -235,7 +242,7 @@ export default function Register() {
         <header className="signup-heading">
             <h1>Event <em>registration</em></h1>
             <ol aria-label="Registration progress">
-                {['Guidelines', 'Attendees', 'Payment'].map((label, index) =>
+                {['Guidelines', 'Attendees', ceg && !total ? 'Review' : 'Payment'].map((label, index) =>
                     <li key={label} aria-current={index === (reviewing ? 2 : status === 'editing' ? 1 : 0) ? 'step' : undefined}>
                         {label}
                     </li>)}
@@ -291,7 +298,7 @@ export default function Register() {
                                     })}
                                 </div>
                                 <div className="signup-events">
-                                    <div className="signup-date"><strong>5 Feb · Events</strong><span>Up to 3 for ₹{fee}</span></div>
+                                    <div className="signup-date"><strong>5 Feb · Events</strong><span>Up to 3 {fee ? 'for ₹' + fee : 'for free'}</span></div>
                                     <div className="event-slots">
                                         {slots.map(([time, names]) => {
                                             const chosen = person.events.find(name => names.includes(name))
@@ -328,7 +335,7 @@ export default function Register() {
                             <div className="signup-bottom">
                                 <button type="button" className="signup-back" onClick={() => setStatus('guidelines')}><ArrowLeft size={16} /> Guidelines</button>
                                 <strong aria-live="polite">Total ₹{total}</strong>
-                                <button className="signup-action" disabled={incompleteTeams.length > 0}>Review &amp; pay <ArrowRight size={17} /></button>
+                                <button className="signup-action" disabled={incompleteTeams.length > 0}>{ceg && !total ? 'Review' : 'Review & pay'} <ArrowRight size={17} /></button>
                             </div>
                         </div>
                     </form>}

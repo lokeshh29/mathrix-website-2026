@@ -26,7 +26,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 ## UPI registration
 
-The registration page requests a group total from `POST /register/bulk/quote`. Symposium entry costs ₹50 per CEG student or ₹150 per other attendee for one to three events. The Agentic AI workshop adds ₹100 per selected attendee. The server calculates the amount again when the form is submitted.
+The registration page requests a group total from `POST /register/bulk/quote`. CEG students enter up to three symposium events for free. Other attendees pay ₹150 for one to three events. The Agentic AI workshop adds ₹100 per selected attendee. The server calculates the amount again when the form is submitted.
 
 Demo and test modes show a sample 12-digit UPI Reference Number prompt and never request real payment. The bulk form works independently of student accounts. For deployment, use MongoDB and a private `ADMIN_SECRET` for payment review.
 
@@ -40,13 +40,15 @@ Enter the 12-digit UPI Reference Number from the completed payment in the form. 
 
 ## Payment screenshots
 
+Groups with a zero total are confirmed automatically. Each attendee can download their PDF immediately from the confirmation screen or later by MID. If anyone in the group selects a paid workshop, all group acknowledgements wait for payment verification. CEG students must bring their college ID.
+
 Real payments require a JPG, PNG or WebP screenshot up to 5 MB and 16 megapixels. Demo and test modes accept optional screenshots. The backend strips metadata and stores a JPEG with the payment in SQLite or MongoDB. Only authenticated admins can retrieve it. Demo screenshots disappear at restart. Earlier SQLite and demo submissions did not retain screenshots. Use the receiving bank record to verify these.
 
 ## Acknowledgements and email
 
 1. Submit a registration and save the 12-character MID for each attendee. Treat each MID as private. Anyone with it can view that attendee’s approved registration and download the PDF.
 2. Open **Register → Already registered?** or visit `/register/acknowledgement`. Pending payments show only a status. The server checks approval again for every PDF download and email.
-3. In **Admin → Registrations → Review payment**, compare the amount and reference with the bank record. Select **Mark payment verified**, then **Confirm verification** once for the group. Each MID now unlocks an individual acknowledgement. No email is sent during approval.
+3. For paid groups, in **Admin → Registrations → Review payment**, compare the amount and reference with the bank record. Select **Mark payment verified**, then **Confirm verification** once for the group. Each MID now unlocks an individual acknowledgement. No email is sent during approval.
 4. The PDF uses `backend/receipt/acknowledgement.py` for three equal rows on one A4 sheet, each with an Office Copy and Student Copy side by side. Select **Email acknowledgement** once in the verified payment header. Confirm the full recipient list, including teammates hidden by filters. Each attendee receives a separate PDF. The counter tracks SMTP acceptance per MID and survives reloads. Confirmed sends are skipped, including when another admin is reviewing the same group. Explicit failures can be retried. Uncertain deliveries and interrupted sends stay blocked to avoid duplicates. Check the mail provider’s logs for those recipients. Earlier sends made before tracking was added have no recorded history.
 
 Demo mode previews the message without contacting a mail server. For delivery outside demo mode, configure `SMTP_HOST`, `SMTP_PORT` (default 587), and `SMTP_FROM` in `backend/.env`. Set `SMTP_USER` and `SMTP_PASSWORD` if authentication is required. Use a server that supports STARTTLS. Restart the backend after changing settings. If delivery fails, payment stays verified and the admin can retry. Admin access requires an explicit `ADMIN_SECRET`.

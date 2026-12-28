@@ -29,7 +29,7 @@ def save_group(group, image=None):
     with connect() as db:
         try:
             db.execute("INSERT INTO payment_groups VALUES (?, ?, ?)",
-                       (group["transactionId"], group["groupId"], json.dumps(group)))
+                       (group["_id"], group["groupId"], json.dumps(group)))
             if image:
                 db.execute("INSERT INTO payment_images VALUES (?, ?)", (group["groupId"], image))
         except sqlite3.IntegrityError as exc:

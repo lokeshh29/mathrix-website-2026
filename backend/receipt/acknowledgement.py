@@ -94,7 +94,8 @@ def draw_panel(page, x, y, width, height, record, copy_type):
         page.drawString(left, cursor, text)
         cursor -= 11
 
-    draw(f"Mathrix '27 | Payment verified | Rs. {record['amount']}/-", bold=True)
+    fee_label = f"Payment verified | Rs. {record['amount']}/-" if record["amount"] else "Registration verified | Free entry"
+    draw(f"Mathrix '27 | {fee_label}", bold=True)
     for line in textwrap.wrap("From: " + record["fullName"], 54, max_lines=2, placeholder="..."):
         draw(line, bold=True)
     for line in textwrap.wrap(record["college"], 54, max_lines=2, placeholder="..."):
@@ -146,7 +147,7 @@ def send(record, recipient, demo):
     msg["To"] = address
     msg["Subject"] = "Mathrix 2027 | Registration confirmed"
     mid = record["mathrixId"]
-    msg.set_content(f'Hello {record["fullName"]},\n\nYour Mathrix payment is verified. '
+    msg.set_content(f'Hello {record["fullName"]},\n\nYour Mathrix registration is confirmed. '
                     f'Your MID is {mid}. Keep it private. Your acknowledgement is attached. '
                     'You can also download it from the registration page using your MID.\n\n'
                     + REPORTING + '\n\nMathematics Colloquium, CEG')

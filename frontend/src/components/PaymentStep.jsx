@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Upload } from 'lucide-react'
+import { ArrowLeft, ArrowRight, IdCard, Upload, Users } from 'lucide-react'
+import { attendeeFee } from '../fees'
 import { apiBase } from '../api'
 
 function registrationForm(attendees, collegeType) {
@@ -25,13 +26,13 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
         const result = await response.json()
         if (!response.ok) {
           setError(typeof result.detail === 'string' ? result.detail : 'Check the registration details.')
-        } else if (result.amountDue !== total || (!result.demo && !result.qr)) {
+        } else if (result.amountDue !== total || (total > 0 && !result.demo && !result.qr)) {
           setError('The total could not be confirmed. Review the registration before paying.')
         } else {
           setQuote(result)
         }
       } catch {
-        if (!controller.signal.aborted) setError('Payment details are unavailable. Please return to the form and try again.')
+        if (!controller.signal.aborted) setError('Registration details are unavailable. Please return to the form and try again.')
       }
     }
     loadQuote()
@@ -41,17 +42,17 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
   async function submit(e) {
     e.preventDefault()
     if (sending || !quote) return
-    const reference = e.currentTarget.elements.transactionId.value.trim()
-    if (!/^[0-9]{12}$/.test(reference)) {
+    const reference = e.currentTarget.elements.transactionId?.value.trim()
+    if (total && !/^[0-9]{12}$/.test(reference)) {
       setError('Enter the 12-digit UPI Reference Number from your receipt.')
       return
     }
-    if (!quote.demo && !screenshot) {
+    if (total && !quote.demo && !screenshot) {
       setError('Please upload a screenshot of your payment.')
       return
     }
     const form = registrationForm(attendees, collegeType)
-    form.set('transactionId', reference)
+    if (total) form.set('transactionId', reference)
     if (screenshot) {
       form.set('screenshot', screenshot)
     }
@@ -61,12 +62,12 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
       const response = await fetch(apiBase + '/register/bulk', { method: 'POST', body: form })
       const result = await response.json()
       if (!response.ok) {
-        setError(typeof result.detail === 'string' ? result.detail : 'Check the registration details and UPI Reference Number.')
+        setError(typeof result.detail === 'string' ? result.detail : 'Check the registration details.')
         return
       }
       onSubmitted(result)
     } catch {
-      setError('Could not confirm submission. Keep your receipt and retry with the same UPI Reference Number. Do not pay again.')
+      setError(!total ? 'Could not confirm submission. Please contact the organizers.' : 'Could not confirm submission. Keep your receipt and retry with the same UPI Reference Number. Do not pay again.')
     } finally {
       setSending(false)
     }
@@ -75,15 +76,32 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
   return (
     <form onSubmit={submit} className="signup-payment">
       <div className="signup-sheet">
-        <div className="signup-review">
-          <details>
-            <summary>{attendees.length} {attendees.length === 1 ? 'attendee' : 'attendees'} · View selections</summary>
-            {attendees.map((a,i) => <p key={i}><strong>{a.fullName}</strong> · {[...a.events,...a.workshops].join(', ')}</p>)}
-          </details>
-          <strong>Total ₹{total}</strong>
-        </div>
+        <header className="signup-review">
+          <h2><Users size={20} aria-hidden="true" /> {attendees.length} {attendees.length === 1 ? 'attendee' : 'attendees'}</h2>
+          <span>Total <strong>₹{total}</strong></span>
+        </header>
+        <ul className="review-attendees">
+          {attendees.map((person, index) => {
+            const fee = attendeeFee(person, collegeType)
+            return <li key={index}>
+              <div className="review-person">
+                <strong>{person.fullName}</strong>
+                <span>{person.email}</span>
+              </div>
+              <div className="review-selections">
+                {person.workshops.length > 0 && <p><time dateTime="2027-01-23">23 Jan</time>{person.workshops.join(', ')}</p>}
+                {person.events.length > 0 && <p><time dateTime="2027-02-05">5 Feb</time>{person.events.join(' · ')}</p>}
+              </div>
+              <strong className="review-fee">{fee ? '₹' + fee : 'Free'}</strong>
+            </li>
+          })}
+        </ul>
         {!quote && !error && <p role="status">Checking total…</p>}
-        {quote && <div className="signup-pay-grid">
+        {quote && !total && <p className="review-id-note">
+          <IdCard size={21} aria-hidden="true" />
+          <span>CEG symposium entry is free. Bring your college ID on the event day.</span>
+        </p>}
+        {quote && total > 0 && <div className="signup-pay-grid">
           {quote.demo ? <p>Demo only. Use 012345678901 as the UPI Reference Number.</p> :
             <div className="signup-qr">
               <img src={quote.qr} width="244" height="244" alt={`UPI QR for ₹${total} to ${quote.payee}`}/>
@@ -117,7 +135,7 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
         <div className="signup-bottom">
           <button type="button" disabled={sending} onClick={onEdit} className="signup-back"><ArrowLeft size={16}/> Edit registration</button>
           <button disabled={sending || !quote} className="signup-action">
-            {sending ? 'Submitting…' : 'Submit for verification'} <ArrowRight size={17}/>
+            {sending ? 'Submitting…' : total ? 'Submit for verification' : 'Submit registration'} <ArrowRight size={17}/>
           </button>
         </div>
       </div>

@@ -167,9 +167,19 @@ def lookup(body):
     return group, person
 
 
+def recorded_fee(group, person):
+    if "attendeeFee" in person:
+        return person["attendeeFee"]
+    # Older groups predate per-attendee prices and paid the original CEG rate.
+    fee = attendee_fee(person, group["collegeType"])
+    if group["collegeType"] == "ceg" and person["events"] and group.get("amountDue"):
+        fee += 50
+    return fee
+
+
 def verified_record(group, person):
     if group["paymentStatus"] != "verified":
-        raise HTTPException(409, "Payment is awaiting verification.")
+        raise HTTPException(409, "Registration is awaiting verification.")
     schedule = []
     for name in person["events"] + person.get("workshops", []):
         time, venue = acknowledgement.SCHEDULE.get(name, ("TBA", "TBA"))
@@ -178,7 +188,7 @@ def verified_record(group, person):
         schedule.append(dict(name=name, time=time, venue=venue))
     return dict(fullName=person["fullName"], college=person["college"],
                 mathrixId=person["mathrixId"], verifiedAt=group["verifiedAt"],
-                amount=person.get("attendeeFee", attendee_fee(person, group["collegeType"])), schedule=schedule,
+                amount=recorded_fee(group, person), schedule=schedule,
                 reporting=acknowledgement.REPORTING)
 
 
@@ -374,7 +384,7 @@ def _validate_bulk(attendees_list: list) -> None:
             )
 
 def attendee_fee(person, college_type):
-    symposium = 50 if college_type == "ceg" else 150
+    symposium = 0 if college_type == "ceg" else 150
     return (symposium if person["events"] else 0) + (100 if person["workshops"] else 0)
 
 
@@ -439,14 +449,14 @@ def registration_quote(registrations: str = Form(...), collegeType: str = Form("
     _, total = prepare_registration(registrations, collegeType)
     if accounts.mode in ("demo", "test"):
         return {"amountDue": total, "demo": True}
-    if accounts.get_admin_secret() in ("", "local-demo-only"):
+    if total and accounts.get_admin_secret() in ("", "local-demo-only"):
         raise HTTPException(503, "Payment review is not configured. Please contact the organizers.")
     # Don't invite people to pay while the registration database is offline.
     if local:
         local_store.check_ready()
     else:
         registration_groups().database.command("ping")
-    return {"amountDue": total, **payment_request(total)}
+    return {"amountDue": total, **(payment_request(total) if total else {})}
 
 
 @app.post("/register/bulk")
@@ -456,15 +466,17 @@ async def register_bulk(
     collegeType: str = Form("other"),
     screenshot: Optional[UploadFile] = File(None),
 ):
-    reference = transactionId.strip()
-    if not re.fullmatch(r"[0-9]{12}", reference):
-        raise HTTPException(400, "Enter a 12-digit UPI Reference Number.")
     attendees, total = prepare_registration(registrations, collegeType)
+    reference = transactionId.strip()
+    if not total and (reference or screenshot):
+        raise HTTPException(400, "No payment is required. Review the registration and submit without payment details.")
+    if total and not re.fullmatch(r"[0-9]{12}", reference):
+        raise HTTPException(400, "Enter a 12-digit UPI Reference Number.")
     for attendee in attendees:
         attendee["mathrixId"] = uuid.uuid4().hex[:12].upper()
         attendee["attendeeFee"] = attendee_fee(attendee, collegeType)
 
-    if accounts.mode not in ("demo", "test") and not screenshot:
+    if total and accounts.mode not in ("demo", "test") and not screenshot:
         raise HTTPException(400, "Please upload a screenshot of your payment.")
     image = None
     if screenshot:
@@ -477,9 +489,9 @@ async def register_bulk(
     # One atomic document per payment keeps teammates together and prevents
     # concurrent submissions from reusing the same transaction reference.
     group = {
-        "_id": reference,
+        "_id": reference or group_id,
         "transactionId": reference,
-        "paymentStatus": "pending",
+        "paymentStatus": "pending" if total else "verified",
         "amountDue": total,
         "collegeType": collegeType,
         "groupId": group_id,
@@ -489,6 +501,8 @@ async def register_bulk(
         "edition": "2027",
         "attendees": attendees,
     }
+    if not total:
+        group["verifiedAt"] = group["timestamp"]
     try:
         if local:
             local_store.save_group(group, image)
@@ -498,7 +512,7 @@ async def register_bulk(
             registration_groups().insert_one(group)
     except DuplicateKeyError:
         raise HTTPException(409, "UPI Reference Number already submitted. Do not pay again. Contact the organizers with your receipt.")
-    return {"status": "pending", "transactionId": reference, "amountDue": total,
+    return {"status": group["paymentStatus"], "transactionId": reference, "amountDue": total,
             "ids": [person["mathrixId"] for person in attendees]}
 
 

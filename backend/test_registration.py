@@ -62,9 +62,9 @@ class RegistrationTests(unittest.TestCase):
         attendee = self.attendee()
         del attendee["foodPreference"]
         self.assertEqual(self.bulk([attendee], college="other").status_code, 400)
-        result = self.bulk([attendee], college="ceg")
+        result = self.bulk([attendee], ref="", college="ceg", image=False)
         self.assertEqual(result.status_code, 200, result.text)
-        self.assertEqual(result.json()["amountDue"], 50)
+        self.assertEqual(result.json()["amountDue"], 0)
 
     def test_payment_quote(self):
         alice = self.attendee()
@@ -76,13 +76,14 @@ class RegistrationTests(unittest.TestCase):
                 "registrations": json.dumps(people), "collegeType": college,
             }).json()
 
-        self.assertEqual(quote([alice], "ceg"), {"amountDue": 50, "demo": True})
+        self.assertEqual(quote([alice], "ceg"), {"amountDue": 0, "demo": True})
         with patch.object(accounts, "mode", "live"), patch("main.registration_groups"):
+            self.assertEqual(quote([alice], "ceg"), {"amountDue": 0})
             for people, college, total in [
-                ([alice], "ceg", 50), ([dict(bob, events=[])], "ceg", 100),
+                ([dict(bob, events=[])], "ceg", 100),
                 ([dict(bob, events=[])], "other", 100), ([bob], "other", 250),
-                ([alice], "other", 150), ([bob], "ceg", 150),
-                ([alice, bob], "ceg", 200), ([alice, bob], "other", 400),
+                ([alice], "other", 150), ([bob], "ceg", 100),
+                ([alice, bob], "ceg", 100), ([alice, bob], "other", 400),
             ]:
                 result = quote(people, college)
                 self.assertEqual(result["amountDue"], total)
@@ -149,6 +150,38 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(self.bulk([attendee], "  012345678901 ").status_code, 409)
         self.assertEqual(db.registration_groups.count_documents({}), 1)
 
+    def test_free_ceg_events(self):
+        self.check_free_ceg_events()
+
+    def test_local_free_ceg_events(self):
+        with TemporaryDirectory() as directory, patch("main.local", True), patch.object(
+                accounts, "mode", "disabled"), patch("main.local_store.DB_PATH", Path(directory) / "test.db"):
+            self.check_free_ceg_events()
+
+    def check_free_ceg_events(self):
+        admin = {"X-Admin-Secret": "test-only"}
+        for name in ("Alice", "Bob"):
+            result = self.client.post("/register/bulk", data={
+                "registrations": json.dumps([self.attendee(name)]), "collegeType": "ceg",
+            })
+            self.assertEqual(result.status_code, 200, result.text)
+            self.assertEqual(result.json()["amountDue"], 0)
+            self.assertFalse(result.json()["transactionId"])
+            self.assertEqual(result.json()["status"], "verified")
+            mid = {"mid": result.json()["ids"][0]}
+            pdf = self.client.post("/acknowledgements/download", json=mid)
+            self.assertTrue(pdf.content.startswith(b"%PDF"))
+            record = self.client.post("/acknowledgements/status", json=mid).json()
+            self.assertEqual((record["status"], record["amount"]), ("verified", 0))
+        rows = self.client.get("/registrations", headers=admin).json()["registrations"]
+        self.assertEqual(len({row["groupId"] for row in rows}), 2)
+        self.assertFalse(rows[0]["screenshotUrl"])
+        self.assertEqual(rows[0]["verifiedAt"], rows[0]["timestamp"])
+        path = "/registration-groups/" + rows[0]["groupId"] + "/verify"
+        self.assertEqual(self.client.put(path, headers=admin).status_code, 409)
+        paid = dict(self.attendee(), workshops=["Agentic AI Workshop"])
+        self.assertEqual(self.bulk([paid], ref="", college="ceg", image=False).status_code, 400)
+
     def test_local_payment_review(self):
         with TemporaryDirectory() as directory, patch("main.local", True), \
                 patch.object(accounts, "mode", "disabled"), \
@@ -158,8 +191,8 @@ class RegistrationTests(unittest.TestCase):
             quote = self.client.post("/register/bulk/quote", data={
                 "registrations": json.dumps([attendee]), "collegeType": "ceg",
             }).json()
-            self.assertEqual(quote["amountDue"], 50)
-            self.assertIn("am=50.00", quote["uri"])
+            self.assertEqual(quote, {"amountDue": 0})
+            attendee["workshops"] = ["Agentic AI Workshop"]
             self.assertEqual(self.bulk([attendee], college="ceg", image=False).status_code, 400)
             self.check_group_payment_review()
             self.assertEqual(self.bulk([attendee], college="ceg").status_code, 409)
@@ -199,7 +232,7 @@ class RegistrationTests(unittest.TestCase):
         people = [self.attendee(), self.attendee("Bob")]
         people[0]["workshops"] = ["Agentic AI Workshop"]
         result = self.bulk(people, college="ceg").json()
-        self.assertEqual(result["amountDue"], 200)
+        self.assertEqual(result["amountDue"], 100)
         admin = {"X-Admin-Secret": "test-only"}
         rows = self.client.get("/registrations", headers=admin).json()["registrations"]
         self.assertEqual([row["mathrixId"] for row in rows], result["ids"])
@@ -217,6 +250,9 @@ class RegistrationTests(unittest.TestCase):
         def ack(action, headers=None):
             return self.client.post("/acknowledgements/" + action, json=mid, headers=headers)
 
+        # Even the event-only teammate waits when the group includes a paid workshop.
+        self.assertEqual(self.client.post("/acknowledgements/download",
+                                         json={"mid": result["ids"][1]}).status_code, 409)
         self.assertEqual(ack("status").json(), {"status": "pending"})
         self.assertEqual(ack("download").status_code, 409)
         self.assertEqual(ack("email", admin).status_code, 409)
@@ -226,7 +262,7 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(self.client.put(path + "/verify", headers=admin).status_code, 409)
         record = ack("status").json()
         self.assertEqual(record["fullName"], "Alice")
-        self.assertEqual(record["amount"], 150)
+        self.assertEqual(record["amount"], 100)
         self.assertEqual(len(record["schedule"]), 2)
         self.assertNotIn("Bob", str(record))
         self.assertNotIn("email", record)

@@ -302,7 +302,7 @@ const Admin = () => {
         const res = await fetch(`${apiBase}/registration-groups/${reg.groupId}/verify`, {
             method: 'PUT', headers: { 'X-Admin-Secret': password }
         });
-        if (!res.ok) throw new Error('Payment could not be verified. Refresh registrations and check its status.');
+        if (!res.ok) throw new Error('Registration could not be verified. Refresh registrations and check its status.');
         setReview(null);
         await fetchRegistrations();
     };
@@ -490,7 +490,7 @@ const Admin = () => {
             ) : (
             <>
             <div className="admin-title">
-                <h1>Payment review</h1>
+                <h1>Registration review</h1>
                 <div className="admin-tools">
                     <button onClick={() => fetchRegistrations()} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh">
                         <RefreshCw size={20} className={loading ? "loading-spin" : ""} />
@@ -586,7 +586,7 @@ const Admin = () => {
             <div className="admin-status">
                 {['all', 'pending', 'verified'].map(value => <button key={value}
                     aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>{value}</button>)}
-                <span>{groups.size} {groups.size === 1 ? 'payment' : 'payments'} · {filteredRegistrations.length} {filteredRegistrations.length === 1 ? 'attendee' : 'attendees'}</span>
+                <span>{groups.size} {groups.size === 1 ? 'group' : 'groups'} · {filteredRegistrations.length} {filteredRegistrations.length === 1 ? 'attendee' : 'attendees'}</span>
             </div>
             {Array.from(groups.values(), people => {
                 const reg = people[0]
@@ -594,11 +594,11 @@ const Admin = () => {
                 return <section className="payment-card" key={reg.groupId || reg.transactionId}>
                     <div className="payment-head">
                         <span className="payment-state" data-state={reg.paymentStatus}>{reg.paymentStatus || 'Legacy'}</span>
-                        <span>UPI ref <strong>{reg.transactionId}</strong></span>
+                        {reg.amountDue === 0 ? <span>Free CEG entry</span> : <span>UPI ref <strong>{reg.transactionId}</strong></span>}
                         {reg.amountDue != null && <span>Group total <strong>₹{reg.amountDue}</strong></span>}
                         <div className="payment-actions">
                             {(reg.paymentStatus || reg.screenshotUrl) && <button onClick={() => setReview(reg)}>
-                                {reg.paymentStatus === 'pending' ? 'Review payment' : 'View payment'}
+                                {reg.paymentStatus === 'pending' ? 'Review' : 'View'} {reg.amountDue === 0 ? 'registration' : 'payment'}
                             </button>}
                             {emails && <button disabled={!!sendingGroup || !emails.recipients.length}
                                 onClick={() => sendAcknowledgements(reg.groupId)}>
