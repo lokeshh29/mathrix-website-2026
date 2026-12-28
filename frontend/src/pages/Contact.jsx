@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Mail, MapPin, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone, Send } from 'lucide-react';
+
+const locations = ['Department of Mathematics', 'TAG Auditorium'];
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -60,41 +62,38 @@ const Contact = () => {
                 </p>
             </div></header>
 
+            <section aria-label="Campus locations" className="contact-layout mx-auto grid md:grid-cols-2 mb-12">
+                {locations.map(name => {
+                    const query = encodeURIComponent(`${name}, Anna University, Guindy, Chennai, Tamil Nadu 600025`);
+                    return (
+                        <article key={name} className="min-w-0">
+                            <h2 className="flex items-center gap-3 text-xl font-bold">
+                                <MapPin size={22} className="text-[var(--mint)] shrink-0" aria-hidden="true" />
+                                {name}
+                            </h2>
+                            <p className="text-gray-400 mt-2 mb-4">College of Engineering Guindy, Anna University, Chennai 600025</p>
+                            <iframe
+                                title={`Map of ${name}`}
+                                src={`https://maps.google.com/maps?q=${query}&z=17&output=embed`}
+                                loading="lazy"
+                                className="block w-full h-[clamp(320px,92vw,420px)] md:h-56 rounded-xl border border-white/10"
+                            />
+                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${query}`}
+                                target="_blank" rel="noopener noreferrer"
+                                aria-label={`Get directions to ${name} in Google Maps`}
+                                className="inline-flex items-center gap-2 mt-3 text-[var(--mint)] hover:underline">
+                                Get directions <ArrowUpRight size={17} aria-hidden="true" />
+                            </a>
+                        </article>
+                    );
+                })}
+            </section>
+
             <div className="contact-layout flex flex-col lg:flex-row gap-12 mx-auto">
                 {/* Contact Info */}
                 <div data-reveal
                     className="lg:w-1/2 space-y-8"
                 >
-                    <div className="glass-card p-8 hover:bg-white/5">
-                        <div className="flex items-start gap-4">
-                            <div className="p-3 bg-purple-500/20 rounded-lg text-purple-400">
-                                <MapPin size={24} />
-                            </div>
-                            <div>
-                                <h3 className="text-xl font-bold mb-2">Visit Us</h3>
-                                <p className="text-gray-400">
-                                    Department of Mathematics,<br />
-                                    College of Engineering Guindy,<br />
-                                    Anna University, Chennai - 600 025.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="mt-6 rounded-xl overflow-hidden shadow-lg border border-white/10 h-48 w-full">
-                            <iframe
-                                width="100%"
-                                height="100%"
-                                src="https://maps.google.com/maps?q=Department%20of%20Mathematics,%20Anna%20University,%20Chennai&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                                frameBorder="0"
-                                scrolling="no"
-                                marginHeight="0"
-                                marginWidth="0"
-                                title="Location Map"
-                                className="grayscale hover:grayscale-0 opacity-80 hover:opacity-100"
-                            >
-                            </iframe>
-                        </div>
-                    </div>
-
                     <div className="glass-card p-8 hover:bg-white/5">
                         <div className="flex items-start gap-4">
                             <div className="p-3 bg-rose-500/20 rounded-lg text-rose-400">

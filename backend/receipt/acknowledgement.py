@@ -21,7 +21,7 @@ SCHEDULE = {
     ],
     "Math Wizz": [
         "R1: 10:30–11:30 AM | R2: 3:15–4:00 PM",
-        "R1: Drawing Hall 30 | R2: Vivekananda Auditorium"
+        "R1: Drawing Hall 30 | R2: TAG Auditorium"
     ],
     "Crime Mystery": [
         "10:30 AM – 11:30 AM",
@@ -57,7 +57,7 @@ SCHEDULE = {
     ]
 }
 
-REPORTING = ("Report to Vivekananda Auditorium, CEG, Anna University before 9:30 AM. "
+REPORTING = ("Report to TAG Auditorium, CEG, Anna University before 9:30 AM. "
              "Bring a printed acknowledgement and your college ID.")
 
 

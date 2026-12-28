@@ -75,7 +75,7 @@ export const eventList = [
         },
         {
           title: 'Round 2: Mains (Quiz Round)',
-          desc: 'Various interactive quiz formats among shortlisted finalists (3:15 – 4:00, Vivekananda Auditorium).',
+          desc: 'Various interactive quiz formats among shortlisted finalists (3:15 – 4:00, TAG Auditorium).',
         },
       ],
       rules: [
@@ -402,7 +402,7 @@ export const eventSchedule = [
     eventId: 'inauguration',
     title: 'Inauguration Program',
     category: 'Ceremony',
-    location: 'Vivekananda Auditorium',
+    location: 'TAG Auditorium',
     description: 'Inauguration ceremony of Mathrix ’27.',
   },
   {
@@ -493,7 +493,7 @@ export const eventSchedule = [
     eventId: 'math-quiz',
     round: 2,
     category: 'Math',
-    location: 'Vivekananda Auditorium',
+    location: 'TAG Auditorium',
     description: 'Mains quiz finale among shortlisted teams.',
     coordinator: 'Sivaranjani G (7358458761), Naren Karthik S P (7200530332)',
   },
@@ -502,7 +502,7 @@ export const eventSchedule = [
     eventId: 'valedictory',
     title: 'Valedictory Program',
     category: 'Ceremony',
-    location: 'Vivekananda Auditorium',
+    location: 'TAG Auditorium',
     description: 'Valedictory ceremony and prize distribution of Mathrix ’27.',
   },
   {
