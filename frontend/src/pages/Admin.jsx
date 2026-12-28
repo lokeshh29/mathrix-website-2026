@@ -3,10 +3,23 @@ import { useChangeMotion } from '../components/useChangeMotion'
 import EnrollmentAdmin from './EnrollmentAdmin';
 import { apiBase } from '../api';
 import PageArt from '../components/PageArt';
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
+import PaymentReview from './PaymentReview';
+import './admin.css';
 import { Search, Download, RefreshCw, Trash2, ChevronDown, Mail, Users } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+
+function emailLabel(person) {
+    const when = person.emailUpdatedAt ? new Date(person.emailUpdatedAt).toLocaleString() : '';
+    switch (person.emailStatus) {
+        case 'sent': return 'Email sent · ' + when;
+        case 'sending': return 'Sending since ' + when;
+        case 'unknown': return 'Delivery uncertain · Check mail log';
+        case 'failed': return 'Email failed · Retry available';
+        default: return 'No email recorded';
+    }
+}
 
 const Admin = () => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -22,23 +35,11 @@ const Admin = () => {
     const [messages, setMessages] = useState([]);
     const [messageSearch, setMessageSearch] = useState('');
 
-    const [selectedImage, setSelectedImage] = useState(null);
-    useEffect(() => () => {
-        if (selectedImage) URL.revokeObjectURL(selectedImage);
-    }, [selectedImage]);
-
-    async function viewScreenshot(url) {
-        const filename = url.split('/').pop();
-        const response = await fetch(apiBase + '/uploads/' + encodeURIComponent(filename), {
-            headers: {'X-Admin-Secret': password}
-        });
-        if (!response.ok) return alert('Screenshot unavailable');
-        setSelectedImage(URL.createObjectURL(await response.blob()));
-    }
+    const [review, setReview] = useState(null);
+    const [statusFilter, setStatusFilter] = useState('all');
     const [deleteId, setDeleteId] = useState(null);
     const [deletePasswordInput, setDeletePasswordInput] = useState("");
     const panel = useChangeMotion([activeTab, sortOrder, selectedEvent].join(':'))
-    const imageMotion = useChangeMotion(selectedImage, { distance: 0 })
     const deleteMotion = useChangeMotion(deleteId, { distance: 0 })
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [showExcelMenu, setShowExcelMenu] = useState(false);
@@ -118,11 +119,9 @@ const Admin = () => {
     );
 
     const filteredRegistrations = registrations.filter(reg => {
-        const matchesSearch =
-            reg.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            reg.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            reg.phone.includes(searchTerm) ||
-            reg.transactionId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = [reg.fullName, reg.email, reg.phone, reg.transactionId, reg.mathrixId]
+            .some(value => String(value || '').toLowerCase().includes(searchTerm.trim().toLowerCase()));
+        if (statusFilter !== 'all' && reg.paymentStatus !== statusFilter) return false;
 
         const matchesEvent = selectedEvent === 'All' || (reg.events || []).includes(selectedEvent);
 
@@ -132,6 +131,13 @@ const Admin = () => {
         const dateB = new Date(b.timestamp || 0);
         return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
     });
+
+    const groups = new Map();
+    for (const reg of filteredRegistrations) {
+        const key = reg.groupId || reg;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(reg);
+    }
 
     const handleExportCSV = (start, end) => {
         const fields = ['mathrixId', 'fullName', 'email', 'phone', 'college', 'course', 'year',
@@ -244,17 +250,61 @@ const Admin = () => {
         setShowExportMenu(false);
     };
 
-    const verifyPayment = async (reg) => {
-        if (!window.confirm(`Confirm you received ₹${reg.amountDue} for UPI Reference Number ${reg.transactionId}? This verifies the entire group.`)) return;
+    const [sendingGroup, setSendingGroup] = useState(null);
+    // Count the entire payment, even when a filter hides some attendees.
+    const emailGroups = new Map();
+    for (const person of registrations) {
+        if (!person.groupId || person.paymentStatus !== 'verified' || !person.mathrixId) continue;
+        if (!emailGroups.has(person.groupId)) emailGroups.set(person.groupId, { total: 0, sent: 0, recipients: [] });
+        const group = emailGroups.get(person.groupId);
+        group.total++;
+        if (person.emailStatus === 'sent') group.sent++;
+        if (!person.emailStatus || person.emailStatus === 'failed') group.recipients.push(person);
+    }
+
+    const sendAcknowledgements = async (groupId) => {
+        const { recipients } = emailGroups.get(groupId);
+        const list = recipients.map(person => `${person.fullName} · ${person.email}`).join('\n');
+        const action = recipients.every(p => p.emailStatus === 'failed') ? 'Retry failed emails for' : 'Send individual acknowledgement PDFs to';
+        if (!recipients.length || !window.confirm(`${action} these recipients?\n\n${list}`)) return;
+
+        setSendingGroup(groupId);
+        const results = [];
         try {
-            const res = await fetch(`${apiBase}/registration-groups/${reg.groupId}/verify`, {
-                method: 'PUT', headers: { 'X-Admin-Secret': password }
-            });
-            if (!res.ok) throw new Error('Could not verify payment. Refresh the registrations and retry.');
-            await fetchRegistrations();
-        } catch (err) {
-            alert(err.message);
+            for (const person of recipients) {
+                try {
+                    const res = await fetch(`${apiBase}/acknowledgements/email`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': password },
+                        body: JSON.stringify({ mid: person.mathrixId })
+                    });
+                    const result = await res.json();
+                    if (!res.ok) throw new Error(result.detail || 'Email failed.');
+                    results.push(result.status === 'preview'
+                        ? `Demo preview · No email sent to ${person.email}\n${result.body}`
+                        : `Sent to ${person.email}`);
+                } catch (err) {
+                    results.push(`${person.email} · ${err.message}`);
+                }
+            }
+            try {
+                await fetchRegistrations();
+            } catch {
+                results.push('Could not refresh email counts. Refresh registrations before retrying.');
+            }
+            alert(results.join('\n\n'));
+        } finally {
+            setSendingGroup(null);
         }
+    };
+
+    const verifyPayment = async (reg) => {
+        const res = await fetch(`${apiBase}/registration-groups/${reg.groupId}/verify`, {
+            method: 'PUT', headers: { 'X-Admin-Secret': password }
+        });
+        if (!res.ok) throw new Error('Payment could not be verified. Refresh registrations and check its status.');
+        setReview(null);
+        await fetchRegistrations();
     };
 
     const initiateDelete = (reg) => {
@@ -265,15 +315,8 @@ const Admin = () => {
     };
 
     const confirmDelete = async () => {
-        const secret = import.meta.env.VITE_DELETE_PASSWORD || "12345";
-        if (deletePasswordInput !== secret) {
-            alert("Incorrect Deletion Password!");
-            return;
-        }
-
-        // Proceed with deletion
         try {
-            const res = await fetch(`${apiBase}${deleteId}`, { headers: {'X-Admin-Secret': password},
+            const res = await fetch(`${apiBase}${deleteId}`, { headers: {'X-Admin-Secret': deletePasswordInput},
                 method: 'DELETE'
             });
 
@@ -293,6 +336,8 @@ const Admin = () => {
             setDeleteId(null);
         } catch (err) {
             alert("Error deleting registration: " + err.message);
+        } finally {
+            setDeletePasswordInput('');
         }
     };
 
@@ -309,7 +354,7 @@ const Admin = () => {
                         <input
                             type="password"
                             placeholder="Enter Admin Password"
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500/50"
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-300"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
@@ -336,37 +381,10 @@ const Admin = () => {
 
 
     return (
-        <div className="container mx-auto px-4 py-24 min-h-screen">
-            {/* Image Modal */}
-            {selectedImage && (
-                <div ref={imageMotion} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
-                    <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
-                        <button
-                            className="absolute -top-12 right-0 text-white hover:text-pink-500 p-2"
-                            onClick={() => setSelectedImage(null)}
-                        >
-                            <Trash2 className="rotate-45" size={32} /> {/* Using Trash2 rotated as close icon or import X */}
-                        </button>
-                        <img
-                            src={selectedImage}
-                            alt="Payment Screenshot"
-                            className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl border border-white/10"
-                            onClick={(e) => e.stopPropagation()}
-                        />
-                        <a
-                            href={selectedImage}
-                            download
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-4 flex items-center gap-2 bg-white/10 hover:bg-white/20 px-6 py-2 rounded-full text-white"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <Download size={20} /> Download Original
-                        </a>
-                    </div>
-                </div>
-            )}
-
+        <div className="admin-workspace">
+            {review && <PaymentReview reg={review} password={password}
+                members={review.groupId ? registrations.filter(r => r.groupId === review.groupId) : [review]}
+                onVerify={verifyPayment} onClose={() => setReview(null)} />}
             {/* Delete Confirmation Modal */}
             {deleteId && (
                 <div ref={deleteMotion} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
@@ -375,18 +393,18 @@ const Admin = () => {
                             <Trash2 className="text-red-500" /> Confirm Delete
                         </h3>
                         <p className="text-gray-400 mb-6 text-sm">
-                            Enter the deletion password to permanently remove this registration. This action cannot be undone.
+                            Re-enter the admin password to permanently remove this registration. This action cannot be undone.
                         </p>
                         <input
                             type="password"
-                            placeholder="Enter Password"
+                            placeholder="Admin password"
                             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 mb-6"
                             value={deletePasswordInput}
                             onChange={(e) => setDeletePasswordInput(e.target.value)}
                         />
                         <div className="flex gap-4">
                             <button
-                                onClick={() => setDeleteId(null)}
+                                onClick={() => { setDeletePasswordInput(''); setDeleteId(null) }}
                                 className="flex-1 py-3 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 font-medium"
                             >
                                 Cancel
@@ -402,22 +420,17 @@ const Admin = () => {
                 </div>
             )}
 
-            <button className="btn btn-outline mb-4" onClick={() => setActiveTab("enrollments")}>Event enrollments</button>
-            <div className="flex flex-wrap gap-3 mb-8 border-b border-white/10 pb-4">
-                <button
-                    onClick={() => setActiveTab('registrations')}
-                    className={`btn py-2.5 px-5 flex items-center gap-2 ${activeTab === 'registrations' ? 'btn-primary' : 'btn-outline'}`}
-                >
-                    <Users size={18} /> Registrations ({registrations.length})
+            <div className="admin-tabs">
+                <button aria-pressed={activeTab === 'registrations'} onClick={() => setActiveTab('registrations')}>
+                    <Users size={16}/> Registrations ({registrations.length})
                 </button>
-                <button
-                    onClick={() => setActiveTab('messages')}
-                    className={`btn py-2.5 px-5 flex items-center gap-2 ${activeTab === 'messages' ? 'btn-primary' : 'btn-outline'}`}
-                >
-                    <Mail size={18} /> Contact Messages ({messages.length})
+                <button aria-pressed={activeTab === 'messages'} onClick={() => setActiveTab('messages')}>
+                    <Mail size={16}/> Messages ({messages.length})
                 </button>
+                <button aria-pressed={activeTab === 'enrollments'} onClick={() => setActiveTab('enrollments')}>Event enrollments</button>
+                <button onClick={() => window.location.reload()}>Sign out</button>
             </div>
-
+            {error && <p role="alert">{error}</p>}
             <div ref={panel}>
             {activeTab === "enrollments" ? <EnrollmentAdmin password={password}/> : activeTab === 'messages' ? (
                 <div>
@@ -476,9 +489,9 @@ const Admin = () => {
                 </div>
             ) : (
             <>
-            <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-                <h1 className="text-3xl font-bold text-white">Registrations <span className="text-pink-400 text-lg tracking-normal ml-2">({registrations.length})</span></h1>
-                <div className="flex gap-4">
+            <div className="admin-title">
+                <h1>Payment review</h1>
+                <div className="admin-tools">
                     <button onClick={() => fetchRegistrations()} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white" title="Refresh">
                         <RefreshCw size={20} className={loading ? "loading-spin" : ""} />
                     </button>
@@ -487,7 +500,7 @@ const Admin = () => {
                             onClick={() => setShowExcelMenu(!showExcelMenu)}
                             className="btn bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border-blue-500/30 flex items-center gap-2"
                         >
-                            <Download size={18} /> Export Excel <ChevronDown size={16} />
+                            <Download size={18} /> CSV <ChevronDown size={16} />
                         </button>
                         {showExcelMenu && (
                             <div ref={excelMenu} className="absolute right-0 mt-2 w-56 bg-[#15251e] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden max-h-60 overflow-y-auto">
@@ -520,11 +533,11 @@ const Admin = () => {
                             onClick={() => setShowExportMenu(!showExportMenu)}
                             className="btn bg-green-500/20 text-green-400 hover:bg-green-500/30 border-green-500/30 flex items-center gap-2"
                         >
-                            <Download size={18} /> Export PDF <ChevronDown size={16} />
+                            <Download size={18} /> PDF <ChevronDown size={16} />
                         </button>
 
                         {showExportMenu && (
-                            <div ref={exportMenu} className="absolute right-0 mt-2 w-56 bg-[#0f0518] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
+                            <div ref={exportMenu} className="absolute right-0 mt-2 w-56 bg-[#15251e] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
                                 <button
                                     onClick={() => handleExport('current')}
                                     className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
@@ -549,13 +562,13 @@ const Admin = () => {
                 </div>
             </div>
 
-            <div className="glass-card p-6 mb-8 flex flex-col md:flex-row gap-4">
+            <div className="admin-filters">
                 <div className="relative flex-1">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                     <input
                         type="text"
-                        placeholder="Search by name, email, phone, or UPI Reference Number..."
-                        className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-pink-500/50"
+                        placeholder="Name, MID, email, phone or UPI ref"
+                        className="w-full bg-black/20 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-emerald-300"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -570,108 +583,49 @@ const Admin = () => {
                 </div>
             </div>
 
-            <div className="glass-card overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-white/5 text-gray-400 font-medium">
-                            <tr>
-                                <th className="p-4">S.No</th>
-                                <th className="p-4">Name</th>
-                                <th className="p-4">Contact</th>
-                                <th className="p-4">College/Dept</th>
-                                <th className="p-4">Food</th>
-                                <th className="p-4">Events</th>
-                                <th className="p-4">UPI Reference Number</th>
-                                <th className="p-4">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/10 text-gray-300">
-                            {filteredRegistrations.map((reg, index) => (
-                                <tr key={index}>
-                                    <td className="p-4">
-                                        <div className="text-gray-400">{index + 1}</div>
-                                    </td>
-                                    <td className="p-4">
-                                        <div className="font-bold text-white">{reg.fullName}</div>
-                                    </td>
-                                    <td className="p-4">
-                                        <div>{reg.email}</div>
-                                        <div className="text-sm opacity-70">{reg.phone}</div>
-                                    </td>
-                                    <td className="p-4">
-                                        <div>{reg.college}</div>
-                                        <div className="text-sm opacity-70">{reg.dept} • Year {reg.year}</div>
-                                    </td>
-                                    <td className="p-4">
-                                        {reg.foodPreference ? (
-                                            <span
-                                                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
-                                                    reg.foodPreference === 'Veg'
-                                                        ? 'bg-[#92c7aa]/15 text-[#c0dacb] border-[#92c7aa]/30'
-                                                        : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
-                                                }`}
-                                            >
-                                                {reg.foodPreference}
-                                            </span>
-                                        ) : (
-                                            <span className="text-gray-500 text-xs">-</span>
-                                        )}
-                                    </td>
-                                    <td className="p-4">
-                                        <div className="flex flex-wrap gap-1">
-                                            {(reg.events || []).map((ev, i) => (
-                                                <span key={i} className="px-2 py-0.5 bg-pink-500/20 text-pink-300 rounded text-xs border border-pink-500/20">{ev}</span>
-                                            ))}
-                                            {(reg.workshops || []).map((ws, i) => (
-                                                <span key={`ws-${i}`} className="px-2 py-0.5 bg-[#92c7aa]/15 text-[#c0dacb] rounded text-xs border border-[#92c7aa]/30">{ws}</span>
-                                            ))}
-                                        </div>
-                                    </td>
-                                    <td className="p-4">
-                                        <div className="font-mono text-sm">{reg.transactionId}</div>
-                                        {reg.paymentStatus && (
-                                            <div className="mt-1 text-sm">
-                                                <p>Group total ₹{reg.amountDue} · {reg.paymentStatus}</p>
-                                                {reg.paymentStatus === 'pending' && (
-                                                    <button onClick={() => verifyPayment(reg)} className="text-pink-300 underline">
-                                                        Mark payment verified
-                                                    </button>
-                                                )}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="p-4">
-                                        <div className="flex items-center gap-3">
-                                            {reg.screenshotUrl && (
-                                                <button
-                                                    onClick={() => viewScreenshot(reg.screenshotUrl)}
-                                                    className="text-blue-400 hover:text-blue-300 text-sm font-medium"
-                                                >
-                                                    View
-                                                </button>
-                                            )}
-                                            <button
-                                                onClick={() => initiateDelete(reg)}
-                                                className="text-red-400 hover:text-red-300 p-1"
-                                                title="Delete Registration"
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                            {filteredRegistrations.length === 0 && (
-                                <tr>
-                                    <td colSpan="7" className="p-8 text-center text-gray-500">
-                                        No registrations found.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+            <div className="admin-status">
+                {['all', 'pending', 'verified'].map(value => <button key={value}
+                    aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>{value}</button>)}
+                <span>{groups.size} {groups.size === 1 ? 'payment' : 'payments'} · {filteredRegistrations.length} {filteredRegistrations.length === 1 ? 'attendee' : 'attendees'}</span>
             </div>
+            {Array.from(groups.values(), people => {
+                const reg = people[0]
+                const emails = emailGroups.get(reg.groupId)
+                return <section className="payment-card" key={reg.groupId || reg.transactionId}>
+                    <div className="payment-head">
+                        <span className="payment-state" data-state={reg.paymentStatus}>{reg.paymentStatus || 'Legacy'}</span>
+                        <span>UPI ref <strong>{reg.transactionId}</strong></span>
+                        {reg.amountDue != null && <span>Group total <strong>₹{reg.amountDue}</strong></span>}
+                        <div className="payment-actions">
+                            {(reg.paymentStatus || reg.screenshotUrl) && <button onClick={() => setReview(reg)}>
+                                {reg.paymentStatus === 'pending' ? 'Review payment' : 'View payment'}
+                            </button>}
+                            {emails && <button disabled={!!sendingGroup || !emails.recipients.length}
+                                onClick={() => sendAcknowledgements(reg.groupId)}>
+                                <Mail size={16} />
+                                {sendingGroup === reg.groupId ? 'Sending…' :
+                                    emails.sent === emails.total ? 'All emailed' :
+                                    !emails.recipients.length ? 'Check email status' :
+                                    emails.recipients.every(p => p.emailStatus === 'failed') ? 'Retry failed emails' :
+                                    'Email acknowledgement'}
+                                <span>{emails.sent}/{emails.total} sent</span>
+                            </button>}
+                        </div>
+                    </div>
+                    {people.map(person => <div key={person.mathrixId || person.email} className="admin-person">
+                        <div><strong>{person.fullName}</strong><p>MID {person.mathrixId || '—'}</p>
+                            <p>{person.email}</p><p>{person.phone}</p></div>
+                        <div>{person.college}<p>{[person.course, person.specialization, person.year && 'Year ' + person.year].filter(Boolean).join(' · ')}</p>
+                            <p>{person.foodPreference}</p></div>
+                        <div>{[...(person.events || []), ...(person.workshops || [])].map(name => <p key={name}>{name}</p>)}</div>
+                        <div className="admin-actions">
+                            {emails && <span className="email-status" data-status={person.emailStatus}>{emailLabel(person)}</span>}
+                            <button aria-label={`Delete ${person.fullName}`} onClick={() => initiateDelete(person)}><Trash2 size={16}/></button>
+                        </div>
+                    </div>)}
+                </section>
+            })}
+            {!groups.size && <p className="py-8 text-center">No matching registrations.</p>}
             </>
             )}
             </div>

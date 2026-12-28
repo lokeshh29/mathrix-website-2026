@@ -30,7 +30,7 @@ const Layout = ({ children }) => {
                 </main>
                 <footer className="glass border-t border-white/10 py-8 mt-20">
                     <div className="container mx-auto px-4 text-center text-gray-400">
-                        <p>Â© 2027 Mathrix. All rights reserved.</p>
+                        <p>© 2027 Mathrix. All rights reserved.</p>
                         <div className="flex justify-center gap-6 mt-4">
                             <a href="https://www.instagram.com/mathrix_official/" target="_blank" rel="noopener noreferrer" className="hover:text-pink-400" aria-label="Instagram">
                                 <Instagram size={24} />

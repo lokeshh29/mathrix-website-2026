@@ -1,0 +1,82 @@
+
+.admin-workspace {
+    width:min(94%,1180px);margin:0 auto;padding:32px 0 80px;
+    color:var(--mint);font-size:14px;line-height:1.55;overflow-wrap:anywhere
+}
+.admin-workspace button:disabled { opacity:.5;cursor:default }
+.admin-workspace strong,.review-info strong { color:white }
+.admin-tabs,.admin-title,.admin-tools,.admin-status,.payment-head,.admin-actions,.review-title,.review-zoom {
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+.admin-tabs,.admin-status { gap:6px }
+.admin-tabs { border-bottom:1px solid var(--line-strong);padding-bottom:18px }
+.admin-tabs button,.admin-status button,.payment-head button,.admin-actions button,.payment-review button,.review-zoom a {
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:9px 12px;border:1px solid var(--line-strong);border-radius:7px;color:#c8ead5
+}
+.admin-workspace button:hover,.review-zoom a:hover { border-color:var(--emerald) }
+.admin-tabs button:last-child,.admin-status span,.payment-actions,.review-zoom a { margin-left:auto }
+.admin-tabs [aria-pressed=true],.admin-status [aria-pressed=true],.payment-actions button:last-child,.payment-review .review-approve {
+    background:#b9e3c9;color:#09170e;font-weight:700
+}
+.admin-title,.review-title { justify-content:space-between;margin:28px 0 20px }
+.admin-title h1 { font-size:clamp(26px,3vw,38px) }
+.admin-tools .btn { padding:10px 15px;color:var(--mint);border:1px solid var(--line-strong);background:var(--panel);border-radius:8px }
+.admin-filters { display:flex;gap:12px }
+.admin-filters input { border-radius:8px;height:100%;background:var(--ink) }
+.admin-status { margin:20px 0 }
+.admin-status button,.payment-state { text-transform:capitalize }
+.payment-actions { display:flex;flex-wrap:wrap;gap:10px }
+.payment-card { margin:14px 0;border:1px solid var(--line-strong);border-radius:12px;background:#0c1712f2 }
+.payment-head { background:#13251c;border-radius:12px 12px 0 0;padding:14px 20px;gap:12px 28px }
+.payment-state { border:1px solid currentColor;padding:3px 9px;border-radius:20px;font-size:12px }
+.payment-state[data-state=pending] { color:#ffce8e }
+.admin-person { display:grid;grid-template-columns:1.25fr 1fr 1fr auto;gap:22px;align-items:center;padding:18px 20px;border-top:1px solid var(--line);font-size:13px }
+.admin-person strong { font-size:16px }
+.admin-actions { justify-content:end }
+.admin-actions button:last-child { color:#efa79c }
+.payment-review {
+    margin:auto;width:min(96vw,1020px);max-height:94dvh;background:#101e17;color:var(--mint);
+    border:1px solid var(--line-strong);border-radius:14px;overscroll-behavior:contain;padding:18px
+}
+.review-check::backdrop,.payment-review::backdrop { background:#030805da;backdrop-filter:blur(6px) }
+body:has(.payment-review[open]) { overflow:hidden }
+.review-title { margin:0 0 14px;font-size:18px }
+.review-body { display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:22px }
+.review-image { background:#060b09;height:min(65dvh,680px);overflow:auto;border-radius:8px }
+.review-image img { object-fit:contain;max-width:none;max-height:none }
+.review-image p { padding:24px }
+.review-zoom { margin-top:10px;gap:6px }
+.review-info { align-self:center;display:grid;gap:10px }
+.review-info>strong { font-size:22px }
+.review-info ul { border-block:1px solid var(--line-strong);padding:14px 0 }
+.review-check[open] {
+    display:grid;gap:14px;padding:24px;margin:auto;width:min(92vw,410px);
+    background:var(--bg-2);border:1px solid var(--line-strong);border-radius:14px;color:var(--mint)
+}
+.review-check strong { font-size:20px }
+.admin-workspace [role=alert]:not(.review-check) { color:#ffc7a7 }
+@media(max-width:900px) {
+    .admin-person { grid-template-columns:1fr 1fr;gap:14px }
+    .admin-filters { flex-wrap:wrap }
+    .admin-filters>div:first-child { flex-basis:100% }
+}
+@media(max-width:700px) {
+    .admin-person,.review-body { grid-template-columns:minmax(0,1fr) }
+    .admin-actions { justify-content:space-between }
+    .admin-tabs button:last-child,.payment-actions,.admin-status span { margin-left:0 }
+    .admin-status span { width:100%;margin-top:8px }
+    .admin-tools { gap:4px }
+    .admin-tools .btn { padding:9px }
+    .admin-tools>div:nth-child(2)>div { right:auto;left:-54px }
+    .review-image { height:40dvh }
+    .payment-review { padding:12px }
+    .payment-review button,.review-zoom a { padding:8px }
+    .admin-person,.payment-head { padding:14px }
+}
+
+.email-status { max-width:19ch;font-size:12px;color:var(--text-muted) }
+.email-status[data-status=sent] { color:#b9e3c9 }
+.email-status:is([data-status=failed],[data-status=unknown]) { color:#ffce8e }
+.payment-actions button span { padding-left:9px;border-left:1px solid currentColor;white-space:nowrap }
+.payment-actions button { flex-wrap:wrap }

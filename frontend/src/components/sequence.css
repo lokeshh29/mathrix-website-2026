@@ -117,7 +117,7 @@
 }
 
 .notation i:nth-of-type(odd) {
-  font-family: Georgia, serif;
+  font-family: var(--accent-font);
   color: var(--mint)
 }
 
@@ -181,7 +181,7 @@
 }
 
 .opening h1 {
-  font: 700 min(10.6vw, 14svh)/1.05 'Cinzel', Georgia, serif;
+  font: 700 min(10.6vw, 14svh)/1.05 var(--brand-font);
   letter-spacing: .04em;
   color: #FFFFFF;
   white-space: nowrap;
@@ -195,10 +195,8 @@
 }
 
 .opening h2 {
-  font: 600 clamp(13px, 1.44vw, 25px) var(--mono);
-  letter-spacing: .32em;
-  padding-left: .32em;
-  text-transform: uppercase;
+  font: 500 clamp(18px, 1.85vw, 32px)/1.2 var(--display);
+  letter-spacing: .015em;
   margin-top: 16px;
   color: var(--emerald);
 }
@@ -218,7 +216,7 @@
 }
 
 .logic em {
-  font: italic 400 1.15em/.84 Georgia, serif;
+  font: italic 400 1.15em/.84 var(--accent-font);
   letter-spacing: -.06em
 }
 
@@ -254,7 +252,7 @@
 
 .category p {
   margin-top: 28px;
-  font: 500 clamp(16px, 1.55vw, 25px)/1.3 'DM Sans', sans-serif;
+  font: 500 clamp(16px, 1.55vw, 25px)/1.3 var(--body-font);
   letter-spacing: -.015em;
   text-wrap: balance
 }
@@ -306,7 +304,7 @@
   color: #FFFFFF;
   padding: 16px 28px;
   border-radius: 36px;
-  font: 600 16px 'DM Sans', sans-serif;
+  font: 600 16px var(--body-font);
   transition: background-color 180ms ease, color 180ms ease;
 }
 
@@ -424,8 +422,7 @@
   }
 
   .opening h2 {
-    font-size: clamp(10px, 2.5vw, 17px);
-    letter-spacing: .2em
+    font-size: clamp(17px, 3.7vw, 24px)
   }
 }
 
@@ -1078,7 +1075,7 @@
 
   .opening h2 {
     margin-top: 5px;
-    font-size: 10px
+    font-size: 16px
   }
 }
 
@@ -1098,25 +1095,26 @@
 
 
 .opening-date {
-  display: inline-block;
-  margin-top: clamp(10px,2svh,22px);
-  padding: 10px 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  margin-top: clamp(12px, 2svh, 22px);
+  padding: .5em 1.15em;
   border-radius: 999px;
-  border: 1px solid rgba(146,199,170, 0.42);
-  background: rgba(21,37,30, 0.82);
-  color: #92c7aa;
-  font: 600 clamp(14px, 1.45vw, 22px) var(--mono);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  box-shadow: 0 0 22px rgba(146,199,170, 0.18);
+  border: 1px solid rgba(146,199,170,.35);
+  background: rgba(21,37,30,.8);
+  color: #d4ebde;
+  font: 500 clamp(14px, 1.15vw, 19px)/1.25 var(--body-font);
+  letter-spacing: normal;
 }
+.opening-date svg { color:var(--emerald) }
 @media(max-height:730px) {
   .logo-slot { height:min(22svh,42vw); margin-bottom:1.5svh }
   .opening h2 { margin-top:6px }
-  .opening-date { padding:6px 16px; font-size:12px }
+  .opening-date { padding:6px 16px; font-size:14px }
 }
 @media(max-height:550px) {
   .opening h1 { font-size:min(10vw,10svh) }
   .logo-slot { height:16svh }
-  .opening-date { margin-top:6px; padding:4px 10px; font-size:10px }
+  .opening-date { margin-top:6px; padding:4px 10px; font-size:13px }
 }

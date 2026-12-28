@@ -469,7 +469,7 @@
 }
 
 .page-heading em {
-  font-family: Georgia, serif;
+  font-family: var(--accent-font);
   color: var(--mint);
 }
 

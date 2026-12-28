@@ -8,6 +8,7 @@ import Workshops from './pages/Workshops';
 import Sponsors from './pages/Sponsors';
 import Members from './pages/Members';
 import Gallery from './pages/Gallery';
+import Acknowledgement from './pages/Acknowledgement';
 import Register from './pages/Register';
 import Contact from './pages/Contact';
 
@@ -25,6 +26,7 @@ function App() {
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/members" element={<Members />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/register/acknowledgement" element={<Acknowledgement />} />
           <Route path="/register" element={<Register />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<React.Suspense fallback={<div className="route-wait" aria-busy="true" />}><Admin /></React.Suspense>} />

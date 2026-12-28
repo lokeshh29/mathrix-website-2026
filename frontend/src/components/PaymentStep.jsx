@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react'
 import { apiBase } from '../api'
-import qrCode from '../assets/qr_code.jpeg'
 
 function registrationForm(attendees, collegeType) {
   const form = new FormData()
@@ -87,8 +86,8 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
         {quote && <div className="signup-pay-grid">
           {quote.demo ? <p>Demo only. Use 012345678901 as the UPI Reference Number.</p> :
             <div className="signup-qr">
-              <img src={qrCode} width="244" height="244" alt={`UPI QR for ₹${total} to ${quote.payee}`}/>
-              <p className="text-sm font-semibold text-[#C4E875] mt-2">Scan &amp; enter ₹{total}</p>
+              <img src={quote.qr} width="244" height="244" alt={`UPI QR for ₹${total} to ${quote.payee}`}/>
+              <p className="text-sm font-semibold text-[#b9e3c9] mt-2">Scan to pay ₹{total}</p>
             </div>}
           <div className="signup-reference">
             {!quote.demo && <>
@@ -98,28 +97,17 @@ export default function PaymentStep({ attendees, collegeType, total, onEdit, onS
               <input name="transactionId" type="text" inputMode="numeric" required pattern="[0-9]{12}"
                 placeholder="12 digits" title="Enter exactly 12 digits" autoComplete="off" spellCheck={false} readOnly={sending}/>
             </label>
-            <label>Payment Screenshot
-              <input
-                type="file"
-                accept="image/*"
-                required={!quote.demo}
-                disabled={sending}
+            <label className="payment-upload">
+              <span>Payment screenshot {quote.demo && '(optional)'}</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" disabled={sending}
                 onChange={e => {
-                  setError('')
-                  setScreenshot(e.target.files?.[0] || null)
-                }}
-                className="hidden"
-                id="payment-screenshot-upload"
-              />
-              <label
-                htmlFor="payment-screenshot-upload"
-                className="mt-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-white/25 bg-black/30 hover:bg-white/5 text-sm text-gray-300 cursor-pointer"
-              >
-                <Upload size={16} className="text-[#A6D936] shrink-0" />
-                <span className="truncate max-w-[220px]">
-                  {screenshot ? screenshot.name : (quote.demo ? 'Upload Screenshot (Optional in demo)' : 'Upload Payment Screenshot (Required)')}
-                </span>
-              </label>
+                  const file = e.target.files?.[0]
+                  const invalid = file && (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+                  setError(invalid ? 'Choose a JPG, PNG or WebP file up to 5 MB.' : '')
+                  if (invalid) e.target.value = ''
+                  setScreenshot(invalid ? null : file)
+                }} />
+              <span className="upload-target"><Upload size={16}/> {screenshot?.name || 'Choose JPG, PNG or WebP · Up to 5 MB'}</span>
             </label>
             <p>Find the 12-digit number on your UPI receipt. If you already paid, do not pay again.</p>
 

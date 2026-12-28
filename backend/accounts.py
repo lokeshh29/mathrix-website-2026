@@ -75,13 +75,8 @@ def setup():
                 used=0, published=True, perMember=False)}, upsert=True)
 
 
-# NOTE: Temporary hardcoded fallback because ADMIN_SECRET could not be added
-# in the Vercel environment variables. Change this and move to Vercel env later.
-DEFAULT_ADMIN_SECRET = "mathrix-admin-123"
-
-
 def get_admin_secret() -> str:
-    return os.getenv("ADMIN_SECRET") or DEFAULT_ADMIN_SECRET
+    return os.getenv("ADMIN_SECRET", "")
 
 
 def admin(x_admin_secret: str = Header("")):

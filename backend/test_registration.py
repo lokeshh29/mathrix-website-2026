@@ -1,5 +1,7 @@
 """Run in a fresh process with python -m unittest test_registration."""
 import os
+import io
+from PIL import Image
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,8 +43,13 @@ class RegistrationTests(unittest.TestCase):
     def draft(self, event="sql", **kwargs):
         return self.post("enrollments", dict(eventId=event, **kwargs))["_id"]
 
-    def bulk(self, people, ref="012345678901", college="other"):
-        return self.client.post("/register/bulk", data={
+    def bulk(self, people, ref="012345678901", college="other", image=True):
+        files = {}
+        if image:
+            buf = io.BytesIO()
+            Image.new("RGB", (100, 200), "white").save(buf, "PNG")
+            files["screenshot"] = ("payment.png", buf.getvalue(), "image/png")
+        return self.client.post("/register/bulk", files=files, data={
             "registrations": json.dumps(people), "transactionId": ref, "collegeType": college,
         })
 
@@ -98,6 +105,35 @@ class RegistrationTests(unittest.TestCase):
             self.assertEqual(response.json()["amountDue"], 300)
         self.assertEqual(db.registration_groups.count_documents({}), 0)
 
+    def test_acknowledgement_three_pairs_on_a4(self):
+        from receipt import acknowledgement
+        from reportlab.lib.pagesizes import A4
+        record = dict(fullName="Sample Student", college="Sample College", amount=250,
+                      verifiedAt="2027-01-10T12:30:00", mathrixId="ABCDEF123456",
+                      schedule=[{"name": "Math Wizz"}, {"name": "Agentic AI Workshop"}])
+        with patch.object(acknowledgement, "draw_panel", wraps=acknowledgement.draw_panel) as panels:
+            pdf = acknowledgement.render(record)
+        self.assertEqual(pdf.count(b"/Type /Page\n"), 1)
+        self.assertEqual(panels.call_count, 6)
+        for index, call in enumerate(panels.call_args_list):
+            _, x, y, width, height, data, label = call.args
+            self.assertAlmostEqual(height, A4[1] / 3)
+            self.assertAlmostEqual(y, (2 - index // 2) * A4[1] / 3)
+            self.assertEqual(width, A4[0] / 2)
+            self.assertEqual(x, (index % 2) * width)
+            self.assertEqual(label, ["Office Copy", "Student Copy"][index % 2])
+            self.assertEqual(data, record)
+
+    def test_invalid_upload_and_programme(self):
+        data = {"transactionId": "012345678901", "registrations": json.dumps([self.attendee()])}
+        for content, code in [(b"not an image", 400), (b"x" * (5 * 1024 * 1024 + 1), 413)]:
+            response = self.client.post("/register/bulk", data=data,
+                                        files={"screenshot": ("proof.png", content, "image/png")})
+            self.assertEqual(response.status_code, code)
+        for event in ("Unknown", "Brain to Byte"):
+            self.assertEqual(self.bulk([dict(self.attendee(), events=[event])]).status_code, 400)
+        self.assertEqual(self.bulk([self.attendee()], image=False).status_code, 200)
+
     def test_bulk_registration(self):
         attendee = self.attendee()
         for ref in ("", "  ", "123", "12345678901", "1234567890123", "A12345678901", "123456-89012", "１２３４５６７８９０１２"):
@@ -124,8 +160,37 @@ class RegistrationTests(unittest.TestCase):
             }).json()
             self.assertEqual(quote["amountDue"], 50)
             self.assertIn("am=50.00", quote["uri"])
+            self.assertEqual(self.bulk([attendee], college="ceg", image=False).status_code, 400)
             self.check_group_payment_review()
             self.assertEqual(self.bulk([attendee], college="ceg").status_code, 409)
+
+    def test_email_retry_and_concurrent_claim(self):
+        import smtplib
+        admin = {"X-Admin-Secret": "test-only"}
+        result = self.bulk([self.attendee(), self.attendee("Bob")]).json()
+        group_id = db.registration_groups.find_one()["groupId"]
+        self.client.put("/registration-groups/" + group_id + "/verify", headers=admin)
+
+        def send(index=0):
+            return self.client.post("/acknowledgements/email", headers=admin,
+                                    json={"mid": result["ids"][index]})
+
+        def check_concurrent_send(message):
+            self.assertEqual(send().status_code, 409)
+
+        with patch("main.demo", False), patch.dict(os.environ, SMTP_HOST="example.com",
+                SMTP_FROM="team@example.com", SMTP_USER=""), patch("smtplib.SMTP") as smtp:
+            submit = smtp.return_value.send_message
+            submit.side_effect = smtplib.SMTPDataError(550, b"Rejected")
+            self.assertEqual(send().status_code, 502)
+            submit.side_effect = check_concurrent_send
+            self.assertEqual(send().status_code, 200)
+            submit.side_effect = smtplib.SMTPServerDisconnected()
+            self.assertEqual(send(1).status_code, 502)
+            self.assertEqual(send(1).status_code, 409)
+            self.assertEqual(submit.call_count, 3)
+            people = db.registration_groups.find_one()["attendees"]
+            self.assertEqual([p["emailStatus"] for p in people], ["sent", "unknown"])
 
     def test_group_payment_review(self):
         self.check_group_payment_review()
@@ -140,15 +205,62 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual([row["mathrixId"] for row in rows], result["ids"])
         self.assertEqual({row["transactionId"] for row in rows}, {"012345678901"})
         self.assertEqual({row["paymentStatus"] for row in rows}, {"pending"})
+        self.assertNotIn("paymentImage", rows[0])
+        url = rows[0]["screenshotUrl"]
+        self.assertEqual(self.client.get(url).status_code, 401)
+        proof = self.client.get(url, headers=admin)
+        self.assertEqual(proof.status_code, 200)
+        self.assertEqual(proof.headers["cache-control"], "no-store")
+        self.assertEqual(Image.open(io.BytesIO(proof.content)).size, (100, 200))
+        mid = {"mid": result["ids"][0].lower()}
+
+        def ack(action, headers=None):
+            return self.client.post("/acknowledgements/" + action, json=mid, headers=headers)
+
+        self.assertEqual(ack("status").json(), {"status": "pending"})
+        self.assertEqual(ack("download").status_code, 409)
+        self.assertEqual(ack("email", admin).status_code, 409)
         path = "/registration-groups/" + rows[0]["groupId"]
         self.assertEqual(self.client.put(path + "/verify").status_code, 401)
         self.assertEqual(self.client.put(path + "/verify", headers=admin).status_code, 200)
         self.assertEqual(self.client.put(path + "/verify", headers=admin).status_code, 409)
+        record = ack("status").json()
+        self.assertEqual(record["fullName"], "Alice")
+        self.assertEqual(record["amount"], 150)
+        self.assertEqual(len(record["schedule"]), 2)
+        self.assertNotIn("Bob", str(record))
+        self.assertNotIn("email", record)
+        self.assertNotIn("transactionId", record)
+        from receipt import acknowledgement
+        with patch.object(acknowledgement, "draw_panel", wraps=acknowledgement.draw_panel) as panels:
+            pdf = ack("download").content
+            self.assertEqual([call.args[-1] for call in panels.call_args_list],
+                             ["Office Copy", "Student Copy"] * 3)
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        self.assertEqual(ack("email").status_code, 401)
+        self.assertEqual(ack("email", admin).json()["status"], "preview")
+        with patch("main.demo", False), patch.dict(os.environ, SMTP_HOST="example.com",
+                SMTP_FROM="team@example.com", SMTP_USER=""), patch("smtplib.SMTP") as smtp:
+            self.assertEqual(ack("email", admin).json()["status"], "sent")
+            msg = smtp.return_value.send_message.call_args.args[0]
+            self.assertEqual(ack("email", admin).status_code, 409)
+            smtp.return_value.send_message.assert_called_once()
+            saved = self.client.get("/registrations", headers=admin).json()["registrations"]
+            self.assertEqual(saved[0]["emailStatus"], "sent")
+            self.assertTrue(saved[0]["emailUpdatedAt"])
+            self.assertNotIn("emailStatus", saved[1])
+            self.assertNotIn("emailStatus", ack("status").json())
+            self.assertEqual(msg["To"], "alice@example.com")
+            self.assertEqual(next(msg.iter_attachments()).get_payload(decode=True), pdf)
         self.assertEqual(self.client.delete(path + "/" + result["ids"][0], headers=admin).status_code, 200)
+        self.assertEqual(ack("download").status_code, 404)
+        self.assertEqual(self.client.get(url, headers=admin).status_code, 200)
         rows = self.client.get("/registrations", headers=admin).json()["registrations"]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["fullName"], "Bob")
         self.assertEqual(rows[0]["paymentStatus"], "verified")
+        self.assertEqual(self.client.delete(path + "/" + result["ids"][1], headers=admin).status_code, 200)
+        self.assertEqual(self.client.get(url, headers=admin).status_code, 404)
 
     def test_confirmation_and_documents(self):
         eid = self.draft()

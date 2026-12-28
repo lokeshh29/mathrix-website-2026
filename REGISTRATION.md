@@ -38,6 +38,19 @@ Before opening registration, confirm the payee in `backend/main.py` and test the
 
 Enter the 12-digit UPI Reference Number from the completed payment in the form. One group document is saved in `registration_groups`, with one Mathrix ID per attendee. In Admin → Registrations, match the UPI Reference Number and group total against the receiving account before choosing **Mark payment verified**. The group total repeats for each teammate, so count it only once per group. This is manual verification. Legacy registrations remain available.
 
+## Payment screenshots
+
+Real payments require a JPG, PNG or WebP screenshot up to 5 MB and 16 megapixels. Demo and test modes accept optional screenshots. The backend strips metadata and stores a JPEG with the payment in SQLite or MongoDB. Only authenticated admins can retrieve it. Demo screenshots disappear at restart. Earlier SQLite and demo submissions did not retain screenshots. Use the receiving bank record to verify these.
+
+## Acknowledgements and email
+
+1. Submit a registration and save the 12-character MID for each attendee. Treat each MID as private. Anyone with it can view that attendee’s approved registration and download the PDF.
+2. Open **Register → Already registered?** or visit `/register/acknowledgement`. Pending payments show only a status. The server checks approval again for every PDF download and email.
+3. In **Admin → Registrations → Review payment**, compare the amount and reference with the bank record. Select **Mark payment verified**, then **Confirm verification** once for the group. Each MID now unlocks an individual acknowledgement. No email is sent during approval.
+4. The PDF uses `backend/receipt/acknowledgement.py` for three equal rows on one A4 sheet, each with an Office Copy and Student Copy side by side. Select **Email acknowledgement** once in the verified payment header. Confirm the full recipient list, including teammates hidden by filters. Each attendee receives a separate PDF. The counter tracks SMTP acceptance per MID and survives reloads. Confirmed sends are skipped, including when another admin is reviewing the same group. Explicit failures can be retried. Uncertain deliveries and interrupted sends stay blocked to avoid duplicates. Check the mail provider’s logs for those recipients. Earlier sends made before tracking was added have no recorded history.
+
+Demo mode previews the message without contacting a mail server. For delivery outside demo mode, configure `SMTP_HOST`, `SMTP_PORT` (default 587), and `SMTP_FROM` in `backend/.env`. Set `SMTP_USER` and `SMTP_PASSWORD` if authentication is required. Use a server that supports STARTTLS. Restart the backend after changing settings. If delivery fails, payment stays verified and the admin can retry. Admin access requires an explicit `ADMIN_SECRET`.
+
 ## Student accounts
 For MID-based enrollment, the team leader calls `POST /api/enrollments/{eid}/confirm` once all members accept.
 
