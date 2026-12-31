@@ -4,7 +4,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import { useChangeMotion } from './useChangeMotion'
 import './dropdown.css'
 
-export default function Dropdown({ label, value, options, onChange, placeholder, required = false }) {
+export default function Dropdown({ label, value, options, onChange, placeholder, prefix, required = false }) {
   const id = useId()
   const trigger = useRef(null)
   const [active, setActive] = useState(null)
@@ -108,7 +108,8 @@ export default function Dropdown({ label, value, options, onChange, placeholder,
         e.currentTarget.focus({ preventScroll: true })
         setActive(open ? null : current)
       }}>
-      <span>{options[selected]?.label ?? placeholder}</span>
+      {prefix}
+      <span>{(!value && placeholder) ? placeholder : options[selected]?.label ?? placeholder}</span>
       <ChevronDown size={16} aria-hidden="true" />
     </button>
     {open && createPortal(<div id={id} ref={menu} role="listbox" aria-label={label} className="mx-options"

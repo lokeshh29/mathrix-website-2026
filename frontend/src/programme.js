@@ -75,7 +75,7 @@ export const eventList = [
         },
         {
           title: 'Round 2: Mains (Quiz Round)',
-          desc: 'Various interactive quiz formats among shortlisted finalists (3:15 – 4:00, Vivekananda Auditorium).',
+          desc: 'Various interactive quiz formats among shortlisted finalists (3:15 – 4:00, TAG Auditorium).',
         },
       ],
       rules: [
@@ -95,7 +95,7 @@ export const eventList = [
   {
     id: 'crime-mystery',
     title: 'Crime Mystery',
-    category: 'Tech + Math',
+    category: 'Non Tech',
     icon: Search,
     color: 'text-pink-400',
     date: 'Feb 5, 2027 • 10:30 AM – 11:30 AM',
@@ -402,7 +402,7 @@ export const eventSchedule = [
     eventId: 'inauguration',
     title: 'Inauguration Program',
     category: 'Ceremony',
-    location: 'Vivekananda Auditorium',
+    location: 'TAG Auditorium',
     description: 'Inauguration ceremony of Mathrix ’27.',
   },
   {
@@ -425,7 +425,7 @@ export const eventSchedule = [
   {
     time: '10:30 – 11:30 AM',
     eventId: 'crime-mystery',
-    category: 'Tech + Math',
+    category: 'Non Tech',
     location: 'Srinivasa Ramanujan Hall',
     description: 'Escalating sub-rounds & crime case evidence investigation.',
     coordinator: 'Dhwaraka S (9363472880), Kaviyarasi P (+91 89036 63770), Harshan Vishal U (8807755027)',
@@ -493,7 +493,7 @@ export const eventSchedule = [
     eventId: 'math-quiz',
     round: 2,
     category: 'Math',
-    location: 'Vivekananda Auditorium',
+    location: 'TAG Auditorium',
     description: 'Mains quiz finale among shortlisted teams.',
     coordinator: 'Sivaranjani G (7358458761), Naren Karthik S P (7200530332)',
   },
@@ -502,7 +502,7 @@ export const eventSchedule = [
     eventId: 'valedictory',
     title: 'Valedictory Program',
     category: 'Ceremony',
-    location: 'Vivekananda Auditorium',
+    location: 'TAG Auditorium',
     description: 'Valedictory ceremony and prize distribution of Mathrix ’27.',
   },
   {

@@ -172,7 +172,13 @@ export default function RelayBeam() {
     };
     let targetScroll = 0;
     let currentScroll = 0;
-    const onScroll = () => {
+    let resumeAt = 0;
+    const onScroll = (event) => {
+      // Keep the last particle frame behind the event list during native scrolling.
+      if (event && canvas.closest('[data-page="events"]')) {
+        resumeAt = performance.now() + 140;
+        return;
+      }
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       targetScroll = Math.min(1, Math.max(0, window.scrollY / max));
     };
@@ -190,7 +196,7 @@ export default function RelayBeam() {
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       // Leave frame budget for scrolling and foreground animations.
-      if (now - last < frameInterval - 1) return;
+      if (now < resumeAt || now - last < frameInterval - 1) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       uniforms.uTime.value += dt;

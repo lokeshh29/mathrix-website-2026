@@ -204,7 +204,7 @@
   padding: clamp(22px, 3vw, 46px)
 }
 
-.contact-layout h2 {
+.contact-layout .glass-card h2 {
   font-size: clamp(30px, 3vw, 50px)
 }
 
@@ -247,7 +247,7 @@
   padding: clamp(22px, 3vw, 46px)
 }
 
-.contact-layout h2 {
+.contact-layout .glass-card h2 {
   font-size: clamp(30px, 3vw, 50px)
 }
 
@@ -469,7 +469,7 @@
 }
 
 .page-heading em {
-  font-family: Georgia, serif;
+  font-family: var(--accent-font);
   color: var(--mint);
 }
 

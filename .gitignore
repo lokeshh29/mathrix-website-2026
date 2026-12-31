@@ -15,3 +15,4 @@ dist/
 backend/uploads/*
 !backend/uploads/.keep
 backend/registrations.db
+backend/registrations.db-*

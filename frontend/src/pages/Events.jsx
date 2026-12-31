@@ -12,9 +12,8 @@ const Events = () => {
     const [selectedEvent, setSelectedEvent] = useState(null);
     const navigate = useNavigate();
     const [catalog, setCatalog] = useState(null);
-    const [catalogUnavailable, setCatalogUnavailable] = useState(false);
     useEffect(() => {
-        api('/events').then(setCatalog).catch(() => setCatalogUnavailable(true));
+        api('/events').then(setCatalog).catch(() => {});
     }, []);
 
     return (
@@ -75,7 +74,6 @@ const Events = () => {
                     </button>
                 ))}
             </section>
-            {catalogUnavailable && <p role="status" className="text-sm text-gray-400">Live availability is currently unavailable.</p>}
             {selectedEvent && <EventDetails event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
         </div>
     );

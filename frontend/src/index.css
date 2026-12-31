@@ -27,6 +27,15 @@
   src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
 }
 
+/* DM Sans lacks tabular digits in this build. Use Outfit for 0–9 only. */
+@font-face {
+  font-family: 'Mathrix Digits';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0030-0039;
+}
+
 :root {
   --ink: #090e0c;
   --bg-2: #111c17;
@@ -41,6 +50,9 @@
   --text-primary: #FFFFFF;
   --text-secondary: #c2dacf;
   --text-muted: #91afa3;
+  --body-font: 'Mathrix Digits', 'DM Sans', Arial, sans-serif;
+  --accent-font: 'Mathrix Digits', Georgia, serif;
+  --brand-font: 'Mathrix Digits', 'Cinzel', Georgia, serif;
   --display: 'Outfit', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --nav: 104px;
@@ -49,10 +61,15 @@
   scrollbar-width: none;
 }
 
+/* Font shorthands reset inherited variants, including inside dialogs and form controls. */
+*, *::before, *::after, input::placeholder, textarea::placeholder {
+  font-variant-numeric: tabular-nums !important;
+}
+
 :root::-webkit-scrollbar { width: 0 }
 
 body {
-  font: 400 16px/1.6 'DM Sans', Arial, sans-serif;
+  font: 400 16px/1.6 var(--body-font);
   color: var(--text-primary);
   background:
     radial-gradient(ellipse 65vw 50vh at 82% 8%, rgba(28,56,45, 0.42), transparent 65%),
@@ -146,7 +163,7 @@ nav {
   border-bottom: 1px solid var(--line);
 }
 .brand {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: var(--brand-font);
   font-size: 34px;
   font-weight: 700;
   letter-spacing: .04em;

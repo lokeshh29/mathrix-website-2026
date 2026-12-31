@@ -1,3 +1,5 @@
+from email.errors import HeaderParseError
+from receipt import acknowledgement
 import base64
 import datetime
 import io
@@ -5,6 +7,7 @@ import os
 from urllib.parse import quote, urlencode
 
 import qrcode
+from PIL import Image, ImageOps
 import uuid
 from contextlib import asynccontextmanager
 
@@ -14,8 +17,8 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from dotenv import load_dotenv
 from typing import Optional
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 load_dotenv()
@@ -67,13 +70,52 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def private_responses(request, call_next):
+    response = await call_next(request)
+    if "x-admin-secret" in request.headers or request.url.path.startswith(("/acknowledgements/", "/register/", "/api/")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+MAX_SCREENSHOT = 5 * 1024 * 1024
+
+
+def clean_screenshot(raw):
+    # Decode and re-encode only raster images. Strip metadata and appended content.
+    try:
+        with Image.open(io.BytesIO(raw), formats=["JPEG", "PNG", "WEBP"]) as source:
+            if source.width * source.height > 16_000_000 or getattr(source, "is_animated", False):
+                raise ValueError()
+            image = ImageOps.exif_transpose(source).convert("RGB")
+            image.thumbnail((2600, 3600))
+            image.info.clear()
+            output = io.BytesIO()
+            image.save(output, "JPEG", quality=92)
+            return output.getvalue()
+    except (OSError, ValueError, Image.DecompressionBombError):
+        raise HTTPException(400, "Upload a valid JPG, PNG or WebP screenshot up to 16 megapixels.")
+
+
 @app.get("/uploads/{filename}", dependencies=[Depends(admin)])
-def legacy_screenshot(filename: str):
-    image = None if demo or local else MongoDBService().get_file(filename)
+def payment_screenshot(filename: str):
+    if re.fullmatch(r"[0-9a-f]{32}\.jpg", filename):
+        group_id = filename[:-4]
+        if local:
+            image = local_store.payment_image(group_id)
+        else:
+            row = registration_groups().find_one({"groupId": group_id, "attendees.0": {"$exists": True}},
+                                                  {"paymentImage": 1})
+            image = (row or {}).get("paymentImage")
+    else:
+        legacy = None if local or accounts.mode in ("demo", "test") else MongoDBService().get_file(filename)
+        image = clean_screenshot(legacy.read()) if legacy else None
     if not image:
         raise HTTPException(404, "Screenshot unavailable")
-    return StreamingResponse(image, media_type="application/octet-stream",
-                             headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+    return Response(image, media_type="image/jpeg", headers={
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"
+    })
+
 
 def registration_groups():
     database = accounts.db if accounts.mode in ("demo", "test") else MongoDBService().db
@@ -84,9 +126,9 @@ def registration_groups():
 def get_all_registrations(authorized=Depends(admin)):
     registrations = [] if local or accounts.mode in ("demo", "test") else MongoDBService().get_all_registrations()
     try:
-        groups = local_store.groups() if local else list(registration_groups().find({}, {"_id": 0}))
-    except PyMongoError as e:
-        raise HTTPException(503, f"Database connection error: {e}")
+        groups = local_store.groups() if local else list(registration_groups().find({}, {"_id": 0, "paymentImage": 0}))
+    except PyMongoError:
+        raise HTTPException(503, "Registration data is unavailable.")
     for group in groups:
         group.pop("_id", None)
         people = group.pop("attendees", None) or []
@@ -101,12 +143,105 @@ def get_all_registrations(authorized=Depends(admin)):
 def verify_payment(group_id: str):
     verified_at = datetime.datetime.now().isoformat()
     matched = local_store.update_group(group_id, verified_at=verified_at) if local else registration_groups().update_one(
-        {"groupId": group_id, "paymentStatus": "pending"},
+        {"groupId": group_id, "paymentStatus": "pending", "attendees.0": {"$exists": True}},
         {"$set": {"paymentStatus": "verified", "verifiedAt": verified_at}},
     ).matched_count
     if not matched:
         raise HTTPException(409, "No pending registration found.")
     return {"paymentStatus": "verified"}
+
+
+class MidLookup(BaseModel):
+    mid: str
+
+
+def lookup(body):
+    mid = body.mid.strip().upper()
+    if not re.fullmatch(r"[A-F0-9]{12}", mid):
+        raise HTTPException(400, "Enter your 12-character Mathrix ID.")
+    group = local_store.group_for_mid(mid) if local else registration_groups().find_one(
+        {"attendees.mathrixId": mid}, {"paymentImage": 0})
+    if not group:
+        raise HTTPException(404, "No registration found. Check your MID.")
+    person = next(a for a in group["attendees"] if a["mathrixId"] == mid)
+    return group, person
+
+
+def recorded_fee(group, person):
+    if "attendeeFee" in person:
+        return person["attendeeFee"]
+    # Older groups predate per-attendee prices and paid the original CEG rate.
+    fee = attendee_fee(person, group["collegeType"])
+    if group["collegeType"] == "ceg" and person["events"] and group.get("amountDue"):
+        fee += 50
+    return fee
+
+
+def verified_record(group, person):
+    if group["paymentStatus"] != "verified":
+        raise HTTPException(409, "Registration is awaiting verification.")
+    schedule = []
+    for name in person["events"] + person.get("workshops", []):
+        time, venue = acknowledgement.SCHEDULE.get(name, ("TBA", "TBA"))
+        if name in person["events"]:
+            time = "5 Feb 2027 · " + time
+        schedule.append(dict(name=name, time=time, venue=venue))
+    return dict(fullName=person["fullName"], college=person["college"],
+                mathrixId=person["mathrixId"], verifiedAt=group["verifiedAt"],
+                amount=recorded_fee(group, person), schedule=schedule,
+                reporting=acknowledgement.REPORTING)
+
+
+@app.post("/acknowledgements/status")
+def acknowledgement_status(body: MidLookup, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    group, person = lookup(body)
+    if group["paymentStatus"] != "verified":
+        return {"status": "pending"}
+    return {"status": "verified", **verified_record(group, person)}
+
+
+@app.post("/acknowledgements/download")
+def download_acknowledgement(body: MidLookup):
+    record = verified_record(*lookup(body))
+    return Response(acknowledgement.render(record), media_type="application/pdf", headers={
+        "Cache-Control": "no-store",
+        "Content-Disposition": f'attachment; filename="Mathrix_Acknowledgement_{record["mathrixId"]}.pdf"'
+    })
+
+
+def set_email_state(group_id, mid, expected, status):
+    changes = {"emailStatus": status, "emailUpdatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    if local:
+        return local_store.set_email_state(group_id, mid, expected, changes)
+    return registration_groups().update_one(
+        {"groupId": group_id, "paymentStatus": "verified",
+         "attendees": {"$elemMatch": {"mathrixId": mid, "emailStatus": {"$in": expected}}}},
+        {"$set": {f"attendees.$.{key}": value for key, value in changes.items()}},
+    ).matched_count == 1
+
+
+@app.post("/acknowledgements/email", dependencies=[Depends(admin)])
+def email_acknowledgement(body: MidLookup):
+    group, person = lookup(body)
+    record = verified_record(group, person)
+    if not demo and not all(os.getenv(k) for k in ("SMTP_HOST", "SMTP_FROM")):
+        raise HTTPException(503, "Configure SMTP_HOST and SMTP_FROM on the server to send email.")
+    group_id, mid = group["groupId"], person["mathrixId"]
+    if not demo and not set_email_state(group_id, mid, [None, "failed"], "sending"):
+        raise HTTPException(409, "Already sent or awaiting confirmation. Refresh to check email status.")
+    try:
+        result = acknowledgement.send(record, person["email"], demo)
+    except acknowledgement.DeliveryUnknown:
+        set_email_state(group_id, mid, ["sending"], "unknown")
+        raise HTTPException(502, "Delivery uncertain. Check the sender’s mail log before taking further action.")
+    except (OSError, KeyError, ValueError, HeaderParseError, RuntimeError):
+        if not demo:
+            set_email_state(group_id, mid, ["sending"], "failed")
+        raise HTTPException(502, "Email failed. Check the attendee address and SMTP configuration.")
+    if not demo:
+        set_email_state(group_id, mid, ["sending"], "sent")
+    return result
 
 
 @app.delete("/registration-groups/{group_id}/{mid}", dependencies=[Depends(admin)])
@@ -117,6 +252,9 @@ def remove_attendee(group_id: str, mid: str):
     ).modified_count
     if not removed:
         raise HTTPException(404, "Registration not found.")
+    if not local:
+        registration_groups().update_one({"groupId": group_id, "attendees": []},
+                                         {"$unset": {"paymentImage": ""}})
     return {"status": "success"}
 
 
@@ -197,6 +335,8 @@ EVENT_LIMITS = {
     "Fractal Factory": 3,
 }
 
+MIN_TEAM = {**EVENT_LIMITS, "Crime Mystery": 2, "Fractal Factory": 2}
+
 TIME_SLOTS = {
     "10:30 – 11:30": {"Brain to Byte", "Math Wizz", "Crime Mystery"},
     "11:45 – 12:45": {"SQL – Query Quest", "Potpourri", "Math Treasure Hunt", "Magic Matix"},
@@ -219,6 +359,10 @@ def _validate_bulk(attendees_list: list) -> None:
             raise HTTPException(status_code=400, detail=f"Attendee #{idx + 1} can select at most 3 events.")
 
         selected = set(events)
+        if len(selected) != len(events) or not selected <= set().union(*TIME_SLOTS.values()):
+            raise HTTPException(400, "Choose distinct events from the programme.")
+        if workshops and workshops != ["Agentic AI Workshop"]:
+            raise HTTPException(400, "Choose the workshop only once.")
         for slot_label, slot_events in TIME_SLOTS.items():
             clashing = selected.intersection(slot_events)
             if len(clashing) > 1:
@@ -231,11 +375,18 @@ def _validate_bulk(attendees_list: list) -> None:
             event_counts[ev] = event_counts.get(ev, 0) + 1
 
     for event_name, limit in EVENT_LIMITS.items():
+        if 0 < event_counts.get(event_name, 0) < MIN_TEAM[event_name]:
+            raise HTTPException(400, f"{event_name} needs at least {MIN_TEAM[event_name]} attendees.")
         if event_counts.get(event_name, 0) > limit:
             raise HTTPException(
                 status_code=400,
                 detail=f"Event '{event_name}' allows maximum {limit} participants per team. You selected {event_counts.get(event_name, 0)}.",
             )
+
+def attendee_fee(person, college_type):
+    symposium = 0 if college_type == "ceg" else 150
+    return (symposium if person["events"] else 0) + (100 if person["workshops"] else 0)
+
 
 def prepare_registration(registrations: str, college_type: str):
     try:
@@ -255,6 +406,10 @@ def prepare_registration(registrations: str, college_type: str):
         if not isinstance(person, dict):
             raise HTTPException(400, "Invalid attendee details.")
         attendee = {field: str(person.get(field) or "").strip() for field in fields}
+        if len(attendee["fullName"]) > 90 or any(len(value) > 150 for value in attendee.values()):
+            raise HTTPException(400, "Use at most 90 characters for names and 150 for other fields.")
+        if not re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+", attendee["email"]):
+            raise HTTPException(400, "Enter a valid attendee email address.")
         if not all(attendee.values()):
             raise HTTPException(400, "Complete all attendee details.")
         for key in ("events", "workshops"):
@@ -262,10 +417,7 @@ def prepare_registration(registrations: str, college_type: str):
             if not isinstance(choices, list) or not all(isinstance(item, str) for item in choices):
                 raise HTTPException(400, "Invalid event selection.")
             attendee[key] = choices
-        if attendee["events"]:
-            total += 50 if college_type == "ceg" else 150
-        if attendee["workshops"]:
-            total += 100
+        total += attendee_fee(attendee, college_type)
         if college_type == "ceg" and attendee["college"] != "CEG, Anna University":
             raise HTTPException(400, "Check the selected college category.")
         attendees.append(attendee)
@@ -297,67 +449,70 @@ def registration_quote(registrations: str = Form(...), collegeType: str = Form("
     _, total = prepare_registration(registrations, collegeType)
     if accounts.mode in ("demo", "test"):
         return {"amountDue": total, "demo": True}
-    if accounts.get_admin_secret() in ("", "local-demo-only"):
+    if total and accounts.get_admin_secret() in ("", "local-demo-only"):
         raise HTTPException(503, "Payment review is not configured. Please contact the organizers.")
     # Don't invite people to pay while the registration database is offline.
     if local:
         local_store.check_ready()
     else:
         registration_groups().database.command("ping")
-    return {"amountDue": total, **payment_request(total)}
+    return {"amountDue": total, **(payment_request(total) if total else {})}
 
 
 @app.post("/register/bulk")
 async def register_bulk(
-    request: Request,
     registrations: str = Form(...),
     transactionId: str = Form(""),
     collegeType: str = Form("other"),
     screenshot: Optional[UploadFile] = File(None),
 ):
-    reference = transactionId.strip()
-    if not re.fullmatch(r"[0-9]{12}", reference):
-        raise HTTPException(400, "Enter a 12-digit UPI Reference Number.")
     attendees, total = prepare_registration(registrations, collegeType)
+    reference = transactionId.strip()
+    if not total and (reference or screenshot):
+        raise HTTPException(400, "No payment is required. Review the registration and submit without payment details.")
+    if total and not re.fullmatch(r"[0-9]{12}", reference):
+        raise HTTPException(400, "Enter a 12-digit UPI Reference Number.")
     for attendee in attendees:
         attendee["mathrixId"] = uuid.uuid4().hex[:12].upper()
+        attendee["attendeeFee"] = attendee_fee(attendee, collegeType)
 
-    screenshot_url = ""
-    is_live_db = not local and accounts.mode not in ("demo", "test")
-    if is_live_db and not screenshot:
+    if total and accounts.mode not in ("demo", "test") and not screenshot:
         raise HTTPException(400, "Please upload a screenshot of your payment.")
-    if screenshot and is_live_db:
-        ext = (screenshot.filename or "png").split(".")[-1]
-        filename = f"{reference}_{uuid.uuid4().hex[:8]}.{ext}"
-        file_content = await screenshot.read()
-        if not MongoDBService().save_file(file_content, filename, screenshot.content_type or "image/png"):
-            raise HTTPException(500, "Failed to save payment screenshot.")
-        base_url = str(request.base_url).rstrip("/")
-        screenshot_url = f"{base_url}/uploads/{filename}"
+    image = None
+    if screenshot:
+        raw = await screenshot.read(MAX_SCREENSHOT + 1)
+        if len(raw) > MAX_SCREENSHOT:
+            raise HTTPException(413, "Payment screenshot must be 5 MB or smaller.")
+        image = clean_screenshot(raw)
+    group_id = uuid.uuid4().hex
 
     # One atomic document per payment keeps teammates together and prevents
     # concurrent submissions from reusing the same transaction reference.
     group = {
-        "_id": reference,
+        "_id": reference or group_id,
         "transactionId": reference,
-        "paymentStatus": "pending",
+        "paymentStatus": "pending" if total else "verified",
         "amountDue": total,
         "collegeType": collegeType,
-        "groupId": uuid.uuid4().hex,
-        "screenshotUrl": screenshot_url,
+        "groupId": group_id,
+        "screenshotUrl": f"/uploads/{group_id}.jpg" if image else "",
         "timestamp": datetime.datetime.now().isoformat(),
         "isBulk": True,
         "edition": "2027",
         "attendees": attendees,
     }
+    if not total:
+        group["verifiedAt"] = group["timestamp"]
     try:
         if local:
-            local_store.save_group(group)
+            local_store.save_group(group, image)
         else:
+            if image:
+                group["paymentImage"] = image
             registration_groups().insert_one(group)
     except DuplicateKeyError:
         raise HTTPException(409, "UPI Reference Number already submitted. Do not pay again. Contact the organizers with your receipt.")
-    return {"status": "pending", "transactionId": reference, "amountDue": total,
+    return {"status": group["paymentStatus"], "transactionId": reference, "amountDue": total,
             "ids": [person["mathrixId"] for person in attendees]}
 
 

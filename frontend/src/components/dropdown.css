@@ -29,7 +29,7 @@
   overscroll-behavior:contain;
   scrollbar-width:thin;
   scrollbar-color:var(--emerald) transparent;
-  font:400 15px/1.3 'DM Sans', sans-serif;
+  font:400 15px/1.3 var(--body-font);
 }
 .mx-options [role=option] {
   padding:10px;
