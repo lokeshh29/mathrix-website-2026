@@ -95,7 +95,7 @@ export const eventList = [
   {
     id: 'crime-mystery',
     title: 'Crime Mystery',
-    category: 'Tech + Math',
+    category: 'Non Tech',
     icon: Search,
     color: 'text-pink-400',
     date: 'Feb 5, 2027 • 10:30 AM – 11:30 AM',
@@ -425,7 +425,7 @@ export const eventSchedule = [
   {
     time: '10:30 – 11:30 AM',
     eventId: 'crime-mystery',
-    category: 'Tech + Math',
+    category: 'Non Tech',
     location: 'Srinivasa Ramanujan Hall',
     description: 'Escalating sub-rounds & crime case evidence investigation.',
     coordinator: 'Dhwaraka S (9363472880), Kaviyarasi P (+91 89036 63770), Harshan Vishal U (8807755027)',
